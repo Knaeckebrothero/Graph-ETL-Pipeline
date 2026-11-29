@@ -54,7 +54,7 @@ def main() -> int:
     parser.add_argument("--records", type=Path, default=PILOT_RUN / "records")
     args = parser.parse_args()
     pass_dir = OUT / args.run_id
-    jobs = [j for j in lines(pass_dir / "jobs.jsonl") if j.get("job_id")]
+    jobs = [j for j in lines(pass_dir / "jobs.jsonl") if j.get("job_id") and j.get("event") is None]
     cells = sorted({j["cell"] for j in jobs})
     data: dict = {"cells": {}, "jobs": {}, "prompt": {}, "tools_offered": {}}
 

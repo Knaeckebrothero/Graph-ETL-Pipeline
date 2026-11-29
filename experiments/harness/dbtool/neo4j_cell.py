@@ -12,6 +12,9 @@ Needs `apoc.trigger.enabled=true` (see deploy/harness/podman-compose.yml).
 
 from __future__ import annotations
 
+import base64
+import json
+import math
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -20,6 +23,7 @@ from typing import Any
 from neo4j import GraphDatabase
 from neo4j.exceptions import Neo4jError
 from neo4j.graph import Node, Path as GraphPath, Relationship
+from neo4j.spatial import Point
 
 TOKEN_KEY = "dbtool"
 
@@ -150,6 +154,93 @@ def is_empty(changes: dict) -> bool:
                 or changes["deleted"]["nodes"] or changes["deleted"]["relationships"])
 
 
+# ---------------------------------------------------------------------- the graph as lines (snapshot)
+
+# A snapshot is the whole graph as text: one JSON object per node, then one per relationship, each group
+# ordered by element id. A value JSON has no form for is written as an object with "@type"; a property
+# cannot hold a map, so such an object is never a value of the graph itself.
+TEMPORAL = {"DATE": "date", "LOCAL DATETIME": "localdatetime", "ZONED DATETIME": "datetime",
+            "LOCAL TIME": "localtime", "ZONED TIME": "time", "DURATION": "duration"}
+# the temporal values of an element in the store's own spelling, which its constructors read back
+_TYPED = ("[k IN keys({v}) WHERE valueType({v}[k]) =~ '(LIST<)?(DATE|LOCAL|ZONED|DURATION).*' | [k, valueType({v}[k]), "
+          "CASE WHEN {v}[k] IS :: LIST<ANY> THEN [x IN {v}[k] | toString(x)] ELSE toString({v}[k]) END]]")
+EXPORT_NODES = ("MATCH (n) RETURN elementId(n) AS id, labels(n) AS labels, properties(n) AS props, "
+                + _TYPED.format(v="n") + " AS typed")
+EXPORT_RELATIONSHIPS = ("MATCH (a)-[r]->(b) RETURN elementId(r) AS id, type(r) AS type, elementId(a) AS start, "
+                        "elementId(b) AS end, properties(r) AS props, " + _TYPED.format(v="r") + " AS typed")
+# a typed value of a snapshot, made a value of the store again: t = [name, type, is a list, written form]
+_REBUILD = "CASE " + " ".join(
+    f"WHEN t[1] = '{kind}' AND t[2] THEN [x IN t[3] | {make}(x)] WHEN t[1] = '{kind}' THEN {make}(t[3])"
+    for kind, make in {**TEMPORAL, "POINT": "point"}.items()) + " END"
+RESTORE_BATCH = 2000                           # elements per transaction of a restore
+
+
+def encode_value(value: Any, written: Any = None, kind: str | None = None) -> Any:
+    """A property value as a snapshot writes it. `written` and `kind` are the store's own spelling and type
+    name of a temporal value."""
+    if kind in TEMPORAL:                       # before the list: the driver's duration and point are tuples
+        return {"@type": kind, "value": written}
+    if isinstance(value, Point):
+        return {"@type": "POINT", "srid": value.srid, "coordinates": list(value)}
+    if isinstance(value, (list, tuple)):
+        inner = kind[5:-1] if kind and kind.startswith("LIST<") else None
+        return [encode_value(item, written[i] if inner in TEMPORAL else None, inner) for i, item in enumerate(value)]
+    if isinstance(value, float) and not math.isfinite(value):
+        return {"@type": "FLOAT", "value": "NaN" if math.isnan(value) else "Infinity" if value > 0 else "-Infinity"}
+    if isinstance(value, (bytes, bytearray)):
+        return {"@type": "BYTES", "value": base64.b64encode(bytes(value)).decode("ascii")}
+    return value
+
+
+def encode_properties(props: dict, typed: list) -> dict:
+    kinds = {name: (kind.replace(" NOT NULL", ""), written) for name, kind, written in typed}
+    return {name: encode_value(value, kinds[name][1], kinds[name][0]) if name in kinds else encode_value(value)
+            for name, value in props.items()}
+
+
+def split_properties(properties: dict) -> tuple[dict, list]:
+    """The properties of a snapshot line for a restore: those the driver can send as they are, and
+    [name, type, is a list, written form] for those the store has to build (dates, times, durations, points)."""
+    plain, typed = {}, []
+
+    def tagged(value: Any) -> str | None:
+        return value.get("@type") if isinstance(value, dict) else None
+
+    def built(value: dict) -> Any:
+        if value["@type"] == "POINT":
+            return dict(zip(("x", "y", "z"), value["coordinates"]), srid=value["srid"])
+        return value["value"]
+
+    def direct(value: Any) -> Any:
+        if tagged(value) == "FLOAT":
+            return float(value["value"].replace("Infinity", "inf"))
+        if tagged(value) == "BYTES":
+            return bytearray(base64.b64decode(value["value"]))
+        return value
+
+    for name, value in properties.items():
+        first = value[0] if isinstance(value, list) and value else value
+        if tagged(first) in (*TEMPORAL, "POINT"):
+            is_list = isinstance(value, list)
+            typed.append([name, first["@type"], is_list, [built(item) for item in value] if is_list else built(value)])
+        else:
+            plain[name] = [direct(item) for item in value] if isinstance(value, list) else direct(value)
+    return plain, typed
+
+
+def line_of(entry: dict) -> str:
+    return json.dumps(entry, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def parse_lines(lines: Any) -> tuple[dict[str, dict], dict[str, dict]]:
+    """Snapshot lines as (nodes by element id, relationships by element id)."""
+    nodes, relationships = {}, {}
+    for line in lines:
+        entry = json.loads(line)
+        (nodes if entry["kind"] == "node" else relationships)[entry["element_id"]] = entry
+    return nodes, relationships
+
+
 @dataclass
 class Outcome:
     kind: str                                  # result | stored | unchanged | rejected | error | unchecked
@@ -202,6 +293,7 @@ class Neo4jCell:
         self.driver = GraphDatabase.driver(uri, auth=(user, password))
         self.pending: dict[str, Pending] = {}
         self.hook_name = f"dbtool-{cell_id}"
+        self.statement_deleted: set[str] = set()   # relationships the statement being checked deletes (set by the service)
         self.not_ready = f"the commit hook of {cell_id} is not active; no unit was opened"
 
     def close(self) -> None:
@@ -355,3 +447,115 @@ class Neo4jCell:
         query = f"MATCH {pattern} WHERE n.{name(property)} = $value RETURN elementId(n) AS id"
         with self.driver.session(database=self.database) as session:
             return [record["id"] for record in session.run(query, value=value)]  # type: ignore[arg-type]
+
+    def relation_count(self, key: str, type: str) -> int:
+        """How many relationships of this type leave the node `key` in the graph before the statement, not
+        counting those the statement deletes. The checker adds what the statement creates; the sum is the
+        number after the statement, so replacing a relationship in one statement is not counted twice."""
+        name = "`" + type.replace("`", "``") + "`"
+        query = (f"MATCH (n)-[r:{name}]->() WHERE elementId(n) = $key AND NOT elementId(r) IN $gone "
+                 "RETURN count(r) AS c")
+        with self.driver.session(database=self.database) as session:
+            return session.run(query, key=key, gone=sorted(self.statement_deleted)).single()["c"]  # type: ignore[arg-type]
+
+    # ------------------------------------------------------------------ snapshot and restore
+
+    snapshot_suffix = "pg.jsonl"
+
+    def export(self) -> list[str]:
+        """The whole graph (committed) as canonical lines: nodes, then relationships, each ordered by element
+        id. Read in one transaction, so the two halves belong to one state."""
+        nodes, relationships = [], []
+        with self.driver.session(database=self.database) as session:
+            with session.begin_transaction() as tx:
+                for record in tx.run(EXPORT_NODES):
+                    nodes.append({"kind": "node", "element_id": record["id"], "labels": sorted(record["labels"]),
+                                  "properties": encode_properties(record["props"], record["typed"])})
+                for record in tx.run(EXPORT_RELATIONSHIPS):
+                    relationships.append({"kind": "relationship", "element_id": record["id"], "type": record["type"],
+                                          "start": record["start"], "end": record["end"],
+                                          "properties": encode_properties(record["props"], record["typed"])})
+        by_id = lambda entry: entry["element_id"]
+        return [line_of(entry) for entry in sorted(nodes, key=by_id) + sorted(relationships, key=by_id)]
+
+    @staticmethod
+    def size_of(lines: list[str]) -> dict:
+        # the keys of a line are in alphabetical order, so "kind" follows the element id directly
+        nodes = sum(1 for line in lines if line.partition('","kind":"')[2].startswith("node"))
+        return {"nodes": nodes, "relationships": len(lines) - nodes}
+
+    def _admin_rows(self, statement: str, rows: list, collect: bool = False) -> list[dict]:
+        """A statement of the harness over a list of rows, in transactions of RESTORE_BATCH rows."""
+        out: list[dict] = []
+        for start in range(0, len(rows), RESTORE_BATCH):
+            found = self.admin(statement, rows=rows[start:start + RESTORE_BATCH])
+            if collect:
+                out.extend(found)
+        return out
+
+    def restore(self, lines: list[str]) -> dict:
+        """Make the graph equal to a snapshot, by the difference between the two: what the snapshot does not
+        hold is deleted, what the graph lacks is created again, what differs is set back. An element that is
+        in both keeps its element id. One that had been deleted is created again and gets a new id; `id_map`
+        names the old and the new one. Returns the counts, the map and whether the graph then equals the
+        snapshot element by element."""
+        want_nodes, want_rels = parse_lines(lines)
+        have_nodes, have_rels = parse_lines(self.export())
+        same_rel = lambda a, b: (a["type"], a["start"], a["end"]) == (b["type"], b["start"], b["end"])
+
+        drop_rels = [key for key, rel in have_rels.items() if key not in want_rels or not same_rel(rel, want_rels[key])]
+        drop_nodes = [key for key in have_nodes if key not in want_nodes]
+        make_nodes = [key for key in want_nodes if key not in have_nodes]
+        make_rels = [key for key, rel in want_rels.items() if key not in have_rels or not same_rel(rel, have_rels[key])]
+        set_nodes = [key for key, node in want_nodes.items() if key in have_nodes
+                     and (node["labels"], node["properties"]) != (have_nodes[key]["labels"], have_nodes[key]["properties"])]
+        set_rels = [key for key, rel in want_rels.items() if key in have_rels and same_rel(rel, have_rels[key])
+                    and rel["properties"] != have_rels[key]["properties"]]
+
+        def row(entry: dict, **more: Any) -> dict:
+            plain, typed = split_properties(entry["properties"])
+            return {"id": entry["element_id"], "plain": plain, "typed": typed, **more}
+
+        typed_node = ("CALL (row, node) { UNWIND row.typed AS t CALL apoc.create.setProperty(node, t[0], "
+                      + _REBUILD + ") YIELD node AS done RETURN count(done) AS typed }")
+        typed_rel = ("CALL (row, rel) { UNWIND row.typed AS t CALL apoc.create.setRelProperty(rel, t[0], "
+                     + _REBUILD + ") YIELD rel AS done RETURN count(done) AS typed }")
+        id_map: dict[str, str] = {}
+
+        self._admin_rows("UNWIND $rows AS id MATCH ()-[r]->() WHERE elementId(r) = id DELETE r", drop_rels)
+        self._admin_rows("UNWIND $rows AS id MATCH (n) WHERE elementId(n) = id DETACH DELETE n", drop_nodes)
+        for found in self._admin_rows(
+                "UNWIND $rows AS row CALL apoc.create.node(row.labels, row.plain) YIELD node WITH row, node "
+                + typed_node + " RETURN row.id AS old, elementId(node) AS new",
+                [row(want_nodes[key], labels=want_nodes[key]["labels"]) for key in make_nodes], collect=True):
+            id_map[found["old"]] = found["new"]
+        self._admin_rows(
+            "UNWIND $rows AS row MATCH (n) WHERE elementId(n) = row.id SET n = row.plain WITH row, n "
+            "CALL apoc.create.setLabels(n, row.labels) YIELD node WITH row, node " + typed_node + " RETURN count(*) AS c",
+            [row(want_nodes[key], labels=want_nodes[key]["labels"]) for key in set_nodes])
+        end = lambda key: id_map.get(key, key)
+        for found in self._admin_rows(
+                "UNWIND $rows AS row MATCH (a) WHERE elementId(a) = row.start MATCH (b) WHERE elementId(b) = row.end "
+                "CALL apoc.create.relationship(a, row.type, row.plain, b) YIELD rel WITH row, rel "
+                + typed_rel + " RETURN row.id AS old, elementId(rel) AS new",
+                [row(want_rels[key], type=want_rels[key]["type"], start=end(want_rels[key]["start"]),
+                     end=end(want_rels[key]["end"])) for key in make_rels], collect=True):
+            id_map[found["old"]] = found["new"]
+        self._admin_rows(
+            "UNWIND $rows AS row MATCH ()-[rel]->() WHERE elementId(rel) = row.id SET rel = row.plain WITH row, rel "
+            + typed_rel + " RETURN count(*) AS c", [row(want_rels[key]) for key in set_rels])
+
+        # the proof: element by element, with the new ids in the place of the old ones
+        now_nodes, now_rels = parse_lines(self.export())
+        verified = len(now_nodes) == len(want_nodes) and len(now_rels) == len(want_rels)
+        for key, node in want_nodes.items():
+            found = now_nodes.get(end(key))
+            verified = verified and found is not None and (found["labels"], found["properties"]) == (node["labels"], node["properties"])
+        for key, rel in want_rels.items():
+            found = now_rels.get(end(key))
+            verified = verified and found is not None and found["properties"] == rel["properties"] and \
+                (found["type"], found["start"], found["end"]) == (rel["type"], end(rel["start"]), end(rel["end"]))
+        return {"verified": bool(verified), "id_map": id_map,
+                "deleted": {"nodes": len(drop_nodes), "relationships": len(drop_rels)},
+                "created": {"nodes": len(make_nodes), "relationships": len(make_rels)},
+                "set_back": {"nodes": len(set_nodes), "relationships": len(set_rels)}}

@@ -14,6 +14,18 @@ until it has ended, close the unit, export SRW's records of the job. At the star
 pass: the station's stack id. Writes deploy/pilot/run/lane/<run id>/ (pass.json, jobs.jsonl,
 prompts/, srw/).
 
+When a unit closes, the database tool writes the cell's graph out and hashes it (its snapshot folder has
+to be set). A unit that crashed is run once more from the snapshot before it; one that crashed twice is
+given up and the graph set back; what counts as a crash is in cell_loop.py. A pass that was interrupted
+goes on with
+
+    python3 drive.py --resume pilot-all6-20261124T001436Z
+
+which takes cells, units and limits from the pass's own pass.json, stops jobs the interrupted pass left
+running, sets every cell's graph back to its last snapshot if it has moved on, and skips the units that
+are done. State of 28 November 2026: the snapshot, the restore and the rule are tested (dbtool/tests,
+test_cell_loop.py); no pass has run with them through SRW yet.
+
 Carried over from the proof of concept's drive_poc.py and poc_variants.py (variant `agent`: a job
 without phases), made to work for several cells. Reads deploy/pilot/run/srw.env (one token per cell),
 keys.env, setup/<cell>.json (written by setup_cells.py).
@@ -32,8 +44,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
+from cell_loop import CellStopped, jobs_left_running, run_units, state_of  # noqa: E402
 from common import (DEV5, OUT, PROMPTS_DIR, SCHEMAS, SrwClient, cell_of, development_unit, export, now,  # noqa: E402
-                    pilot_units, setup_of, stack_id, token_of_cell, tokens_so_far, tool_control, tool_health)
+                    pilot_units, setup_of, stack_id, token_of_cell, tokens_so_far, tool_control, tool_health,
+                    tool_restore, tool_snapshot)
 
 sys.path.insert(0, str(PROMPTS_DIR))
 import prompts  # noqa: E402  (the thesis repository's own filler; read, never changed)
@@ -217,14 +231,16 @@ def wait_job(client: SrwClient, job_id: str, args, summary: dict, log) -> dict:
     return job
 
 
-def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_dir: Path, args, log) -> dict:
+def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_dir: Path, args, log,
+             number: int = 1, note=None) -> dict:
+    """One run of one unit. `number` is 2 for a unit that crashed and is run again."""
     client = SrwClient(token_of_cell(cell["id"]))
     texts = fill(cell, unit["unit_id"], pass_dir / "prompts" / cell["id"] / unit["unit_id"])
     body = job_body(cell=cell, setup=setup, unit=unit, run_id=run_id, index=index, texts=texts, args=args)
     summary = {"run_id": run_id, "label": args.label, "cell": cell["id"], "unit_id": unit["unit_id"], "unit_index": index,
-               "limits": limits(args), "llm": llm(args)}
+               "attempt": number, "limits": limits(args), "llm": llm(args)}
     tool_control(cell["id"], "POST", {"unit_id": unit["unit_id"], "run_id": run_id, "source_id": unit["source_id"],
-                                      "stratum": unit["stratum"]})
+                                      "stratum": unit["stratum"], "attempt": number})
     opened, job_id, job = now(), None, {}
     try:
         for attempt in range(6):                      # SRW's API may be restarting: try again for a minute
@@ -239,10 +255,14 @@ def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_
         job_id = created["id"]
         summary.update(job_id=job_id, created_at=now())
         log(f"job {job_id} created")
+        if note:                                      # so that a pass that goes on later can stop a job left running
+            note({"event": "job_created", "cell": cell["id"], "unit_id": unit["unit_id"], "attempt": number,
+                  "job_id": job_id, "ts": now()})
         job = wait_job(client, job_id, args, summary, log)
     finally:
         try:
-            tool_control(cell["id"], "DELETE")
+            closed = tool_control(cell["id"], "DELETE")
+            summary.update(snapshot=closed.get("snapshot"), tool_fault=closed.get("fault"))
         except Exception as error:
             summary["close_error"] = str(error)
         summary.update(unit_opened_at=opened, unit_closed_at=now())
@@ -257,34 +277,70 @@ def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_
     return summary
 
 
-def run_cell(cell_id: str, units: list[dict], run_id: str, pass_dir: Path, args, results: dict) -> None:
+def run_cell(cell_id: str, units: list[dict], run_id: str, pass_dir: Path, args, results: dict,
+             earlier: list[dict] | None = None) -> None:
+    """The units of one cell, by the rule of cell_loop.py. `earlier` is the list of jobs of the interrupted pass
+    this one goes on from."""
     cell, setup = cell_of(cell_id), setup_of(cell_id)
-    for index, unit in enumerate(units, 1):
-        def log(text: str, _index=index, _unit=unit["unit_id"]) -> None:
-            with LOCK:
-                print(f"{datetime.datetime.now():%H:%M:%S} {cell_id} [{_index}/{len(units)}] {_unit}  {text}", flush=True)
+
+    def note(entry: dict) -> None:
+        entry.setdefault("cell", cell_id)
+        with LOCK:
+            with (pass_dir / "jobs.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        if entry.get("event") is None:
+            results.setdefault(cell_id, []).append(entry)
+
+    def say(text: str, where: str = "") -> None:
+        with LOCK:
+            print(f"{datetime.datetime.now():%H:%M:%S} {cell_id} {where} {text}", flush=True)
+
+    def attempt(unit: dict, index: int, number: int) -> dict:
+        where = f"[{index}/{len(units)}] {unit['unit_id']}" + (" (run again)" if number > 1 else "")
+        log = lambda text: say(text, where)
         log("start")
         try:
-            summary = run_unit(cell, setup, unit, index, run_id, pass_dir, args, log)
+            summary = run_unit(cell, setup, unit, index, run_id, pass_dir, args, log, number, note)
         except Exception as error:
             summary = {"run_id": run_id, "cell": cell_id, "unit_id": unit["unit_id"], "unit_index": index,
                        "status": "driver_error", "error": f"{type(error).__name__}: {error}", "trace": traceback.format_exc()[-2000:]}
+            try:                                      # the unit must not stay open; what it left is in the snapshot's place
+                closed = tool_control(cell_id, "DELETE")
+                summary.update(snapshot=closed.get("snapshot"), tool_fault=closed.get("fault"))
+            except Exception as close_error:
+                summary["close_error"] = str(close_error)
         records = summary.get("records") or {}
         log(f"ended: {summary.get('status')} ({summary.get('ended_by')}), {summary.get('wall_seconds')} s, "
-            f"{records.get('model_calls')} model calls, tools {records.get('tool_calls_by_name')}, tokens {records.get('tokens')}")
-        with LOCK:
-            with (pass_dir / "jobs.jsonl").open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(summary, ensure_ascii=False) + "\n")
-        results.setdefault(cell_id, []).append(summary)
-        if summary.get("status") == "driver_error" and args.stop_on_error:
-            log("driver error: this cell stops")
-            return
+            f"{records.get('model_calls')} model calls, tools {records.get('tool_calls_by_name')}, tokens {records.get('tokens')}, "
+            f"graph {((summary.get('snapshot') or {}).get('graph_sha256') or 'not hashed')[:12]}")
+        return summary
+
+    finished, last = state_of(earlier or [], cell_id)
+    if earlier is not None:
+        client = SrwClient(token_of_cell(cell_id))
+        for job_id in jobs_left_running(earlier, cell_id):
+            _, status = stop_job(client, job_id)
+            say(f"job {job_id} of the interrupted pass: {status}")
+            note({"event": "job_stopped", "job_id": job_id, "status": status, "ts": now()})
+        try:
+            tool_control(cell_id, "DELETE")           # a unit the interrupted pass left open
+        except Exception as error:
+            say(f"closing a unit left open failed: {error}")
+    try:
+        run_units(units, attempt=attempt, snapshot=lambda reason: tool_snapshot(cell_id, reason),
+                  restore=lambda file, void: tool_restore(cell_id, file, void), note=note, log=say,
+                  finished=finished, last=last, stop_on_error=args.stop_on_error)
+    except CellStopped as stopped:
+        say(f"THIS CELL STOPS: {stopped}")
+        note({"event": "cell_stopped", "reason": str(stopped), "ts": now()})
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--label", required=True, help="a name for this pass; part of the run id")
-    parser.add_argument("--cells", nargs="+", required=True, help="cell ids, or 'all' for every enabled cell")
+    parser.add_argument("--label", help="a name for this pass; part of the run id")
+    parser.add_argument("--cells", nargs="+", help="cell ids, or 'all' for every enabled cell")
+    parser.add_argument("--resume", metavar="RUN_ID", help="go on with an interrupted pass: cells, units and limits "
+                        "come from its pass.json")
     parser.add_argument("--units", nargs="+", default=["pilot"], help="'pilot' (units.txt), 'dev5', or unit ids")
     parser.add_argument("--max-tool-calls", type=int, default=200)
     parser.add_argument("--max-model-calls", type=int, default=250)
@@ -295,8 +351,24 @@ def main() -> int:
                         help="the driver stops a job above this many tokens, input plus output (0: no stop)")
     parser.add_argument("--token-report", type=int, default=12_000_000, help="the driver reports a job above this")
     parser.add_argument("--token-check-seconds", type=int, default=30, help="how often the driver adds up a running job's tokens")
-    parser.add_argument("--stop-on-error", action="store_true")
+    parser.add_argument("--stop-on-error", action="store_true", help="a cell stops after a unit that crashed twice")
     args = parser.parse_args()
+
+    earlier: list[dict] | None = None
+    if args.resume:
+        pass_dir = OUT / args.resume
+        meta = json.loads((pass_dir / "pass.json").read_text(encoding="utf-8"))
+        if "unit_set" not in meta:
+            raise SystemExit("this pass was started before 28 November 2026 and took no snapshots; it cannot go on")
+        args.label, args.cells, args.units = meta["label"], meta["cells"], meta["unit_set"]
+        if (limits(args), llm(args), args.deadline, args.max_tokens) != (
+                meta["limits"], meta["llm"], meta["deadline"], meta["driver_token_stop"]):
+            raise SystemExit("the limits given now are not those of the pass that is to go on (see its pass.json)")
+        jobs = pass_dir / "jobs.jsonl"
+        earlier = [json.loads(line) for line in jobs.read_text(encoding="utf-8").splitlines() if line.strip()] if jobs.exists() else []
+    elif not (args.label and args.cells):
+        parser.error("--label and --cells are needed, or --resume")
+    unit_set = list(args.units)
 
     if args.cells == ["all"]:
         args.cells = [cell["id"] for cell in common.cells_config()["cells"] if cell.get("enabled")]
@@ -312,18 +384,26 @@ def main() -> int:
     missing = [cell for cell in args.cells if cell not in (health.get("cells") or [])] if isinstance(health.get("cells"), list) else []
     if missing:
         raise SystemExit(f"the database tool does not serve {missing}: {health}")
-    run_id = f"pilot-{args.label}-{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%SZ}"
-    pass_dir = OUT / run_id
-    (pass_dir / "srw").mkdir(parents=True)
-    meta = {"run_id": run_id, "label": args.label, "cells": args.cells, "units": [u["unit_id"] for u in units],
-            "limits": limits(args), "llm": llm(args), "deadline": args.deadline, "started_at": now(),
-            "driver_token_stop": args.max_tokens, "driver_token_report": args.token_report,
-            "stack_at_start": stack_id(), "tool_health_at_start": health}
+    if args.resume:
+        run_id = args.resume
+        if meta["units"] != [u["unit_id"] for u in units]:
+            raise SystemExit("the units are not those of the pass that is to go on")
+        meta.setdefault("resumed", []).append({"at": now(), "stack": stack_id(), "tool_health": health})
+        print(f"run {run_id} goes on: {len(args.cells)} cells, {len(units)} units each", flush=True)
+    else:
+        run_id = f"pilot-{args.label}-{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%SZ}"
+        pass_dir = OUT / run_id
+        (pass_dir / "srw").mkdir(parents=True)
+        meta = {"run_id": run_id, "label": args.label, "cells": args.cells, "unit_set": unit_set,
+                "units": [u["unit_id"] for u in units],
+                "limits": limits(args), "llm": llm(args), "deadline": args.deadline, "started_at": now(),
+                "driver_token_stop": args.max_tokens, "driver_token_report": args.token_report,
+                "stack_at_start": stack_id(), "tool_health_at_start": health}
+        print(f"run {run_id}: {len(args.cells)} cells side by side, {len(units)} units each; stack "
+              f"{meta['stack_at_start'].get('stack_id')}", flush=True)
     (pass_dir / "pass.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"run {run_id}: {len(args.cells)} cells side by side, {len(units)} units each; stack "
-          f"{meta['stack_at_start'].get('stack_id')}", flush=True)
     results: dict = {}
-    threads = [threading.Thread(target=run_cell, args=(cell_id, units, run_id, pass_dir, args, results), name=cell_id)
+    threads = [threading.Thread(target=run_cell, args=(cell_id, units, run_id, pass_dir, args, results, earlier), name=cell_id)
                for cell_id in args.cells]
     for thread in threads:
         thread.start()

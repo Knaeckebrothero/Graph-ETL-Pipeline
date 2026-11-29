@@ -31,9 +31,11 @@ def main() -> int:
     args = parser.parse_args()
     pass_dir = OUT / args.run_id
     meta = json.loads((pass_dir / "pass.json").read_text(encoding="utf-8"))
-    jobs = sorted(lines(pass_dir / "jobs.jsonl"), key=lambda job: (job["cell"], job["unit_index"]))
+    # one line per run of a unit; the lines with "event" (a job created, a pass that went on, a cell that stopped) are not jobs
+    jobs = sorted((job for job in lines(pass_dir / "jobs.jsonl") if job.get("event") is None),
+                  key=lambda job: (job["cell"], job["unit_index"], job.get("attempt") or 1))
     agree_all, checks = check(args.run_id, args.records)
-    by_unit = {(row["cell"], row["unit_id"]): row for row in checks}
+    by_unit = {(row["cell"], row["unit_id"], row["attempt"]): row for row in checks}
     warnings = lines(args.records / "warnings.jsonl")
     warnings = [w for w in warnings if w.get("run_id") in (None, args.run_id)]
 
@@ -47,8 +49,10 @@ def main() -> int:
     for job in jobs:
         rec = job.get("records") or {}
         tok = rec.get("tokens") or {}
-        chk = by_unit.get((job["cell"], job["unit_id"]), {})
+        chk = by_unit.get((job["cell"], job["unit_id"], job.get("attempt") or 1), {})
         ended = job.get("status")
+        if job.get("crash"):                          # a run that was given up: what happened to it
+            ended = f"{ended} [{job.get('outcome')}]"
         if job.get("error_message"):
             ended += f": {job['error_message'][:90]}"
         row_file = pass_dir / "srw" / f"{job.get('job_id')}.job.json"

@@ -62,7 +62,7 @@ def run_findings(run_id: str, cell: str) -> dict:
     pass_dir = OUT / run_id
     records = PILOT_RUN / "records" / run_id / f"{cell}.jsonl"
     rows = [r for r in lines(records) if r.get("run_id") == run_id]
-    jobs = sorted([j for j in lines(pass_dir / "jobs.jsonl") if j.get("job_id") and j.get("cell") == cell], key=lambda j: j["unit_index"])
+    jobs = sorted([j for j in lines(pass_dir / "jobs.jsonl") if j.get("job_id") and j.get("event") is None and j.get("cell") == cell], key=lambda j: j["unit_index"])
     summary = json.loads((pass_dir / "summary.json").read_text(encoding="utf-8"))
     out = {"run_id": run_id, "graph": graph_numbers(PILOT_RUN / "graphs" / run_id / f"{cell}.nq"),
            "stack": (summary.get("stack_id_start"), summary.get("stack_id_end")), "completed": summary.get("completed"),

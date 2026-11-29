@@ -264,6 +264,8 @@ def tool_config(config: dict) -> dict:
         "hook_address": f"http://{TOOL}:{TOOL_PORT_INSIDE}",     # how the stores reach the tool
         "control_key_env": "DBTOOL_CONTROL_KEY",
         "log_dir": "/records",
+        # the graph of every cell is written out and hashed whenever a unit closes (run/records/snapshots/<cell>/)
+        "snapshot_dir": "/records/snapshots",
         "checker": config.get("checker", "validator.checker:checker"),
         "warn_deleted": config.get("warn_deleted", 25),
         "remove_hooks_on_stop": True,
@@ -662,6 +664,8 @@ def reset(name: str | None = None, force: bool = False) -> None:
         (RUN / "records" / f"{cell['id']}.settled").unlink(missing_ok=True)
     target = RUN / "records" / name
     moved = [path for path in (RUN / "records").glob("*.jsonl")]
+    if (RUN / "records" / "snapshots").is_dir():         # the snapshots belong to the graphs that were just emptied
+        moved.append(RUN / "records" / "snapshots")
     if moved:
         target.mkdir(parents=True, exist_ok=True)
         for path in moved:

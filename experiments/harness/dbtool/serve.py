@@ -36,7 +36,9 @@ def main() -> int:
             realisation=cell.get("realisation"), max_rows=cell.get("max_rows", 200),
             timeout_s=cell.get("timeout_s", 60.0),
             warn_deleted=cell.get("warn_deleted", config.get("warn_deleted", 25)),
-            tool_key=os.environ.get(cell.get("tool_key_env", ""), ""))
+            tool_key=os.environ.get(cell.get("tool_key_env", ""), ""),
+            # with a folder, the graph is written out and hashed whenever a unit closes
+            snapshot_dir=cell.get("snapshot_dir", config.get("snapshot_dir")))
         password = os.environ.get(cell.get("password_env", ""), cell.get("password", ""))
         if cell["arm"] == "pg":
             service.add_neo4j_cell(cell_id, cell["uri"], cell.get("user", "neo4j"), password,

@@ -47,7 +47,8 @@ The stores sit on an inner network and reach the tool by its name; nothing but t
 |---|---|
 | The model's tool: an MCP connector (streamable HTTP) | `http://<host>:<mcp port of the cell>/mcp`, with the header `X-Tool-Key: <DBTOOL_KEY_<CELL>>`. It offers `cypher(statement, parameters, passage, locator, id)` or, for an RDF cell, `sparql(statement, passage, locator, id)` |
 | Scripts in the workspace | `RUN_QUERY_URL=http://<host>:28080/cells/<cell>/tool` and `RUN_QUERY_KEY=<DBTOOL_KEY_<CELL>>` |
-| The driver, around every job | `POST http://<host>:28080/cells/<cell>/unit` with `{"unit_id", "run_id", "source_id", "stratum"}` to open, `DELETE` to close; header `X-Harness-Key: <DBTOOL_CONTROL_KEY>` |
+| The driver, around every job | `POST http://<host>:28080/cells/<cell>/unit` with `{"unit_id", "run_id", "source_id", "stratum"}` to open (`"attempt": 2` for a unit that is run again), `DELETE` to close; header `X-Harness-Key: <DBTOOL_CONTROL_KEY>`. The answer to `DELETE` names the snapshot of the graph (`snapshot.graph_sha256`, `snapshot.file`) and a fault of the unit, if it had one |
+| The driver, around a pass or after a crash | `POST .../cells/<cell>/snapshot` with `{"reason"}` for the state a pass starts from; `POST .../cells/<cell>/restore` with `{"file", "void"}` to set the graph back to a snapshot. Same header. See the tool's README, "Snapshot, hash and restore" |
 | Ready or not | `GET http://<host>:28080/health` answers `"status": "ok"` and the cells |
 | The schema text of the cell's prompt | `schemas/treatments/<realisation>/description.construction.txt` |
 | The units and their order | `experiments/harness/pilot/units.txt` |
@@ -58,7 +59,7 @@ One wrapper per cell: the address is the cell, so a connector needs nothing but 
 
 ## Records
 
-`run/records/<cell>.jsonl` holds every call of a cell in order, `run/records/warnings.jsonl` what a person should look at (one file for all cells). `reset.sh <name>` moves them to `run/records/<name>/`, so every pass has its own record. `run/` is not tracked.
+`run/records/<cell>.jsonl` holds every call of a cell in order, `run/records/warnings.jsonl` what a person should look at (one file for all cells). Since 28 November `run/records/snapshots/<cell>/` holds the graph of the cell as it stood when each unit closed, with `index.jsonl` (hash, size, unit). `reset.sh <name>` moves all of them to `run/records/<name>/`, so every pass has its own record. `run/` is not tracked.
 
 ## Changing it
 
@@ -76,5 +77,5 @@ One wrapper per cell: the address is the cell, so a connector needs nothing but 
 - **Emptying an RDF cell** (`reset.sh`) deletes its data volume, its log volume and the tool's mark of how far the log is dealt with (`run/records/<cell>.settled`): the three belong together, because the tool rebuilds its list of the graph from the log. The stores, the tool and the wrappers are made again for it; the Neo4j stores keep running.
 - **The log volume of an RDF cell is prepared before anything starts** (an empty log that belongs to Fuseki's user). Store and tool both mount it, Fuseki creates the log only with its first write, and Podman hands a volume that is still empty to the user of the container that mounts it next; without this step that was the tool, and the store could then not write ("cell.rdfp (Permission denied)").
 - **The login of the Fuseki stores** is generated into `run/fuseki/shiro.ini`, which other users of this machine can read: the store's own user inside its container has to. The stores are not published, so only the tool can use it.
-- **Not here:** a hash or snapshot of the graph after a unit, the job driver, the workspace image, the read-only tools of the querying role.
+- **Not here:** the workspace image, the read-only tools of the querying role. The job driver is `experiments/harness/lane/drive.py`; the hash and snapshot of the graph after a unit are in the tool since 28 November (not yet run through the agent framework).
 - **Stand-ins:** the tool descriptions the model reads (`experiments/harness/mcp/cypher_mcp.py`, and `sparql_mcp.py` with the same sentences and the language swapped) are not frozen text yet. The wrapper refuses a call whose arguments have the wrong type before it reaches the tool, so that call is in the framework's record and not in the tool's.

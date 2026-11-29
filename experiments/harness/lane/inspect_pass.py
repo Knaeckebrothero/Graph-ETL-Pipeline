@@ -77,7 +77,7 @@ def main() -> int:
     parser.add_argument("--records", type=Path, default=PILOT_RUN / "records")
     args = parser.parse_args()
     pass_dir = OUT / args.run_id
-    jobs = sorted([j for j in lines(pass_dir / "jobs.jsonl") if j.get("job_id")], key=lambda j: (j["cell"], j["unit_index"]))
+    jobs = sorted([j for j in lines(pass_dir / "jobs.jsonl") if j.get("job_id") and j.get("event") is None], key=lambda j: (j["cell"], j["unit_index"]))
     out = [f"## Watch list, pass `{args.run_id}`", ""]
     data = {"jobs": {}, "cells": {}}
     for job in jobs:

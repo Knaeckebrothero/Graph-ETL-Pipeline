@@ -122,30 +122,42 @@ def test_log_only_keeps_what_reject_mode_refuses(vrdf):
     assert [r["rule_id"] for r in record["rejections"]] == ["TS-endpoint"]
 
 
-def test_a_reference_to_nothing_is_not_decided_by_the_validator_as_it_stands(vrdf):
+def test_a_reference_to_nothing_is_refused(vrdf):
     """A relationship whose end is no node of the graph. In the property graph the store cannot hold one; in RDF
-    it can. Validator 0.2.0 cannot ask the tool about an end outside the write and reports CS3 as not checkable,
-    so the write is kept. The tool offers `entity_exists`; with it passed on, the same write is refused."""
+    it can. The tool says whether an end outside the write exists (`ends[..].exists`, `lookup.entity_exists`),
+    and since validator 0.3.0 the validator asks: the write is refused as CS3, as on the property-graph side."""
     vrdf.tool(S4 + 'INSERT DATA { d:dr-1 a :DisposalRule ; :uid "dr-1" }', passage="p")
     dangling = S4 + "INSERT DATA { d:dr-1 :ROUTES_TO d:nowhere }"
-    assert vrdf.tool(dangling, passage="p")["status"] == "stored"
-    assert "CS3" in attempt(vrdf)["validator_not_checkable"]
-    vrdf.tool(S4 + "DELETE DATA { d:dr-1 :ROUTES_TO d:nowhere }", passage="p")
+    assert rules(vrdf.tool(dangling, passage="p")) == ["CS3"]
+    assert "CS3" not in attempt(vrdf)["validator_not_checkable"]
+    stored = vrdf.tool(S4 + 'INSERT DATA { d:ws-1 a :WasteStream ; :uid "ws-1" . d:dr-1 :ROUTES_TO d:ws-1 }', passage="p")
+    assert stored["status"] == "stored" and "CS3" not in attempt(vrdf)["validator_not_checkable"]
 
-    from validator.rules_write import WriteContext
 
-    class WithLookup(validator_checker.Checker):
-        def check(self, changes, lookup=None):
-            decl = self.declaration(changes.get("realisation"))
-            from validator.validator import Validator
-            result = Validator(mode=self.mode, formats=self.formats, declaration=decl).check_write(
-                changes, WriteContext(formats=self.formats, lookup=lookup, entity_exists=lookup.entity_exists))
-            self.last = result
-            return [r.to_log() for r in result.rejections]
-
-    original, vrdf.checker = vrdf.checker, WithLookup(root=REPO)
+def test_at_most_one_is_decided_with_the_tools_count(vrdf, tmp_path):
+    """An induced schema may say that a node has at most one relation of a kind. The validator sees one
+    statement; how many such relations the node already has it asks the tool (`lookup.relation_count`)."""
+    import sys
+    sys.path.insert(0, str(REPO / "schemas" / "treatments"))
+    import derive
+    from test_induced import reply_rdf, text
+    folder = tmp_path / "schemas" / "treatments" / "S2-induced" / "rdf"
+    folder.mkdir(parents=True)
+    (folder / derive.REPLY).write_text(text(reply_rdf()), encoding="utf-8")
+    assert derive.run(tmp_path / "schemas" / "treatments") == 0
+    namespace = json.loads((folder / "declaration.json").read_text(encoding="utf-8"))["namespace"]
+    prefix = f"PREFIX : <{namespace}> PREFIX d: <https://fessi.example/data/>\n"
+    original = vrdf.checker, vrdf.realisation, vrdf.store.namespace
+    vrdf.checker, vrdf.realisation, vrdf.store.namespace = validator_checker.Checker(root=tmp_path), "S2-induced/rdf", namespace
     try:
-        assert rules(vrdf.tool(dangling, passage="p")) == ["CS3"]
-        assert vrdf.tool(S4 + 'INSERT DATA { d:ws-1 a :WasteStream ; :uid "ws-1" . d:dr-1 :ROUTES_TO d:ws-1 }', passage="p")["status"] == "stored"
+        assert vrdf.tool(prefix + 'INSERT DATA { d:ann a :Person ; :person_id "p1" . d:a a :Team ; :title "A" . '
+                         'd:b a :Team ; :title "B" }', passage="p")["status"] == "stored"
+        assert vrdf.tool(prefix + "INSERT DATA { d:ann :leads d:a }", passage="p")["status"] == "stored"
+        assert "TS-cardinality" not in attempt(vrdf)["validator_not_checkable"]
+        assert rules(vrdf.tool(prefix + "INSERT DATA { d:ann :leads d:b }", passage="p")) == ["TS-cardinality"]
+        # replaced in one statement: one goes, one comes, one is left
+        replaced = vrdf.tool(prefix + "DELETE DATA { d:ann :leads d:a } ; INSERT DATA { d:ann :leads d:b }", passage="p")
+        assert replaced["status"] == "stored"
+        assert vrdf.store.relation_count("https://fessi.example/data/ann", "leads") == 1
     finally:
-        vrdf.checker = original
+        vrdf.checker, vrdf.realisation, vrdf.store.namespace = original

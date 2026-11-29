@@ -8,14 +8,20 @@ The same address serves the tool call of the agent framework and `run_query` ins
 workspace reaches its own cell only.
 
 For the harness (needs the control key when one is set):
-    POST   /cells/<cell>/unit   {"unit_id", "run_id", "source_id", "stratum"}   open a unit
-    DELETE /cells/<cell>/unit                                                   close it
+    POST   /cells/<cell>/unit   {"unit_id", "run_id", "source_id", "stratum"}   open a unit ("attempt": 2 for a unit run again)
+    DELETE /cells/<cell>/unit                                                   close it; answers with the snapshot taken
+    POST   /cells/<cell>/snapshot   {"reason"}                                  a snapshot outside a unit (before the first one)
+    POST   /cells/<cell>/restore    {"file", "void": {...}}                     make the graph equal to a snapshot again
     POST   /check/<cell>        called by the store's commit hook (property graph)
     GET    /health
 
 A property-graph cell is checked by a hook inside the store, before the commit (neo4j_cell.py). An RDF
 cell has no such hook: the store logs what a statement changed, the tool reads that, and a rejected
 statement is taken out again (fuseki_cell.py). Both end in the same verdict (`Cell.judge`) and the same record.
+
+With a snapshot folder set, the graph is written out and hashed whenever a unit closes (`Cell.snapshot`):
+<snapshot_dir>/<cell>/<number>-<unit>.<pg.jsonl | nt>.gz, listed in <snapshot_dir>/<cell>/index.jsonl. The hash is
+the SHA-256 of the unpacked file. A restore brings the graph back to one of these files and proves it.
 
 Every call of the tool is appended to <log_dir>/<cell>.jsonl, in order. What a person should look at
 (a large delete, a write that went around the tool, a hook that is not working, a checker that failed)
@@ -25,6 +31,7 @@ is also appended to <log_dir>/warnings.jsonl, one file for all cells, and printe
 from __future__ import annotations
 
 import datetime
+import gzip
 import hashlib
 import json
 import sys
@@ -66,7 +73,7 @@ class Cell:
     """One cell: its store, its checker, its mode, the unit that is open, and its record file."""
 
     def __init__(self, cell_id: str, store, checker, mode: str, log_dir: Path, realisation: str | None = None,
-                 warn_deleted: int = 25, tool_key: str = ""):
+                 warn_deleted: int = 25, tool_key: str = "", snapshot_dir: Path | str | None = None):
         if mode not in ("reject", "log_only"):
             raise ValueError(f"mode is reject or log_only, not {mode!r}")
         self.cell_id, self.store, self.checker, self.mode = cell_id, store, checker, mode
@@ -82,6 +89,8 @@ class Cell:
         log_dir.mkdir(parents=True, exist_ok=True)
         self.log_path = log_dir / f"{cell_id}.jsonl"
         self.warnings_path = log_dir / "warnings.jsonl"
+        # with a folder, the graph is written out and hashed whenever a unit closes; without one, never
+        self.snapshot_dir = Path(snapshot_dir) / cell_id if snapshot_dir else None
         if hasattr(store, "attach"):             # a store without a commit hook asks for the verdict itself
             store.attach(judge=self.judge, report=self._reported)
 
@@ -113,13 +122,114 @@ class Cell:
                 raise RuntimeError(self.store.not_ready)
             self.unit, self.retries, self.writes, self.fault = dict(unit), {}, 0, None
             self.unit_created = set()
-            self.record("unit_open")
+            self.record("unit_open", unit_attempt=self.attempt)
 
-    def close_unit(self) -> None:
+    @property
+    def attempt(self) -> int:
+        """Which run of the open unit this is: 1, or 2 for a unit that crashed and is run again."""
+        return int((self.unit or {}).get("attempt") or 1)
+
+    def close_unit(self) -> dict:
+        """Close the unit and, with a snapshot folder, write the graph out as it stands now. Answers with the
+        snapshot and with the fault of the unit, if it had one (a unit with a fault has to be run again)."""
         with self.lock:
-            if self.unit:
-                self.record("unit_close")
+            if not self.unit:
+                return {"snapshot": None, "fault": None}
+            label = self.unit["unit_id"] + (f"-a{self.attempt}" if self.attempt > 1 else "")
+            snapshot = self._snapshot("unit_close", label) if self.snapshot_dir else None
+            fault = self.fault
+            self.record("unit_close", unit_attempt=self.attempt, fault=fault,
+                        graph_sha256=(snapshot or {}).get("graph_sha256"), snapshot=(snapshot or {}).get("file"))
             self.unit = None
+            return {"snapshot": snapshot, "fault": fault}
+
+    # ------------------------------------------------------------------ snapshot and restore
+
+    def snapshot(self, reason: str = "requested") -> dict:
+        """A snapshot outside a unit: the state a pass starts from."""
+        if not self.snapshot_dir:
+            raise RuntimeError(f"{self.cell_id} has no snapshot folder (snapshot_dir in the configuration)")
+        with self.lock:
+            return self._snapshot(reason, reason)
+
+    def _index(self) -> list[dict]:
+        try:
+            text = (self.snapshot_dir / "index.jsonl").read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return []
+        return [json.loads(line) for line in text.splitlines() if line.strip()]
+
+    def _snapshot(self, reason: str, label: str) -> dict:
+        """Write the graph out and hash it. Called with the lock held. The file is the graph as canonical
+        lines (a property graph: one JSON object per node and per relationship; RDF: N-Triples, sorted), packed
+        without a time stamp, so the same graph gives the same file. A snapshot that fails is reported and
+        answered as {"error": ...}: the unit still closes, and the harness decides."""
+        started = time.monotonic()
+        try:
+            lines = self.store.export()
+            data = ("\n".join(lines) + "\n" if lines else "").encode("utf-8")
+            digest = hashlib.sha256(data).hexdigest()
+            self.snapshot_dir.mkdir(parents=True, exist_ok=True)
+            number = len(self._index()) + 1
+            label = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in label)[:80]
+            name = f"{number:06d}-{label}.{self.store.snapshot_suffix}.gz"
+            temporary = self.snapshot_dir / (name + ".tmp")
+            with temporary.open("wb") as handle:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=handle, mtime=0) as packed:
+                    packed.write(data)
+            temporary.replace(self.snapshot_dir / name)
+            unit = self.unit or {}
+            entry = {"number": number, "ts": now(), "cell_id": self.cell_id, "reason": reason,
+                     "run_id": unit.get("run_id"), "unit_id": unit.get("unit_id"),
+                     "unit_attempt": self.attempt if self.unit else None,
+                     "graph_sha256": digest, "graph_size": self.store.size_of(lines), "file": name,
+                     "bytes": len(data), "ms": int((time.monotonic() - started) * 1000)}
+            with (self.snapshot_dir / "index.jsonl").open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            self.record("snapshot", **{key: entry[key] for key in ("number", "reason", "graph_sha256", "graph_size",
+                                                                   "file", "bytes", "ms")})
+            return entry
+        except Exception as error:
+            self.warn("snapshot_failed", f"the snapshot ({reason}) failed with {type(error).__name__}: {error}")
+            return {"error": f"{type(error).__name__}: {error}", "reason": reason}
+
+    def restore(self, file: str, void: dict | None = None) -> dict:
+        """Make the graph equal to the snapshot `file` of this cell again. For a unit that crashed and is run
+        again, and for a cell that goes on after a crash of its machine. No unit may be open. `void` names what
+        is given up with it (unit_id, attempt, reason) and goes into the record.
+
+        The file is checked against the hash the index holds for it; the store brings the graph back by the
+        difference between the two (neo4j_cell.py, fuseki_cell.py) and proves the result; then a new snapshot
+        is taken. In a property graph an element that had been deleted comes back under a new element id:
+        `id_map` in the answer and in the record names the old and the new one."""
+        if not self.snapshot_dir:
+            raise RuntimeError(f"{self.cell_id} has no snapshot folder (snapshot_dir in the configuration)")
+        with self.lock:
+            if self.unit is not None:
+                raise RuntimeError(f"unit {self.unit['unit_id']} is open; a restore needs a closed unit")
+            listed = [entry for entry in self._index() if entry["file"] == file]
+            if not listed:
+                raise RuntimeError(f"{file} is not a snapshot of {self.cell_id}")
+            target = listed[-1]
+            data = gzip.decompress((self.snapshot_dir / file).read_bytes())
+            if hashlib.sha256(data).hexdigest() != target["graph_sha256"]:
+                raise RuntimeError(f"{file} does not have the hash the index holds for it")
+            started = time.monotonic()
+            before = self.store.export()
+            try:
+                result = self.store.restore(data.decode("utf-8").splitlines())
+            except Exception as error:
+                self.warn("restore_failed", f"the restore to {file} failed with {type(error).__name__}: {error}; "
+                          "the graph may be in between", target=file)
+                raise
+            after = self._snapshot("restore", "restore")
+            answer = {"target": file, "target_sha256": target["graph_sha256"],
+                      "sha256_before": hashlib.sha256(("\n".join(before) + "\n" if before else "").encode("utf-8")).hexdigest(),
+                      "snapshot": after, "void": void, "ms": int((time.monotonic() - started) * 1000), **result}
+            self.record("restore", **answer)
+            if not result["verified"]:
+                self.warn("restore_failed", f"after the restore the graph is not equal to {file}", target=file)
+            return answer
 
     # ------------------------------------------------------------------ the tool
 
@@ -158,7 +268,9 @@ class Cell:
 
         # The tool names a write at its first attempt and returns the name; the agent sends it back with a
         # correction. The name is only used up if the statement turns out to be a write.
-        item_id = given_id or f"{self.unit['unit_id']}-w{self.writes + 1:03d}"
+        # A unit that is run again (attempt 2) names its writes apart from those of the run that was given up.
+        again = f"-a{self.attempt}" if self.attempt > 1 else ""
+        item_id = given_id or f"{self.unit['unit_id']}{again}-w{self.writes + 1:03d}"
         context = {"cell_id": self.cell_id, "arm": self.store.arm, "realisation": self.realisation,
                    "unit_id": self.unit["unit_id"], "item_id": item_id, "evidence": passage, "statement": statement,
                    "parameters": parameters or None}
@@ -313,7 +425,11 @@ class Cell:
         pending.changes = changes
         if is_empty(changes):                           # created and removed again: nothing to check
             return {"reject": False, "message": ""}
-        verdict = self.judge(changes)
+        self.store.statement_deleted = set(changes["deleted"]["relationships"])   # for lookup.relation_count
+        try:
+            verdict = self.judge(changes)
+        finally:
+            self.store.statement_deleted = set()
         pending.rejections, pending.rejected = verdict.rejections, verdict.rejected
         pending.observations, pending.not_checkable = verdict.observations, verdict.not_checkable
         if verdict.fault:
@@ -381,7 +497,8 @@ class Service:
                     if method == "GET" and parts == ["health"]:
                         return self._send(200, {"status": "ok" if service.ready else "starting",
                                                 "cells": sorted(service.cells)})
-                    control = len(parts) == 2 and parts[0] == "check" or len(parts) == 3 and parts[2] == "unit"
+                    control = len(parts) == 2 and parts[0] == "check" \
+                        or len(parts) == 3 and parts[2] in ("unit", "snapshot", "restore")
                     if control and service.control_key and self.headers.get("X-Harness-Key") != service.control_key:
                         return self._send(403, {"status": "error", "message": "control key missing or wrong"})
                     if method == "POST" and len(parts) == 2 and parts[0] == "check" and parts[1] in service.cells:
@@ -397,8 +514,11 @@ class Service:
                             cell.open_unit(body)
                             return self._send(200, {"status": "ok"})
                         if method == "DELETE" and parts[2] == "unit":
-                            cell.close_unit()
-                            return self._send(200, {"status": "ok"})
+                            return self._send(200, {"status": "ok", **cell.close_unit()})
+                        if method == "POST" and parts[2] == "snapshot":
+                            return self._send(200, {"status": "ok", "snapshot": cell.snapshot(body.get("reason") or "requested")})
+                        if method == "POST" and parts[2] == "restore":
+                            return self._send(200, {"status": "ok", "restore": cell.restore(body.get("file", ""), body.get("void"))})
                     self._send(404, {"status": "error", "message": "unknown address"})
                 except Exception as error:
                     self._send(500, {"status": "error", "message": f"{type(error).__name__}: {error}"})
@@ -420,16 +540,18 @@ class Service:
     def add_neo4j_cell(self, cell_id: str, uri: str, user: str, password: str, database: str = "neo4j",
                        checker=None, mode: str = "reject", log_dir: Path | str = ".", realisation: str | None = None,
                        max_rows: int = 200, timeout_s: float = 60.0, warn_deleted: int = 25,
-                       tool_key: str = "") -> Cell:
+                       tool_key: str = "", snapshot_dir: Path | str | None = None) -> Cell:
         store = Neo4jCell(cell_id, uri, user, password, database, max_rows=max_rows, timeout_s=timeout_s)
         cell = self.cells[cell_id] = Cell(cell_id, store, checker or checking.NoChecker(), mode, Path(log_dir),
-                                          realisation, warn_deleted=warn_deleted, tool_key=tool_key)
+                                          realisation, warn_deleted=warn_deleted, tool_key=tool_key,
+                                          snapshot_dir=snapshot_dir)
         return cell
 
     def add_fuseki_cell(self, cell_id: str, endpoint: str, user: str, password: str, change_log: Path | str,
                         checker=None, mode: str = "reject", log_dir: Path | str = ".", realisation: str | None = None,
                         namespace: str | None = None, max_rows: int = 200, timeout_s: float = 60.0,
-                        warn_deleted: int = 25, tool_key: str = "") -> Cell:
+                        warn_deleted: int = 25, tool_key: str = "",
+                        snapshot_dir: Path | str | None = None) -> Cell:
         """An RDF cell. `endpoint` is the dataset's address, `change_log` the dataset's change log as this
         process can read it. The tool's mark of how far that log is dealt with is kept beside the records."""
         Path(log_dir).mkdir(parents=True, exist_ok=True)
@@ -437,7 +559,8 @@ class Service:
                            state_path=Path(log_dir) / f"{cell_id}.settled", namespace=namespace,
                            max_rows=max_rows, timeout_s=timeout_s)
         cell = self.cells[cell_id] = Cell(cell_id, store, checker or checking.NoChecker(), mode, Path(log_dir),
-                                          realisation, warn_deleted=warn_deleted, tool_key=tool_key)
+                                          realisation, warn_deleted=warn_deleted, tool_key=tool_key,
+                                          snapshot_dir=snapshot_dir)
         return cell
 
     def start(self) -> None:

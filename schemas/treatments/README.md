@@ -122,21 +122,21 @@ python schemas/treatments/derive.py && python schemas/treatments/render.py
 
 **What is binding.** The induction prompt tells the model that a constraint it declares is enforced. The `enforcement` block of an S2 declaration therefore says `reject` for the four kinds of Rule 5 as in S3 and S4 (an undeclared property is accepted and counted), and `reject` for a missing required property, a value of another datatype, a value outside its list, and a second relationship where the pattern says "at most one". The description tells the agent exactly that.
 
-What Thesis B's validator does with such a declaration today (commit 5d2c858; [`test_induced_with_validator.py`](test_induced_with_validator.py) holds each line):
+What Thesis B's validator does with such a declaration (validator 0.3.0, commit 2378e48 of 25 November 2026; [`test_induced_with_validator.py`](test_induced_with_validator.py) holds each line). On 23 November, at commit 5d2c858, seven of these lines were gaps; all seven are closed.
 
-| Declared | Enforced today |
+| Declared | Enforced |
 |---|---|
 | Type or relation outside the schema | yes |
 | Property outside the schema | accepted and counted, as declared |
 | Required property of a type | yes |
 | Unique property of a type, the identifier among them | yes |
-| Identifier | an entity without any identifying value is rejected. The value may come from any unique property of the type or from a property called `uid`, `id`, `key`, `name`, `title`, `label` or `code`; that the declared identifier itself is there is only enforced if the reply also marks it required |
-| Datatype of a property of a type | in part. A typed value of another datatype is rejected. A value that arrives as text passes any declared datatype, and in the property graph every date arrives as text. A whole number is rejected where `decimal` is declared, and any number where `quantity` is declared |
-| List of allowed values of a property of a type | yes for text and for numbers in the property graph. In RDF a typed value never matches a list of numbers (the tool hands over `"2"`, the list holds `2`). A property with several values stops the check with an error |
-| "At most one" | no |
-| Required, datatype and allowed values of a property of a relationship | no; only an undeclared name is counted |
+| Identifier | yes: the declared identifier has to be there, also when the reply did not mark it required |
+| Datatype of a property of a type | yes. A typed value of another datatype is rejected. A value that arrives as text is read against the declared datatype (in the property graph every date arrives as text). A whole number passes as `decimal` and as `quantity` |
+| List of allowed values of a property of a type | yes. In RDF a typed number is compared with a list of numbers by its value; a property with several values is checked value by value |
+| "At most one" | yes. Two in one statement are rejected from the statement alone. For one, the validator asks the database tool how many such relationships the node already has (`lookup.relation_count`, see the tool's README); a relationship replaced in one statement is not counted twice |
+| Required, datatype and allowed values of a property of a relationship | yes |
 
-Until Thesis B closes these, the description promises the agent more than is enforced. To tell the agent the weaker truth instead, change the strength in `ENFORCEMENT_INDUCED` (`derive.py`) to `accept_and_count`; the sentence in the description follows.
+The description therefore promises the agent what is enforced. Should a later validator fall behind again, the strength can be set to `accept_and_count` in `ENFORCEMENT_INDUCED` (`derive.py`); the sentence in the description follows.
 
 ## The description an agent is shown
 
@@ -147,7 +147,7 @@ python schemas/treatments/render.py                 # write the descriptions
 python schemas/treatments/render.py --check         # fail if a file on disk differs from the renderer
 python schemas/treatments/render.py S3-flat/pg      # print one
 python schemas/treatments/render.py --sizes         # characters per section
-python -m pytest schemas/treatments -q                   # 55 tests; 71 with Thesis B's validator on the Python path
+python -m pytest schemas/treatments -q                   # 56 tests; 72 with Thesis B's validator on the Python path
 ```
 
 - **Sections, in fixed order:** identification (treatment, arm, version, "as declared"); types; properties; relationships with their end types; constraints by kind (labels and types, required properties, datatypes, uniqueness, cardinality, endpoints, closed value lists, other properties); counts. A section without content says "none declared".
@@ -165,5 +165,5 @@ State on 24 November 2026: written for all eight realisations. The two S2 descri
 1. **Write form.** Whether the agent hands structured items to the write tool or writes Cypher and SPARQL itself. In S1 this also decides whether an agent can leave the `Entity` and `Assertion` pattern.
 2. **Review.** The author has not yet read the two `.ttl` files.
 3. **Mappings.** The mapping from the benchmark's assertions into each realisation is due on 23 November. S3 and S4 name no place for scope, validity time, modality or priority; under Rule 5 these would be properties the schema does not name.
-4. **Induced schemas.** Since 24 November the two S2 folders hold the rehearsal replies of the pilot (`deploy/pilot/run/induction/<arm>/attempt-1/reply.txt`, copied unchanged; both read as usable). They are there so that the two S2 cells can be tried, and they are replaced by the induction under the hashed text. Rule 6 was written and tested with invented replies; the author has to confirm the identifier rule, the plain-name rule and the strengths, and Thesis B's validator does not yet enforce everything an induced schema can declare (table in Rule 6).
+4. **Induced schemas.** Since 24 November the two S2 folders hold the rehearsal replies of the pilot (`deploy/pilot/run/induction/<arm>/attempt-1/reply.txt`, copied unchanged; both read as usable). They are there so that the two S2 cells can be tried, and they are replaced by the induction under the hashed text. Rule 6 was written and tested with invented replies; the author has to confirm the identifier rule, the plain-name rule and the strengths. Since validator 0.3.0 (25 November) Thesis B's validator enforces everything an induced schema can declare (table in Rule 6).
 5. **Designer.** The characterisation matrix needs an entry on who wrote rules 2 to 5.

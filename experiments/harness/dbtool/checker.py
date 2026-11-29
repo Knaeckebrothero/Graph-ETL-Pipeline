@@ -44,6 +44,12 @@ it was there before, so "does this end exist, and as what" needs no query.
 `lookup.find(label, property, value)` returns the element ids of the nodes that
 were in the graph before the statement and carry that label with that value.
 
+`lookup.relation_count(key, type)` returns how many relationships of that type
+leave the node `key` in the graph before the statement, not counting those the
+statement deletes. Added to what the statement creates, that is the number after
+the statement ("at most one"). In RDF: triples from `key` with that predicate to
+another resource.
+
 An RDF cell hands over the same shape (fuseki_cell.py):
 
 - a node is a subject with a class or a literal value; `key` is its IRI, or `_:` and
@@ -72,6 +78,7 @@ from typing import Any, Protocol
 
 class Lookup(Protocol):
     def find(self, label: str | None, property: str, value: Any) -> list[str]: ...
+    def relation_count(self, key: str, type: str) -> int: ...
     # RDF cells also offer entity_exists(key) -> 0 | 1
 
 

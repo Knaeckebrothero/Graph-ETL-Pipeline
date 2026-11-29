@@ -275,6 +275,13 @@ def store_label(label: str) -> str:
     return "_:" + re.sub(r"X(X|[0-9A-Fa-f]{2})", lambda m: "X" if m.group(1) == "X" else chr(int(m.group(1), 16)), label[3:])
 
 
+def patch_term(term: str) -> str:
+    """A canonical term as the store's patch endpoint reads it: a blank node is written `<_:label>` there."""
+    if term.startswith("<<("):
+        return "<<( " + " ".join(patch_term(part) for part in split_terms(term[3:-3])) + " )>>"
+    return f"<{term}>" if term.startswith("_:") else term
+
+
 def triple_id(line: str) -> str:
     """What the record names a written triple by: the SHA-256 of its canonical N-Triples line."""
     return hashlib.sha256(line.encode("utf-8")).hexdigest()
@@ -986,6 +993,83 @@ class FusekiCell:
                     if not classes or any((RDF_TYPE, cls) in self.mirror.of(subject) for cls in classes):
                         found[key_of(subject)] = None
         return list(found)
+
+    def relation_count(self, key: str, type: str) -> int:
+        """How many triples lead from the node `key` to another resource with this predicate in the graph
+        before the statement, not counting those the statement removes. The checker adds what the statement
+        creates; the sum is the number after the statement."""
+        token = term_of(key)
+        predicates = set(self._candidates(type))
+        gone = self._delta[1].get(token, set()) if self._delta is not None else set()
+        return sum(1 for p, o in self.mirror.of(token)
+                   if p in predicates and not is_literal(o) and not o.startswith("<<(") and (p, o) not in gone)
+
+    # ------------------------------------------------------------------ snapshot and restore
+
+    snapshot_suffix = "nt"
+    RESTORE_BATCH = 20000                      # lines per patch of a restore
+
+    def _stored_lines(self) -> list[str]:
+        """Every triple of the default graph as the store gives it, as canonical N-Triples lines, sorted."""
+        status, body = self._http("sparql", b"CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }", "application/sparql-query",
+                                  "application/n-triples", timeout_s=max(self.timeout_s, 600.0))
+        if status != 200:
+            raise self._failure(status, body)
+        return sorted(nt_line(tuple(canonical(term) for term in split_terms(line)))
+                      for line in body.decode("utf-8").splitlines() if line.strip())
+
+    def _listed_lines(self) -> list[str]:
+        return sorted(nt_line((s, p, o)) for s, pairs in self.mirror.by_subject.items() for p, o in pairs)
+
+    def export(self) -> list[str]:
+        """The whole graph as canonical N-Triples lines, sorted (by code point, which is the order of their
+        UTF-8 bytes). Read from the store, not from the tool's list; when the two differ the list is read from
+        the store again and a person is told."""
+        if not self._catch_up("found before a snapshot"):
+            raise StoreError("undo_failed", "a write that nobody checked is in the store and could not be taken out")
+        lines = self._stored_lines()
+        if lines != self._listed_lines():
+            listed = self.mirror.count
+            self.rebuild()
+            if self.report:
+                self.report("list_rebuilt", f"the tool's list of {self.cell_id} ({listed} triples) did not hold the same "
+                            f"triples as the store ({len(lines)}) at a snapshot; the list was read from the store again",
+                            listed=listed, stored=len(lines))
+        return lines
+
+    @staticmethod
+    def size_of(lines: list[str]) -> dict:
+        return {"triples": len(lines)}
+
+    def restore(self, lines: list[str]) -> dict:
+        """Make the graph equal to a snapshot: the triples the snapshot does not hold are taken out and those
+        the graph lacks are put back, through the store's patch endpoint. A triple has no id, so the graph is
+        then the same graph, blank nodes included. Returns the counts and whether the store then holds
+        exactly the lines of the snapshot."""
+        if not self._catch_up("found before a restore"):
+            raise StoreError("undo_failed", "a write that nobody checked is in the store and could not be taken out")
+        want, have = set(lines), set(self._stored_lines())
+        steps = [("D", line) for line in sorted(have - want)] + [("A", line) for line in sorted(want - have)]
+        for start in range(0, len(steps), self.RESTORE_BATCH):
+            patch = ["TX ."]
+            patch += [f"{op} {' '.join(patch_term(term) for term in split_terms(line))} ."
+                      for op, line in steps[start:start + self.RESTORE_BATCH]]
+            patch.append("TC .")
+            status, body = self._http("patch", ("\n".join(patch) + "\n").encode("utf-8"), "application/rdf-patch",
+                                      timeout_s=max(self.timeout_s, 600.0))
+            if status not in (200, 204):
+                raise self._failure(status, body)
+            blocks = [block for block in self._blocks(expect=True) if block.committed]
+            if len(blocks) != 1:                      # the store answers 200 to a patch it could not read, and aborts
+                raise StoreError("restore_failed", "the store did not take a patch of the restore")
+            added, removed, _ = self.mirror.net(blocks)
+            self.mirror.apply(added, removed)
+            self._settle()
+        now = self._stored_lines()
+        if now != self._listed_lines():
+            self.rebuild()
+        return {"verified": now == sorted(want), "id_map": {},
+                "deleted": {"triples": len(have - want)}, "created": {"triples": len(want - have)}}
 
     def entity_exists(self, key: str) -> int:
         """1 when the key names a node of the graph (a subject with a class or a literal value), counting what

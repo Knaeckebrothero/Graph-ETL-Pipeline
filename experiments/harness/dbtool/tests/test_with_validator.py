@@ -105,3 +105,33 @@ def test_log_only_keeps_what_reject_mode_refuses(vcell):
     record = attempt(vcell)
     assert record["validator_result"] == "reject" and record["engine_result"] == "ok" and record["accepted"]
     assert [r["rule_id"] for r in record["rejections"]] == ["TS-endpoint"]
+
+
+def test_at_most_one_is_decided_with_the_tools_count(vcell, tmp_path):
+    """An induced schema may say that a node has at most one relationship of a type. The validator sees one
+    statement; how many such relationships the node already has it asks the tool (`lookup.relation_count`)."""
+    import sys
+    sys.path.insert(0, str(REPO / "schemas" / "treatments"))
+    import derive
+    from test_induced import reply_pg, text
+    folder = tmp_path / "schemas" / "treatments" / "S2-induced" / "pg"
+    folder.mkdir(parents=True)
+    (folder / derive.REPLY).write_text(text(reply_pg()), encoding="utf-8")
+    assert derive.run(tmp_path / "schemas" / "treatments") == 0
+    original = vcell.checker, vcell.realisation
+    vcell.checker, vcell.realisation = validator_checker.Checker(root=tmp_path), "S2-induced/pg"
+    lead = "MATCH (p:Person {person_id: 'p1'}), (t:Team {title: $team}) CREATE (p)-[:LEADS]->(t)"
+    try:
+        assert vcell.tool("CREATE (:Person {person_id: 'p1', name: 'Ann'}) CREATE (:Team {title: 'A'}) CREATE (:Team {title: 'B'})",
+                          passage="p")["status"] == "stored"
+        assert vcell.tool(lead, parameters={"team": "A"}, passage="p")["status"] == "stored"
+        assert "TS-cardinality" not in attempt(vcell)["validator_not_checkable"]
+        assert rules(vcell.tool(lead, parameters={"team": "B"}, passage="p")) == ["TS-cardinality"]
+        # replaced in one statement: one goes, one comes, one is left
+        replaced = vcell.tool("MATCH (p:Person {person_id: 'p1'})-[r:LEADS]->(:Team {title: 'A'}) MATCH (t:Team {title: 'B'}) "
+                              "DELETE r CREATE (p)-[:LEADS]->(t)", passage="p")
+        assert replaced["status"] == "stored"
+        assert vcell.store.admin("MATCH (:Person)-[r:LEADS]->(t:Team) RETURN collect(t.title) AS teams")[0]["teams"] == ["B"]
+    finally:
+        vcell.checker, vcell.realisation = original
+

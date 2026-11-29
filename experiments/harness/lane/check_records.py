@@ -66,11 +66,20 @@ def wrapper_refusals(path: Path) -> int:
 
 def check(run_id: str, records: Path) -> tuple[bool, list[dict]]:
     pass_dir = OUT / run_id
-    jobs = [job for job in lines(pass_dir / "jobs.jsonl") if job.get("job_id")]
+    jobs = [job for job in lines(pass_dir / "jobs.jsonl") if job.get("job_id") and job.get("event") is None]   # not the lines that only say a job was created or stopped
     ok, out = True, []
     for job in sorted(jobs, key=lambda j: (j["cell"], j["unit_index"])):
         rows = lines(records / f"{job['cell']}.jsonl")
-        mine = [row for row in rows if row.get("run_id") == run_id and row.get("unit_id") == job["unit_id"]]
+        # A unit that crashed is run again: its entries are split at every unit_open, and a job is held against
+        # the entries of its own run (the last one of that number, if a pass went on after an interruption).
+        number, runs = job.get("attempt") or 1, []
+        for row in rows:
+            if row.get("run_id") == run_id and row.get("unit_id") == job["unit_id"]:
+                if row["record_type"] == "unit_open":
+                    runs.append((row.get("unit_attempt") or 1, []))
+                if runs:
+                    runs[-1][1].append(row)
+        mine = ([run for attempt, run in runs if attempt == number] or [[]])[-1]
         kinds = collections.Counter(row["record_type"] for row in mine)
         order = [row["record_type"] for row in mine]
         framed = bool(order) and order[0] == "unit_open" and order[-1] == "unit_close" and kinds["unit_open"] == 1 == kinds["unit_close"]
@@ -90,7 +99,7 @@ def check(run_id: str, records: Path) -> tuple[bool, list[dict]]:
         agree = framed and model_tool == len(entries)
         explained = framed and model_tool - refused_by_wrapper == len(entries)
         ok = ok and agree
-        out.append({"cell": job["cell"], "unit_id": job["unit_id"], "agree": agree, "framed": framed,
+        out.append({"cell": job["cell"], "unit_id": job["unit_id"], "attempt": number, "agree": agree, "framed": framed,
                     "agree_after_wrapper_refusals": explained, "wrapper_refusals": refused_by_wrapper,
                     "model_tool_calls": model_tool, "tool_entries": len(entries), "shell_calls_naming_run_query": run_query,
                     "reads": kinds["graph_read"], "stored": stored, "already_present": present, "rejected": rejected,

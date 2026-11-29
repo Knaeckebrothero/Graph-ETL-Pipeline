@@ -121,6 +121,26 @@ def tool_control(cell_id: str, method: str, body: dict | None = None) -> dict:
     return answer
 
 
+def tool_snapshot(cell_id: str, reason: str) -> dict | None:
+    """A snapshot of a cell's graph outside a unit. None when the database tool keeps no snapshots."""
+    status, answer = http("POST", f"{DBTOOL}/cells/{cell_id}/snapshot", {"reason": reason},
+                          {"X-Harness-Key": KEYS["DBTOOL_CONTROL_KEY"]}, timeout=1800)
+    if status == 200:
+        return answer["snapshot"]
+    if "no snapshot folder" in str(answer.get("message")):
+        return None
+    raise RuntimeError(f"database tool: snapshot of {cell_id} answered {status}: {answer}")
+
+
+def tool_restore(cell_id: str, file: str, void: dict) -> dict:
+    """Set a cell's graph back to one of its snapshots. The answer says whether that could be proved."""
+    status, answer = http("POST", f"{DBTOOL}/cells/{cell_id}/restore", {"file": file, "void": void},
+                          {"X-Harness-Key": KEYS["DBTOOL_CONTROL_KEY"]}, timeout=3600)
+    if status != 200:
+        raise RuntimeError(f"database tool: restore of {cell_id} to {file} answered {status}: {answer}")
+    return answer["restore"]
+
+
 def tool_health() -> dict:
     return http("GET", f"{DBTOOL}/health")[1]
 
