@@ -132,7 +132,7 @@ What Thesis B's validator does with such a declaration (validator 0.3.0, commit 
 | Unique property of a type, the identifier among them | yes |
 | Identifier | yes: the declared identifier has to be there, also when the reply did not mark it required |
 | Datatype of a property of a type | yes. A typed value of another datatype is rejected. A value that arrives as text is read against the declared datatype (in the property graph every date arrives as text). A whole number passes as `decimal` and as `quantity` |
-| List of allowed values of a property of a type | yes. In RDF a typed number is compared with a list of numbers by its value; a property with several values is checked value by value |
+| List of allowed values of a property of a type | yes. In RDF a typed number is compared with a list of numbers by its value; a property with several values is checked value by value; text compares case-sensitively (Thesis B's reading, accepted 29 November) |
 | "At most one" | yes. Two in one statement are rejected from the statement alone. For one, the validator asks the database tool how many such relationships the node already has (`lookup.relation_count`, see the tool's README); a relationship replaced in one statement is not counted twice |
 | Required, datatype and allowed values of a property of a relationship | yes |
 
