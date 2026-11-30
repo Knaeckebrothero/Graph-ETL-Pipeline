@@ -62,6 +62,10 @@ From [`docs/prior-work/`](../docs/prior-work/README.md), checked against the fil
 - **Reference benchmark:** official AVV text (gesetze-im-internet, EU Vocabularies SKOS, EEA CSV), KrWG and GESTIS are not here. GESTIS allows linking but not scraping.
 - **Readers:** no deterministic reader exists for PDF or DOCX.
 
+## Synthetic sources
+
+- **`ormsbach-*`** (five files in `raw/ormsbach/`, 28 November 2026) are invented documents of a fictitious municipality, Gemeinde Ormsbach, for the canary bucket of the sample (EX-16; `experiments/sample/README.md`). They contain no third-party content. The PDFs and the DOCX were generated with LibreOffice from flat ODF, so they read like the real statutes and FES pages. Which of their rules are invented is recorded outside the repository.
+
 ## Restricted material
 
 Not in this folder and not to be committed:
