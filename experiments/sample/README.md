@@ -31,6 +31,16 @@ First step of the sample freeze (F2); the agreement names 14 November for it, it
 - `--write-frozen` refuses to change an existing freeze. A change is a logged deviation with a new file.
 - Ten of the 44 units are older FES material (the A-to-Z list, the bin leaflets, the sorting flyer, the facility list) whose permission for reuse is not recorded in `sources/manifest.csv`; consent is requested.
 
+## Canary units (28 November 2026)
+
+The canary bucket of the contamination decision (EX-16): invented rules of a fictitious municipality, Gemeinde Ormsbach, that contradict what a model may remember. An agent that reads the unit stores the rule as written; an agent that answers from memory gets it wrong.
+
+- **21 units from five synthetic sources** in `sources/raw/ormsbach/`: excerpts of a waste statute (8 units), a fee statute (8) and a bulky-waste fee statute (2), an A-to-Z list (2) and an information page on the residual bin (1). Rules version `draft-0.5`.
+- **Same readers, same look.** The statutes are PDFs and the page is a DOCX, made with LibreOffice from flat ODF, so the cutter reads them with the readers of the real sources and the units look like theirs.
+- **Bucket `canary` from the start** (`canary: true` in `sample_rules.yaml`). These units never enter development, pilot or held-out, take no part in the draw, and count in no headline figure. `--check-frozen` passes unchanged.
+- **Excerpts:** the statutes hold only the sections written for the bucket, so their section numbers skip. `max_section_gap` lets the cutter accept a heading up to nine numbers on; the default for every other statute stays three.
+- Which rules are invented is recorded outside the repository, so that no agent-visible path holds it.
+
 ## State on 15 November 2026
 
 - 1,014 units from 30 source files; all four modality strata are present. Rules version `draft-0.4` (980 units under `draft-0.2` of 13 November, before the fee sections were cut; `draft-0.3` had the cut without the page clean-up).
@@ -61,7 +71,7 @@ What follows from that:
 - Munich and Berlin have no A-to-Z guide in the sample.
 - 25 snapshots were added on 12 November (statutes of the three cities, five federal acts as XML, open-data tables) with rows in `sources/manifest.csv`; the pending Frankfurt amendments for 1 January 2027 are on disk but not cut.
 - Sources marked `held_out_only` (Munich, Berlin, federal acts other than the waste list) never enter development; they enter the pilot only where `pilot_allowed` says so. Every unit outside development and pilot is `candidate`.
-- Not in the sample yet: Open Food Facts (needs the subsample rule), EU Ecolabel (needs a snapshot), the Hessian act (save by hand, the portal needs a browser), the canary units (written by hand by the author).
+- Not in the sample yet: Open Food Facts (needs the subsample rule), EU Ecolabel (needs a snapshot), the Hessian act (save by hand, the portal needs a browser). The canary units were added on 28 November 2026 (section below).
 - Unit ids are neutral (`u` plus twelve hex digits of a hash of source and locator), so a unit's name tells an agent nothing about its bucket.
 - `out/` is ignored by Git: several sources have no recorded licence.
 
@@ -69,7 +79,7 @@ What follows from that:
 
 - PDF text comes from `pdftotext -layout`; the version is written into each row's chunk rule. Line breaks and hyphenation are those of the PDF.
 - Statutes are cut at section headings: a number alone on a line (Frankfurt) or "§ n Title" on one line (Munich, Berlin). The body starts at the last heading numbered 1 and a heading is accepted only if its number follows the previous one; check the section list of every new statute.
-- The manifest has one `bucket` field (development, pilot, candidate; later held-out and canary). The register also reports results by whether the schema designers had seen the material (BE-05); that is a second label per source and is not in the manifest yet.
+- The manifest has one `bucket` field (development, pilot, candidate, canary; later held-out). The register also reports results by whether the schema designers had seen the material (BE-05); that is a second label per source and is not in the manifest yet.
 - A fee statute is one source with one stratum; single sections are moved to another stratum with `stratum_overrides`, and the sections under `split_paragraphs` are cut at their numbered paragraphs. A paragraph that points to another one ("the fees of paragraph 2") cannot be read completely from its own piece. Pieces of one section are not independent of each other; an analysis by unit has to treat them as one cluster. The largest fee unit is now a whole Berlin section (7,749 bytes).
 - Running page headers and footers are dropped from the Munich and Berlin statutes (decided 15 November 2026; `page_furniture`), as they already were from the Frankfurt statutes (`drop_lines`). Munich: the statute's name and number with its "Stand" date at the top of a page, the page number at the bottom. Berlin: the gazette's "Veröffentlichungen" at the top and its issue line at the bottom. They are dropped by their position on the page, the first or last non-empty lines, never by pattern alone, and a page number only if it equals the number of the page. The federal acts and the other sources have no such lines.
 - The identity lines (`Dokument`, `Herausgeber`, `Gilt für`, `Teil`) are in German because the sources are; whether jurisdiction belongs in the identity of a table unit is a choice to confirm.

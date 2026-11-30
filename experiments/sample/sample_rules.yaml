@@ -1,9 +1,9 @@
-# Sample rules, DRAFT 0.4 of 15 November 2026 (0.1 of 12 November). The development and pilot units cut under
+# Sample rules, DRAFT 0.5 of 28 November 2026 (0.4 of 15 November, 0.1 of 12 November; 0.5 adds the canary sources). The development and pilot units cut under
 # this version are frozen (frozen/development-pilot.csv); a later change must leave them as they are. Not frozen. Every value marked "proposal" is to be
 # confirmed by the author before the manifest is hashed (planned: development and pilot buckets
 # 14 Nov, full manifest 18 Nov 2026). Register: EX-05 (units), BE-01 (strata), BE-02 (jurisdictions),
 # BE-05 (buckets), BE-06 (authority classes), EX-16 (canary bucket).
-version: draft-0.4
+version: draft-0.5
 seed: 20261113                     # proposal
 pdf_extractor: "pdftotext -layout" # version is written into the manifest at cut time
 
@@ -374,6 +374,68 @@ sources:
     display_title: "Elektro- und Elektronikgerätegesetz (ElektroG)"
     display_publisher: ""
     applies_to: "Deutschland"
+
+  # ---- canary bucket (EX-16; written 28 November 2026): synthetic sources of a fictitious municipality
+  # canary: every unit of the source is in the bucket "canary"; it never enters development, pilot or held-out,
+  #   and it counts in no headline figure. Which of their rules are invented is recorded outside the repository.
+  # max_section_gap: the statutes are excerpts, so a heading may skip more numbers than the default of three
+  - id: ormsbach-abfallsatzung
+    include: true
+    canary: true
+    reader: pdf_statute
+    max_section_gap: 9
+    stratum: free text
+    jurisdiction: Ormsbach
+    authority_class: B
+    display_title: "Satzung über die Abfallentsorgung in der Gemeinde Ormsbach (Abfallsatzung – AbfS)"
+    display_publisher: "Gemeinde Ormsbach"
+    applies_to: "Ormsbach"
+  - id: ormsbach-abfallgebuehrensatzung
+    include: true
+    canary: true
+    reader: pdf_statute
+    max_section_gap: 9
+    stratum: free text
+    stratum_overrides: {"section 5": numeric tabular}   # the section that holds the fee tables
+    split_paragraphs: ["section 5"]                      # one unit per numbered paragraph, as for the real fee statutes
+    jurisdiction: Ormsbach
+    authority_class: B
+    display_title: "Abfallgebührensatzung der Gemeinde Ormsbach"
+    display_publisher: "Gemeinde Ormsbach"
+    applies_to: "Ormsbach"
+  - id: ormsbach-sperrmuellgebuehrensatzung
+    include: true
+    canary: true
+    reader: pdf_statute
+    max_section_gap: 9
+    stratum: free text
+    stratum_overrides: {"section 3": numeric tabular}   # the section that holds the fee table
+    jurisdiction: Ormsbach
+    authority_class: B
+    display_title: "Sperrmüllgebührensatzung der Gemeinde Ormsbach"
+    display_publisher: "Gemeinde Ormsbach"
+    applies_to: "Ormsbach"
+  - id: ormsbach-bin-restabfalltonne
+    include: true
+    canary: true
+    reader: docx_document
+    stratum: free text
+    jurisdiction: Ormsbach
+    authority_class: C
+    display_title: "Informationen – Restabfalltonne"
+    display_publisher: "Gemeinde Ormsbach"
+    applies_to: "Ormsbach"
+  - id: ormsbach-abfall-abc
+    include: true
+    canary: true
+    reader: csv_rows
+    delimiter: ","
+    stratum: tabular-categorical
+    jurisdiction: Ormsbach
+    authority_class: C
+    display_title: "Abfall-ABC"
+    display_publisher: "Gemeinde Ormsbach"
+    applies_to: "Ormsbach"
 
 excluded:   # on disk, not cut; each with its reason
   - {id: fes-bin-alltagscontainer-pdf, reason: "PDF render of the DOCX of the same text (format control, not a second source)"}

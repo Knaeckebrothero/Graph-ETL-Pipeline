@@ -12,7 +12,8 @@ Writes  experiments/sample/out/units/<unit_id>.txt   one file per unit, exactly 
         experiments/sample/out/manifest_draft.csv    one row per unit
 Everything is deterministic: same sources and same rules give byte-identical units and manifest.
 Frozen since 15 November 2026: the development and pilot units (frozen/development-pilot.csv). Every other unit
-is a candidate until the full manifest is frozen.
+is a candidate until the full manifest is frozen, except the units of sources marked canary (EX-16), which are
+in the bucket "canary" from the start and never enter development, pilot or held-out.
 """
 import csv, hashlib, io, json, random, re, subprocess, sys, zipfile
 from pathlib import Path
@@ -126,13 +127,14 @@ HEAD_INLINE = re.compile(rf"^\s*§\s*{NUM}\s+(?!Abs\b|Absatz\b|Satz\b|Nr\b|Numme
                          r"([A-ZÄÖÜ]\S.*)$")                    # "§ 8 Abfallbehälter" on one line
 
 
-def statute_sections(lines):
+def statute_sections(lines, max_gap=3):
     """Find the section headings of a statute in extracted text. Returns (index of first body heading, list of
     (line index, number, title)). Rules: if at least three headings stand alone on a line, that style is used,
     else the one-line style (title starts with a capital, is at most 90 characters and does not end like a
     sentence). The body starts at the LAST heading numbered 1, which skips a table of contents; from there a
     heading is accepted only if its number follows the previous one (same number with a later letter, or up
-    to three higher), which rejects references that begin a line."""
+    to max_gap higher, three by default), which rejects references that begin a line. A statute excerpt sets
+    a larger max_gap in its rules (max_section_gap)."""
     alone = [(i, HEAD_ALONE.match(ln)) for i, ln in enumerate(lines) if HEAD_ALONE.match(ln)]
     cands = []
     if len(alone) >= 3:
@@ -150,7 +152,7 @@ def statute_sections(lines):
     start = ones[-1] if ones else 0
     out, last = [], (0, "")
     for i, num, suf, title in cands[start:]:
-        if (num, suf) > last and num - last[0] <= 3:
+        if (num, suf) > last and num - last[0] <= max_gap:
             out.append((i, f"{num}{suf}", title))
             last = (num, suf)
     return out
@@ -211,7 +213,7 @@ def pdf_statute(path, src):
     if src.get("drop_lines"):
         drop = re.compile(src["drop_lines"])
         lines = [ln for ln in lines if not drop.match(ln)]
-    heads = statute_sections(lines)
+    heads = statute_sections(lines, src.get("max_section_gap", 3))
     first_mark = next(i for i, ln in enumerate(lines) if HEAD_ALONE.match(ln) or HEAD_INLINE.match(ln))
     pre = "\n".join(lines[:first_mark])
     if len(pre.strip()) >= 200:
@@ -330,7 +332,7 @@ def cut():
                               source_id=src["id"], source_path=m["path"], source_sha256=m["sha256"], locator=locator,
                               stratum=stratum_of(src, locator, content),
                               jurisdiction=src["jurisdiction"], authority_class=src["authority_class"],
-                              bucket="candidate", _held_out_only=bool(src.get("held_out_only")), _pilot_allowed=bool(src.get("pilot_allowed")), chunk_rule=rule, selection_seed=SEED,
+                              bucket="canary" if src.get("canary") else "candidate", _held_out_only=bool(src.get("held_out_only")), _pilot_allowed=bool(src.get("pilot_allowed")), chunk_rule=rule, selection_seed=SEED,
                               retrieval_date=f"not recorded; file date {m['file_date']}", rules_version=RULES["version"], _text=text))
     ids = [u["unit_id"] for u in units]
     assert len(ids) == len(set(ids)), "unit id collision"
@@ -342,13 +344,14 @@ def select(units):
     Sources marked held_out_only (contrast cities, law reserved for held-out question families) are skipped.
     If a stratum then has fewer pilot units than asked for, the pilot is filled, in the same seeded round-robin,
     from held-out-only sources marked pilot_allowed. Those units never enter development. A stratum listed under
-    buckets.pilot_only_from_pilot_allowed takes its pilot units from those sources only."""
+    buckets.pilot_only_from_pilot_allowed takes its pilot units from those sources only. Units of canary sources
+    keep the bucket "canary" and take no part in the draw."""
     nd, npi = RULES["buckets"]["development_per_stratum"], RULES["buckets"]["pilot_per_stratum"]
     fill_only = set(RULES["buckets"].get("pilot_only_from_pilot_allowed") or [])
     for stratum in sorted({u["stratum"] for u in units}):
         by_src = {}
         for u in units:
-            if u["stratum"] == stratum and not u["_held_out_only"]:     # held-out-only sources never enter development or pilot
+            if u["stratum"] == stratum and not u["_held_out_only"] and u["bucket"] != "canary":   # held-out-only and canary sources never enter development or pilot
                 by_src.setdefault(u["source_id"], []).append(u)
         for sid in by_src:
             by_src[sid].sort(key=lambda u: u["unit_id"])
@@ -364,7 +367,7 @@ def select(units):
         if missing > 0:
             fill = {}
             for u in units:
-                if u["stratum"] == stratum and u["_held_out_only"] and u["_pilot_allowed"]:
+                if u["stratum"] == stratum and u["_held_out_only"] and u["_pilot_allowed"] and u["bucket"] != "canary":
                     fill.setdefault(u["source_id"], []).append(u)
             for sid in fill:
                 fill[sid].sort(key=lambda u: u["unit_id"])
