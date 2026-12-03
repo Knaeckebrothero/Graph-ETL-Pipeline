@@ -35,8 +35,9 @@ class WriteContext:
     `lookup` is Thesis A's `lookup.find(label, property, value) -> [element ids]` of the nodes that were in the graph
     before the statement. `entity_exists(ref) -> 0 | 1` is the RDF cell's answer whether a reference outside the write
     names a node of the graph (counting what the write itself adds). `relation_count(ref, type) -> int` is the number
-    of relationships of that type that leave the node `ref` and were in the graph before the statement (asked of
-    Thesis A on 25 Nov 2026 for TS-cardinality; until it exists the rule is `not_checkable` beyond the write itself)."""
+    of relationships of that type that leave the node `ref` and were in the graph before the statement, less those the
+    statement itself deletes (asked of Thesis A on 25 Nov 2026 for TS-cardinality, delivered on both cells on 28 Nov,
+    D9; a cell without it leaves the rule `not_checkable` beyond the write itself)."""
     formats: FormatTable = field(default_factory=FormatTable)
     lookup: Any = None
     identifying: dict[str, str] | None = None               # declaration.json identifying_value: S1 names Entity.name; other S1 node types (Assertion) are reifications, not entities

@@ -21,7 +21,8 @@ validator commit 5d2c858 held up: called on every write, never crashed in a run)
    `string` accepts text only.
 3. **TS-cardinality ("at most one") is implemented.** Two such relationships in one write are rejected from the write
    alone; what the start node already has needs the tool's answer `lookup.relation_count(key, type)` (section 3),
-   asked of Thesis A on 25 Nov. Until it exists the rule is `not_checkable` beyond the write.
+   asked of Thesis A on 25 Nov and on both cells since 28 Nov (it leaves out what the statement deletes, section 5
+   point 5, D9). On a cell without it the rule is `not_checkable` beyond the write.
 4. **Constraints on the properties of a relationship** (`required`, `datatypes`, `values` on the pattern) are enforced
    with the same code as on a node type; `properties` may be names or `{"name": ...}` objects (the loader no longer
    fails on the latter).
@@ -89,10 +90,13 @@ passes on whatever is there (`WriteContext.from_lookup`, `getattr`; a missing me
 |---|---|---|---|
 | `find(label, property, value) -> [keys]` | nodes in the graph before the statement with that label and value | TS-unique | both cells (15 Nov) |
 | `entity_exists(key) -> 0 \| 1` | whether the key names a node of the graph (a class or any literal value), counting what the statement adds | CS3, an end outside the write | RDF cell (24 Nov); `ends[..].exists` in `changes` is read first |
-| `relation_count(key, type) -> int` | how many relationships of `type` leave the node `key` in the graph **before** the statement (RDF: triples `<key> <ns#type> ?o` with a resource object) | TS-cardinality | **asked of Thesis A, 25 Nov**; same definition for both databases |
+| `relation_count(key, type) -> int` | how many relationships of `type` leave the node `key` in the graph before the statement, **not counting those the statement itself deletes** (RDF: triples `<key> <ns#type> ?o` with a resource object) | TS-cardinality | both cells (28 Nov, `harness-db-tool` 09d3cc4); same definition for both databases |
 
 For `relation_count` the validator adds what the statement itself creates (a changed relationship is already in the
-count) and rejects when the sum is above one.
+count) and rejects when the sum is above one. Because the tool leaves out what the statement deletes, the sum is the
+count **after** the statement: `DELETE r CREATE (a)-[:T]->(b)` in one statement leaves one and passes. That is one
+step beyond the wording asked for on 25 Nov ("before the statement") and is what "at most one" means; agreed as D9
+(`../deviations.md`).
 
 What the checker returns is exactly Thesis A's four fields (plus `message`, which `normalise` drops). What the tool does
 with the answer: reject mode rolls the transaction back and sends the agent `message(faults)`; log-only keeps the write
@@ -148,8 +152,14 @@ pass or reject.
 4. **Value equality:** exact, or equal as numbers (so `"2"` matches `2`), or the same boolean word; text is
    case-sensitive (`Blue` is not `blue`).
 5. **At most one** counts the relationships of the type that leave the start node (Thesis A's induction binding: "a
-   start node may have only one such relationship"): what the tool counts before the statement plus what the statement
-   creates; every relation item of the group is reported.
+   start node may have only one such relationship"): what the tool counts before the statement **without what the
+   statement deletes** (`relation_count`, 28 Nov) plus what the statement creates; every relation item of the group is
+   reported. So the count is the state after the statement, and a swap in one statement (delete Ann→A, create Ann→B
+   where a person leads at most one project) passes with 0 + 1 = 1; the same create without the delete, or before it,
+   is 1 + 1 = 2 and rejected; delete first and create in a later statement passes under either reading. **Only the tool
+   subtracts.** The validator sees the deleted relationships in `changes.deleted` but does not take them off again,
+   otherwise a swap would count 1 − 1 − 1 + 1 = 0 and a real second relationship could pass (agreed with Thesis A, 29 Nov,
+   D9; `test_point_3_replacing_the_one_relationship_in_one_statement_passes`).
 6. **The identifier** is required even when the reply did not list it under `required`, and is the first choice for
    the identifying value. Whether it is also unique stays Thesis A's rule (`IDENTIFIER_IS_UNIQUE` in derive.py).
 
@@ -167,7 +177,7 @@ come out differently, by Thesis A's own list:
 
 | Missing | Needs | Owner |
 |---|---|---|
-| `relation_count(key, type)` on both cells (section 3), then TS-cardinality beyond the write | one method per cell | Thesis A |
+| A run of TS-cardinality beyond the write through SRW (`relation_count` is on both cells since 28 Nov, D9; tested by Thesis A against the stores only) | the first pass on `harness-db-tool` 09d3cc4 or later | Thesis A |
 | Format and unit table (CS4 units; formats beyond ISO; TS-datatype on text uses the same table) | the table (F4, open since 23 Nov) | Thesis A |
 | Mappings and equivalence table (CS2, final CS7) | 23 Nov, 28 Dec | Thesis A |
 | Thesis A's test cases of rule list section 7 with expected verdicts | this suite and `test_induced_with_validator.py` are the reading until then | Thesis A |

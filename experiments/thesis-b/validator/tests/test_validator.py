@@ -505,6 +505,28 @@ def test_point_3_at_most_one_needs_the_relationship_count_of_the_tool(checker):
     assert rules(checker, relationships=[rel("n", "NEAR", "c1", "c1")] * 2, lookup=Counting(5)) == []
 
 
+def test_point_3_replacing_the_one_relationship_in_one_statement_passes(checker):
+    """Thesis A's case (28/29 Nov 2026, D9): the graph holds c1 -GOES_TO-> s1 ("Backpapier goes to Restmüll"); the agent
+    learns it goes to the yellow bag and writes DELETE r0 CREATE c1 -GOES_TO-> s2 in one statement. The tool's
+    relation_count leaves out what the statement deletes (0 here), the validator adds the one created: 1, pass. The
+    same create without the delete, or in a later statement, counts 1 + 1 and is rejected."""
+    class ToolOf28Nov(Lookup):
+        """Stand-in for neo4j_cell.relation_count: the relationships before the statement, less those the statement deletes."""
+        def __init__(self, before: dict, deleted: set):
+            super().__init__(); self.before, self.deleted = before, deleted
+        def relation_count(self, key, typ):
+            return sum(1 for rid, (start, t) in self.before.items() if start == key and t == typ and rid not in self.deleted)
+    graph = {"r0": ("c1", "GOES_TO")}
+    new = [rel("r1", "GOES_TO", "c1", "s2", {"since": "2024-01-01"})]
+    replace = ToolOf28Nov(graph, deleted={"r0"})
+    assert rules(checker, relationships=new, lookup=replace, deleted={"nodes": [], "relationships": ["r0"]}) == []
+    assert checker.not_checkable() == []
+    second = ToolOf28Nov(graph, deleted=set())
+    assert rules(checker, relationships=new, lookup=second) == [("TS-cardinality", "cardinality")]
+    f = checker.check(changes(realisation=S2X, relationships=new, ends=ENDS2), second)[0]
+    assert f["found"] == "2 (1 in the graph, 1 in this write)"
+
+
 def test_point_4_constraints_on_the_properties_of_a_relationship(checker):
     ok = rel("r", "GOES_TO", "c1", "s1", {"since": "2024-01-01", "role": "main"})
     assert rules(checker, relationships=[ok], lookup=_count0()) == []

@@ -4,7 +4,7 @@ Thesis A's tool (`experiments/harness/dbtool`, 15 Nov 2026) runs the agent's sta
 changed, and hands that to a checker while the transaction is open. The checker returns one entry per fault with the
 four agreed fields `rule_id`, `element`, `expected`, `found`; an empty list means pass. It changes nothing and talks to
 the store only through `lookup`: `find(label, property, value)` on both cells, `entity_exists(key)` on the RDF cell
-(24 Nov 2026), `relation_count(key, type)` once Thesis A adds it. The tool itself answers "already present" for a statement
+(24 Nov 2026), `relation_count(key, type)` on both cells (28 Nov 2026; it leaves out what the statement deletes, D9). The tool itself answers "already present" for a statement
 that changed nothing, reports CS0 for a statement the store cannot run, assembles the message, applies the mode
 (reject or log_only) and writes the record. So this object holds the rules and nothing else.
 
