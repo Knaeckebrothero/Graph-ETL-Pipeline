@@ -18,6 +18,8 @@ Specifications that Thesis B contributes to the shared experiment: the instrumen
 | Freeze decisions and open items of 13 Nov | — | `DECISIONS-2026-11-13.md` | — | — |
 | Written confirmations for the signature of Draft 1i (six items, three corrections) | — | `CONFIRMATIONS-2026-11-13.md` | — | — |
 | Deviation table (agreement 4.6, F.7; read by card X.4) | — | `deviations.md` | — | — |
+| Converter from Thesis A's run records (lane pass, database tool record, SRW audit) to one kgc-trace/1.1 file per cell; verified on pilot pass 2 (24 Nov, eight cells, 0 errors) | 4, 12; F.2 | docstring of the script | `convert_pilot_records.py` | `python -m pytest experiments/thesis-b/tests` |
+| Thesis B's guaranteed cells (A1, A2, A6 on S1 to S4, property graph) in the shape of `deploy/pilot/cells.json`, draft of 3 Dec | 4.1, F.9 | — | `cells-thesis-b.draft.json` | — |
 
 Decisions the harness owner has to make for the schema to be implementable (see `event-schema-v1.md`):
 

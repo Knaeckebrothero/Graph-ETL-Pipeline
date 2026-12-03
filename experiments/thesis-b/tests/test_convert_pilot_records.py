@@ -1,6 +1,10 @@
 """convert_pilot_records.py against a pass built from the documented shapes of Thesis A's lane driver and
-database tool (experiments/harness/lane/common.py export(), drive.py run_unit(), dbtool/service.py Cell.record;
-state of 24 November 2026). Real records were not available when this was written (29 November 2026).
+database tool (experiments/harness/lane/common.py export(), drive.py run_unit(), dbtool/service.py Cell.record).
+The first fixture has the shapes of 24 November 2026 (the pilot's passes), the second those of 28 November
+(harness-db-tool 09d3cc4: attempt, outcome, crash, snapshot and restore on jobs.jsonl and in the tool's record).
+Written without real records (29 November 2026); the converter was then run on pass 2 of the pilot
+(pilot-pass2-all8-20261124T075615Z, 2 December 2026), which has the first fixture's shapes plus SRW's agent_audit.jsonl,
+and the audit pairing and the archive layout below follow what that pass showed.
 
 Run from the repository root:
     python -m pytest experiments/thesis-b/tests -q
@@ -196,6 +200,27 @@ def test_run_start_carries_what_the_pass_knows(pilot_pass):
     assert first["stratum"] == "free text" and first["bucket"] == "pilot"
 
 
+def test_thesis_a_s_template_texts_are_hashed_under_his_keys_and_his_rule(pilot_pass):
+    prompts = pilot_pass["tmp"] / "prompts"
+    (prompts / "templates").mkdir(parents=True)
+    (prompts / "bindings").mkdir()
+    # CRLF, white space at line ends and empty lines at the end are not part of the hash (prompts.py canonical())
+    (prompts / "templates" / "construction.system.txt").write_bytes(b"You populate a graph.  \r\n{{arm_binding}}\r\n\r\n\r\n")
+    (prompts / "templates" / "construction.user.txt").write_text("SOURCE UNIT\n{{unit}}\n")
+    (prompts / "bindings" / "construction.pg.txt").write_text("Neo4j 5.26, Cypher 5.")
+    out, records = run(pilot_pass, "pilot-s4-pg", "--prompt-templates", str(prompts))
+    assert validate_trace.main([str(out)]) == 0
+    start = records[0]
+    assert start["prompt_sha256"] == {"construction.system": sha("You populate a graph.\n{{arm_binding}}\n"),
+                                      "construction.user": sha("SOURCE UNIT\n{{unit}}\n"),
+                                      "binding.construction.pg": sha("Neo4j 5.26, Cypher 5.\n"),
+                                      "filled.instructions.txt": sha("fixed part"), "filled.task.txt": sha(f"unit {UNITS[0][0]}")}
+    assert start["prompt_version"] == "A-frozen-v1"
+    # the RDF cell takes the RDF binding, and a missing file is a note, not a crash
+    _, rdf = run(pilot_pass, "pilot-s1-rdf", "--prompt-templates", str(prompts))
+    assert "binding.construction.rdf" not in rdf[0]["prompt_sha256"] and "construction.system" in rdf[0]["prompt_sha256"]
+
+
 def test_the_join_by_order_gives_call_id_and_step_to_the_tools_entries(pilot_pass):
     _, records = run(pilot_pass, "pilot-s4-pg")
     u1 = [r for r in records if r.get("unit_id") == UNITS[0][0] or r.get("source_id") == UNITS[0][1]]
@@ -243,6 +268,81 @@ def test_a_unit_whose_counts_differ_keeps_call_id_null_and_is_named_in_the_warni
     assert run_end["counts"]["insert_attempts"] == 4 and run_end["counts"]["items"] == 3 and run_end["counts"]["items_persisted"] == 2
 
 
+def audit_step(step_id: int, job: str, call_id: str, arguments: dict, *, success: bool, result: str | None = None,
+               error: str | None = None, ts: str = "2026-11-24T10:10:29.500000+00:00") -> list[dict]:
+    """A tool call in <job>.agent_audit.jsonl as SRW writes it: a "pre" step with the arguments, a "post" step with
+    the wrapper's answer (success false and an error: the wrapper did not pass the call on)."""
+    tool = {"name": "mcp__graph__cypher", "call_id": call_id, "arguments": arguments, "arguments_full": arguments, "error": None,
+            "success": None, "result_preview": None, "result_size_bytes": None}
+    pre = {"id": step_id, "job_id": job, "step_type": "tool", "node_name": "tools", "timestamp": ts, "event_phase": "pre", "pre_id": None,
+           "payload": {"tool": tool, "started_at": ts}}
+    post = {"id": step_id + 1, "job_id": job, "step_type": "tool", "node_name": "tools", "timestamp": ts, "event_phase": "post", "pre_id": step_id,
+            "latency_ms": 21, "payload": {"tool": {"result": result if success else error, "success": success, "error": None if success else error,
+                                                    "error_full": None if success else error, "result_preview": result}}}
+    return [pre, post]
+
+
+def with_srw_audit(pilot_pass: dict) -> None:
+    """Give the second PG unit (one wrapper refusal, counts differ) SRW's audit of its job: the tool's hashes are then
+    the hashes of the statements the audit holds, as the tool computes them (service.py)."""
+    records = pilot_pass["records"] / "pilot-s4-pg.jsonl"
+    rows = validate_trace.read_jsonl(records)
+    for row in rows:
+        if row["unit_id"] == UNITS[1][0] and row.get("statement"):
+            row["payload_sha256"] = conv.Converter.payload_sha256({"statement": row["statement"], "parameters": row.get("parameters")})
+    jsonl(records, rows)
+    fee, constraint = {"statement": "CREATE (n:Fee {code: 'F1'})"}, {"statement": "CREATE CONSTRAINT ..."}
+    jsonl(pilot_pass["lane"] / "srw" / "job-pg-2.agent_audit.jsonl", [
+        *audit_step(10, "job-pg-2", "chatcmpl-tool-aaa", {**fee, "passage": {"name": "Fee F1"}}, success=False,
+                    error="Error: MCP tool graph/cypher failed: 1 validation error for cypherArguments\npassage\n  Input should be a valid string"),
+        *audit_step(12, "job-pg-2", "chatcmpl-tool-bbb", {**fee, "passage": "Fee F1 is 12 EUR"}, success=True,
+                    result='{"status": "error", "id": "' + UNITS[1][0] + '-w001", "message": "Neo.ClientError.Statement.SyntaxError"}'),
+        *audit_step(14, "job-pg-2", "chatcmpl-tool-ccc", constraint, success=True, ts="2026-11-24T10:10:59.000000+00:00",
+                    result='{"status": "refused", "message": "Not passed on to the store: a command that changes the schema."}')])
+
+
+def test_srw_audit_pairs_every_tool_entry_by_its_hash_and_names_the_wrapper_refusal(pilot_pass):
+    with_srw_audit(pilot_pass)
+    out, records = run(pilot_pass, "pilot-s4-pg")
+    assert validate_trace.main([str(out)]) == 0
+    u2 = [r for r in records if r.get("unit_id") == UNITS[1][0] or r.get("source_id") == UNITS[1][1]]
+    att = next(r for r in u2 if r["record_type"] == "insert_attempt")
+    assert att["call_id"] == "PG-S4-A0-r1-pilot-c201"              # the second graph call of model call 201: the first never reached the tool
+    tool_refused = next(r for r in u2 if r["record_type"] == "tool_call" and r["status"] == "refused")
+    assert tool_refused["call_id"] == "PG-S4-A0-r1-pilot-c202"
+    wrapper = next(r for r in u2 if r["record_type"] == "tool_call" and r["status"] == "refused_by_wrapper")
+    assert wrapper["call_id"] == "PG-S4-A0-r1-pilot-c201" and wrapper["is_error"] is True and wrapper["tool_name"] == "cypher"
+    assert wrapper["error"]["type"] == "refused_by_wrapper" and "validation error" in wrapper["error"]["message"]
+    assert wrapper["payload_sha256"] == att["payload_sha256"] and wrapper["srw"]["tool_call_id"] == "chatcmpl-tool-aaa"
+    assert wrapper["ts"].endswith("Z") and "+00:00" not in wrapper["ts"]
+    tool_calls = [r for r in u2 if r["record_type"] == "tool_call"]
+    assert [r["status"] for r in tool_calls] == ["refused_by_wrapper", "insert_attempt", "refused"]
+    end = next(r for r in u2 if r["record_type"] == "source_end")
+    assert end["srw"]["records_agree"] is True and end["srw"]["graph_tool_calls_in_replies"] == 3 and end["srw"]["tool_entries"] == 2
+    assert not any("calls of the graph tool" in w for w in records[-1]["warnings"])
+    # the first unit has no audit file: paired by order as before
+    u1_attempts = [r for r in records if r["record_type"] == "insert_attempt" and r.get("unit_id") == UNITS[0][0]]
+    assert [a["call_id"] for a in u1_attempts] == ["PG-S4-A0-r1-pilot-c103"] * 2 + ["PG-S4-A0-r1-pilot-c104"]
+
+
+def test_a_pass_handed_over_as_an_archive_keeps_build_info_at_its_root_and_srw_errors_become_text(pilot_pass):
+    (pilot_pass["records"] / "BUILD_INFO.json").unlink()
+    (pilot_pass["tmp"] / "BUILD_INFO.json").write_text(json.dumps(
+        {"image": "localhost/pilot-dbtool:1fbdd40301c9", "staged": "2026-11-24T07:13:02Z",
+         "tool": {"commit": COMMIT, "branch": "harness-db-tool", "uncommitted": []}, "validator": {"commit": "5d2c858" + "0" * 33, "uncommitted": []}}))
+    calls = validate_trace.read_jsonl(pilot_pass["lane"] / "srw" / "job-pg-2.model_calls.jsonl")
+    calls[1]["error"] = {"type": "OpenAIAPIError", "message": "Error code: 503 - No backend for this model could be reached"}
+    calls[1]["request_started_at"] = "2026-11-24T10:11:00.000+00:00"
+    jsonl(pilot_pass["lane"] / "srw" / "job-pg-2.model_calls.jsonl", calls)
+    out, records = run(pilot_pass, "pilot-s4-pg")
+    assert validate_trace.main([str(out)]) == 0
+    assert records[0]["harness_commit"] == COMMIT and records[0]["tool_versions"] == {"dbtool_build": "localhost/pilot-dbtool:1fbdd40301c9"}
+    failed = next(r for r in records if r["record_type"] == "model_call" and r["status"] != "ok")
+    assert failed["error"] == "OpenAIAPIError: Error code: 503 - No backend for this model could be reached"
+    assert failed["error_detail"] == {"type": "OpenAIAPIError", "message": "Error code: 503 - No backend for this model could be reached"}
+    assert failed["ts"] == "2026-11-24T10:11:00.000Z"
+
+
 def test_the_rdf_cell_passes_and_names_triples_by_hash(pilot_pass):
     out, records = run(pilot_pass, "pilot-s1-rdf")
     assert validate_trace.main([str(out)]) == 0
@@ -277,7 +377,172 @@ def test_the_same_file_passes_thesis_a_shared_minimum(pilot_pass):
     out, records = run(pilot_pass, "pilot-s4-pg")
     assert validate_trace.main([str(out)]) == 0
     _, errors = validate_trace.shared_minimum_report(records, pathlib.Path(os.environ["SHARED_MINIMUM_SCHEMA"]))
-    known = ("(graph_state_sha256): None is not of type 'string'",        # the tool takes no graph hash after a unit
+    known = ("(graph_state_sha256): None is not of type 'string'",        # a pass before 28 Nov: no graph hash after a unit
              "(call_id): None is not of type 'string'",                   # a unit whose counts differ
              "call_id None names no model_call")
+    assert all(any(k in e for k in known) for e in errors), [e for e in errors if not any(k in e for k in known)]
+
+
+# ---------------------------------------------------------------------- the shapes of 28 November (harness-db-tool 09d3cc4)
+
+HASH = {name: sha(name) for name in ("start", "u1-a1", "restore-1", "u1-a2", "u2")}
+S3 = "pilot-s3-pg"
+
+
+def snapshot_entry(number: int, reason: str, label: str, unit: tuple | None, attempt, ts: str) -> dict:
+    """What Cell._snapshot writes to the index and, with fewer keys, to the record."""
+    return {"number": number, "ts": ts, "cell_id": S3, "reason": reason, "run_id": PASS if unit else None,
+            "unit_id": unit[0] if unit else None, "unit_attempt": attempt, "graph_sha256": HASH[label],
+            "graph_size": {"nodes": number, "relationships": 0}, "file": f"{number:06d}-{label}.pg.jsonl.gz", "bytes": 100, "ms": 5}
+
+
+@pytest.fixture
+def pass_of_28_nov(pilot_pass: dict) -> dict:
+    """A third cell added to the pass: the driver's rule for a crashed unit. Unit 1 crashes at the driver's deadline
+    (run 1, set back by a restore, run again as attempt 2 and done); the pass is interrupted and goes on (resumed);
+    unit 2 is done. Tool record, jobs.jsonl with its event lines, snapshot and restore entries as service.py,
+    cell_loop.py and drive.py write them since 28 November."""
+    lane, records = pilot_pass["lane"], pilot_pass["records"]
+    u1, u2 = UNITS
+    for unit in UNITS:
+        d = lane / "prompts" / S3 / unit[0]
+        d.mkdir(parents=True)
+        (d / "instructions.txt").write_text("fixed part"), (d / "task.txt").write_text(f"unit {unit[0]}")
+    jsonl(lane / "srw" / "job-s3-1a.model_calls.jsonl", [model_call("job-s3-1a", 401, 0, ["graph__cypher"])])
+    jsonl(lane / "srw" / "job-s3-1b.model_calls.jsonl", [model_call("job-s3-1b", 411, 0, ["graph__cypher"]), model_call("job-s3-1b", 412, 1, [])])
+    jsonl(lane / "srw" / "job-s3-2.model_calls.jsonl", [model_call("job-s3-2", 421, 0, ["graph__cypher"]), model_call("job-s3-2", 422, 1, [])])
+    snap_keys = ("number", "reason", "graph_sha256", "graph_size", "file", "bytes", "ms")
+    base = snapshot_entry(1, "pass_start", "start", None, None, "2026-11-28T09:00:00.000Z")
+    s_a1 = snapshot_entry(2, "unit_close", "u1-a1", u1, 1, "2026-11-28T09:10:00.000Z")
+    s_restore = snapshot_entry(3, "restore", "restore-1", None, None, "2026-11-28T09:10:10.000Z")
+    s_a2 = snapshot_entry(4, "unit_close", "u1-a2", u1, 2, "2026-11-28T09:20:00.000Z")
+    s_resume = snapshot_entry(5, "resume", "u1-a2", None, None, "2026-11-28T10:00:00.000Z")   # the graph had not moved on: same hash
+    s_u2 = snapshot_entry(6, "unit_close", "u2", u2, 1, "2026-11-28T10:10:00.000Z")
+    restore_entry = {"target": s_a1["file"].replace("u1-a1", "start").replace("000002", "000001"), "target_sha256": HASH["start"],
+                     "sha256_before": HASH["u1-a1"], "snapshot": s_restore, "void": {"unit_id": u1[0], "attempt": 1, "reason": "the driver's deadline ran out"},
+                     "ms": 900, "verified": True, "deleted": 1, "created": 0, "set_back": 0, "id_map": {}}
+
+    def rec(kind: str, unit, ts: str, **fields) -> dict:
+        row = {"record_type": kind, "ts": ts, "cell_id": S3, "run_id": PASS if unit else None,
+               "unit_id": unit[0] if unit else None, "source_id": unit[1] if unit else None, "stratum": unit[2] if unit else None}
+        row.update(fields)
+        return row
+
+    jsonl(records / f"{S3}.jsonl", [
+        rec("snapshot", None, base["ts"], **{k: base[k] for k in snap_keys}),
+        rec("unit_open", u1, "2026-11-28T09:01:00.000Z", unit_attempt=1),
+        attempt(S3, u1, "2026-11-28T09:02:00.000Z", f"{u1[0]}-w001", 0, outcome="ok", element_ids=["4:s3:1"]),
+        rec("unit_close", u1, s_a1["ts"], unit_attempt=1, fault=None, graph_sha256=HASH["u1-a1"], snapshot=s_a1["file"]),
+        rec("snapshot", None, s_a1["ts"], **{k: s_a1[k] for k in snap_keys}),
+        rec("snapshot", None, s_restore["ts"], **{k: s_restore[k] for k in snap_keys}),
+        rec("restore", None, s_restore["ts"], **restore_entry),
+        rec("unit_open", u1, "2026-11-28T09:11:00.000Z", unit_attempt=2),
+        attempt(S3, u1, "2026-11-28T09:12:00.000Z", f"{u1[0]}-a2-w001", 0, outcome="ok", element_ids=["4:s3:2"]),
+        rec("unit_close", u1, s_a2["ts"], unit_attempt=2, fault=None, graph_sha256=HASH["u1-a2"], snapshot=s_a2["file"]),
+        rec("snapshot", None, s_a2["ts"], **{k: s_a2[k] for k in snap_keys}),
+        rec("snapshot", None, s_resume["ts"], **{k: s_resume[k] for k in snap_keys}),
+        rec("unit_open", u2, "2026-11-28T10:01:00.000Z", unit_attempt=1),
+        attempt(S3, u2, "2026-11-28T10:02:00.000Z", f"{u2[0]}-w001", 0, outcome="ok", element_ids=["4:s3:3"]),
+        rec("unit_close", u2, s_u2["ts"], unit_attempt=1, fault=None, graph_sha256=HASH["u2"], snapshot=s_u2["file"]),
+        rec("snapshot", None, s_u2["ts"], **{k: s_u2[k] for k in snap_keys})])
+
+    kept = ("verified", "target", "target_sha256", "sha256_before", "deleted", "created", "set_back", "ms", "snapshot")
+    job = {"run_id": PASS, "label": "pass3", "cell": S3, "limits": {}, "llm": {}}
+    lines = [
+        {"event": "job_created", "cell": S3, "unit_id": u1[0], "attempt": 1, "job_id": "job-s3-1a", "ts": "2026-11-28T09:01:01.000Z"},
+        {**job, "unit_id": u1[0], "unit_index": 0, "attempt": 1, "job_id": "job-s3-1a", "status": "cancelled", "ended_by": "driver: deadline",
+         "stopped_at": "deadline", "wall_seconds": 3600.0, "unit_opened_at": "2026-11-28T09:01:00.000Z", "unit_closed_at": s_a1["ts"],
+         "snapshot": s_a1, "tool_fault": None, "records": {"model_calls": 1, "tool_calls": 1, "compacted": False},
+         "crash": "the driver's deadline ran out", "restore": {k: restore_entry.get(k) for k in kept}, "outcome": "void: crashed, run again"},
+        {"event": "job_created", "cell": S3, "unit_id": u1[0], "attempt": 2, "job_id": "job-s3-1b", "ts": "2026-11-28T09:11:01.000Z"},
+        {**job, "unit_id": u1[0], "unit_index": 0, "attempt": 2, "job_id": "job-s3-1b", "status": "completed", "ended_by": "srw: completed",
+         "wall_seconds": 500.0, "unit_opened_at": "2026-11-28T09:11:00.000Z", "unit_closed_at": s_a2["ts"], "snapshot": s_a2, "tool_fault": None,
+         "records": {"model_calls": 2, "tool_calls": 1, "compacted": False}, "outcome": "done"},
+        {"event": "resumed", "cell": S3, "last_snapshot": s_a2["file"], "graph_sha256": HASH["u1-a2"], "restored": False, "ts": s_resume["ts"]},
+        {"event": "job_created", "cell": S3, "unit_id": u2[0], "attempt": 1, "job_id": "job-s3-2", "ts": "2026-11-28T10:01:01.000Z"},
+        {**job, "unit_id": u2[0], "unit_index": 1, "attempt": 1, "job_id": "job-s3-2", "status": "completed", "ended_by": "srw: completed",
+         "wall_seconds": 400.0, "unit_opened_at": "2026-11-28T10:01:00.000Z", "unit_closed_at": s_u2["ts"], "snapshot": s_u2, "tool_fault": None,
+         "records": {"model_calls": 2, "tool_calls": 1, "compacted": False}, "outcome": "done"}]
+    existing = validate_trace.read_jsonl(lane / "jobs.jsonl")
+    jsonl(lane / "jobs.jsonl", existing + lines)
+    meta = json.loads((lane / "pass.json").read_text())
+    meta["cells"].append(S3)
+    meta["unit_set"] = ["pilot"]
+    meta["resumed"] = [{"at": s_resume["ts"], "stack": {"stack_id": "vllm-0.12.1+ds-flash-fp8"}, "tool_health": {"status": "ok"}}]
+    (lane / "pass.json").write_text(json.dumps(meta))
+    cells = json.loads(pilot_pass["cells"].read_text())
+    cells["cells"].append({"id": S3, "arm": "pg", "realisation": "S3-flat/pg", "mcp_port": 28102, "enabled": True})
+    pilot_pass["cells"].write_text(json.dumps(cells))
+    (pilot_pass["schemas"] / "S3-flat" / "pg").mkdir(parents=True)
+    (pilot_pass["schemas"] / "S3-flat" / "pg" / "description.construction.txt").write_text("flat schema text")
+    return pilot_pass
+
+
+def test_a_crashed_unit_gives_a_voided_run_and_a_second_run_from_the_snapshot(pass_of_28_nov):
+    out, records = run(pass_of_28_nov, S3)
+    assert validate_trace.main([str(out)]) == 0, "validate_trace.py reports errors"
+    u1 = UNITS[0][0]
+    starts = [r for r in records if r["record_type"] == "source_start" and r["unit_id"] == u1]
+    ends = [r for r in records if r["record_type"] == "source_end" and r["unit_id"] == u1]
+    assert [s["unit_attempt"] for s in starts] == [1, 2] and len(ends) == 2
+    first, second = ends
+    assert first["final_status"] == "abandoned" and first["fatal"] is True and first["abandon_reason"] == "crashed"
+    assert first["abandon_detail"] == "void: crashed, run again" and first["failure_class"] == "harness_error"
+    assert first["harness_final_status"] == "fatal" and first["retried_from_snapshot"] is False
+    assert first["graph_state_sha256"] == HASH["u1-a1"] and first["srw"]["void"] is True
+    assert first["srw"]["crash"] == "the driver's deadline ran out" and first["srw"]["restore"]["verified"] is True
+    assert first["srw"]["restore"]["target_sha256"] == HASH["start"]
+    assert second["final_status"] == "completed" and second["abandon_reason"] is None and second["abandon_detail"] is None
+    assert second["retried_from_snapshot"] is True and second["graph_state_sha256"] == HASH["u1-a2"] and second["srw"]["void"] is False
+    # the writes of the two runs are told apart by the tool's item ids
+    attempts = [r for r in records if r["record_type"] == "insert_attempt" and r["unit_id"] == u1]
+    assert [a["item_id"] for a in attempts] == [f"{u1}-w001", f"{u1}-a2-w001"]
+    assert [a["call_id"] for a in attempts] == ["PG-S3-A0-r1-pilot-c401", "PG-S3-A0-r1-pilot-c411"]   # each run joined to its own job
+
+
+def test_the_pass_that_went_on_writes_run_resume_and_the_graph_hashes(pass_of_28_nov):
+    _, records = run(pass_of_28_nov, S3)
+    start, end = records[0], records[-1]
+    assert start["initial_graph_hash"] == HASH["start"]
+    resumes = [r for r in records if r["record_type"] == "run_resume"]
+    assert len(resumes) == 1
+    assert resumes[0]["snapshot_graph_state_sha256"] == HASH["u1-a2"] and resumes[0]["resumed_before_unit_id"] == UNITS[1][0]
+    assert resumes[0]["srw"]["restored"] is False
+    kinds = [r["record_type"] for r in records]
+    assert kinds.index("run_resume") > kinds.index("source_end") and kinds.index("run_resume") < len(kinds) - 1
+    assert end["resume_count"] == 1 and end["final_graph_state_sha256"] == HASH["u2"] == end["final_graph_hash"]
+    assert end["harness_status"] == "completed" and end["failure_class"] == "none" and end["status"] == "completed"
+    assert end["counts"]["units"] == 2 and end["counts"]["units_completed"] == 2
+    assert end["counts"]["unit_runs"] == 3 and end["counts"]["unit_runs_voided"] == 1 and end["counts"]["units_crashed_twice"] == 0
+    assert end["counts"]["items"] == 2 and end["counts"]["items_persisted"] == 2       # the voided run's item is not a state of the cell
+    assert end["counts"]["insert_attempts"] == 3 and end["counts"]["model_operations"] == 5   # but its calls cost
+    assert any(w.startswith(f"unit {UNITS[0][0]} run 1: void: crashed, run again") for w in end["warnings"])
+
+
+def test_a_unit_that_crashed_twice_is_abandoned_in_thesis_a_words(pass_of_28_nov):
+    lane = pass_of_28_nov["lane"]
+    lines = validate_trace.read_jsonl(lane / "jobs.jsonl")
+    first_run = next(l for l in lines if l.get("job_id") == "job-s3-1a" and l.get("event") is None)
+    for line in lines:
+        if line.get("cell") == S3 and line.get("job_id") == "job-s3-1b" and line.get("event") is None:
+            line.update(status="failed", ended_by="srw: failed", error_message="pod evicted", crash="the job ended as failed",
+                        outcome="abandoned: crashed twice", restore=first_run["restore"])
+    jsonl(lane / "jobs.jsonl", lines)
+    out, records = run(pass_of_28_nov, S3)
+    assert validate_trace.main([str(out)]) == 0
+    second = [r for r in records if r["record_type"] == "source_end" and r["unit_id"] == UNITS[0][0]][1]
+    assert second["abandon_reason"] == "crashed_twice" and second["fatal"] is True and second["srw"]["void"] is False
+    end = records[-1]
+    assert end["harness_status"] == "agent_exception" and end["failure_class"] == "harness_error"
+    assert end["counts"]["units_completed"] == 1 and end["counts"]["units_crashed_twice"] == 1
+    assert end["final_graph_state_sha256"] == HASH["u2"]
+
+
+@pytest.mark.skipif(not os.environ.get("SHARED_MINIMUM_SCHEMA"), reason="set SHARED_MINIMUM_SCHEMA to Thesis A's shared-minimum-log.v1.schema.json")
+def test_with_the_graph_hash_the_only_shared_minimum_gaps_left_are_call_id_and_the_word_crashed(pass_of_28_nov):
+    out, records = run(pass_of_28_nov, S3)
+    assert validate_trace.main([str(out)]) == 0
+    _, errors = validate_trace.shared_minimum_report(records, pathlib.Path(os.environ["SHARED_MINIMUM_SCHEMA"]))
+    assert not any("graph_state_sha256" in e for e in errors), [e for e in errors if "graph_state_sha256" in e]
+    known = ("abandon_reason", "run_resume", "unit_attempt")       # "crashed" is kgc-trace/1.1's word; run_resume carries an srw extension
     assert all(any(k in e for k in known) for e in errors), [e for e in errors if not any(k in e for k in known)]

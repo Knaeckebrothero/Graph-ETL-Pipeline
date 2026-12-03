@@ -105,13 +105,17 @@ def consistency(records: list[dict]) -> list[str]:
         rejected = a.get("validator_result") == "reject"
         if rejected != bool(a.get("rejections")):
             p.append(f"attempt {a.get('attempt_id')}: rejections must be non-empty exactly on a reject (rule_id, element, expected, found)")
-        if rejected and a.get("validator_mode") == "reject" and (a.get("engine_result") != "not_sent" or a.get("accepted")):
-            p.append(f"attempt {a.get('attempt_id')}: rejected in reject mode but sent or accepted")
+        # a reject in reject mode never reaches the graph: not_sent (the validator held it back) or error (the store
+        # itself refused the statement in the dry run; Thesis A's tool writes that as a CS0 rejection, pilot pass 2)
+        if rejected and a.get("validator_mode") == "reject" and (a.get("engine_result") in ("ok", "already_present") or a.get("accepted")):
+            p.append(f"attempt {a.get('attempt_id')}: rejected in reject mode but in the graph or accepted")
         in_graph = a.get("engine_result") in ("ok", "already_present")
         if a.get("accepted") != in_graph:
             p.append(f"attempt {a.get('attempt_id')}: accepted must mirror engine_result ok or already_present")
-        if bool(a.get("element_ids")) != in_graph:
-            p.append(f"attempt {a.get('attempt_id')}: element_ids non-empty exactly when the item is in the graph (Thesis A rule 9)")
+        # rule 9 of the shared log, as loosened by Thesis A on 23 Nov (prompts README, decision 5) and accepted by Thesis B
+        # (deviations.md D10): ids only for what is in the graph; a write that returned nothing may leave them empty
+        if a.get("element_ids") and not in_graph:
+            p.append(f"attempt {a.get('attempt_id')}: element_ids given although the write is not in the graph (Thesis A rule 9)")
 
     # Harness commitment 1: a stable item_id; every attempt belongs to a known item, retries of one item are 0..n-1
     item_events: dict[str, list[str]] = defaultdict(list)
@@ -138,14 +142,17 @@ def consistency(records: list[dict]) -> list[str]:
         if "persisted" in evs and "abandoned" in evs:
             p.append(f"item {iid}: both persisted and abandoned")
 
-    # per-unit derived counts
+    # per-unit derived counts: a source_end is held against the insert_attempts since the last source_start of its
+    # unit, so a unit that crashed and was run again from a snapshot (two source_start/source_end pairs, Thesis A's
+    # driver rule of 28 Nov 2026) is counted run by run
     by_unit: dict[str, list[dict]] = defaultdict(list)
-    for a in attempts:
-        by_unit[str(a.get("unit_id"))].append(a)
     started = set()
     for r in records:
         if r.get("record_type") == "source_start":
             started.add(r.get("unit_id"))
+            by_unit[str(r.get("unit_id"))] = []
+        elif r.get("record_type") == "insert_attempt":
+            by_unit[str(r.get("unit_id"))].append(r)
         if r.get("record_type") != "source_end":
             continue
         if r.get("unit_id") not in started:

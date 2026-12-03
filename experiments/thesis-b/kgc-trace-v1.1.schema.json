@@ -1620,7 +1620,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Thesis A (15 Nov 2026): what this write produced, so that a stored fact can be traced back to the write and its unit. Non-empty exactly when engine_result is ok or already_present (Thesis A rule 9). kgbench: engine_detail.assertion_ids plus engine_detail.entities_created; for already_present the ids of what was already there."
+          "description": "Thesis A (15 Nov 2026): what this write produced, so that a stored fact can be traced back to the write and its unit. Non-empty only when engine_result is ok or already_present (Thesis A rule 9); a write the store took without returning anything may leave it empty (Thesis A, 23 Nov 2026; Thesis B deviations.md D10). kgbench: engine_detail.assertion_ids plus engine_detail.entities_created; for already_present the ids of what was already there."
         },
         "accepted": {
           "type": "boolean",
