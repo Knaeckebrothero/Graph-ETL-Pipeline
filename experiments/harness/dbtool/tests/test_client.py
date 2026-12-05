@@ -102,3 +102,27 @@ def test_the_same_client_reaches_an_rdf_cell(rdf_service, rdf, monkeypatch):
     assert run_query(prefixes + "ASK { d:f a :Tip }", parameters={"x": 1})["status"] == "error"     # SPARQL takes none
     done = subprocess.run([sys.executable, CLIENT, prefixes + "SELECT ?n { d:i7 :name ?n }"], capture_output=True, text=True)
     assert done.returncode == 0 and json.loads(done.stdout)["rows"] == [{"n": "item 7"}]
+
+
+def test_the_record_marks_a_call_from_the_workspace(workspace, service, cell):
+    """Since 4 December the record tells run_query (`workspace`) from the tool call (`connector`), so the
+    tool's record and SRW's still match call for call when an agent uses a script."""
+    run_query("MATCH (n) RETURN count(n) AS n")
+    assert records(cell)[-1]["via"] == "workspace"
+    cell.tool("MATCH (n) RETURN count(n) AS n", via="connector")
+    assert records(cell)[-1]["via"] == "connector"
+    cell.tool("MATCH (n) RETURN count(n) AS n", via="something else")
+    assert records(cell)[-1]["via"] == "unmarked"
+
+
+# The words of the prompt tests (experiments/prompts/test_prompts.py in the first checkout): the help
+# text is read by the agent, so it carries no word of the domain either.
+DOMAIN_WORDS = ("waste", "abfall", "müll", "muell", "garbage", "rubbish", "trash", "recycl", "dispos", "entsorg",
+                "tonne", "container", "gebühr", "packag", "verpack", "hazard", "municipal", "frankfurt", "product",
+                "material", "collection", "landfill", "jar", "paint")
+
+
+def test_the_help_names_no_word_of_the_domain():
+    shown = subprocess.run([sys.executable, CLIENT, "--help"], capture_output=True, text=True, check=True).stdout.lower()
+    assert "run_query" in shown and "passage" in shown
+    assert not [word for word in DOMAIN_WORDS if word in shown]

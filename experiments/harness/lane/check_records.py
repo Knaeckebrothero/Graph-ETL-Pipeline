@@ -6,9 +6,12 @@
 Default folder: deploy/pilot/run/records/ (the current pass, before reset.sh files it away).
 
 For every unit: the calls of the cell's tool that SRW recorded in the model's replies (tool calls named
-*cypher or *sparql) against the tool's entries between unit_open and unit_close. Calls made from the
-workspace with run_query reach the tool's record only (they carry no model call); they are counted
-apart. Carried over from the proof of concept's check_records.py, for several cells and both arms.
+*cypher or *sparql) against the tool's entries between unit_open and unit_close that came through the
+connector. Calls made from the workspace with run_query reach the tool's record only (they carry no
+model call); the record marks them (`via: workspace`, since 4 December 2026) and they are counted
+apart. An entry without the mark (`unmarked`, or a record from before 4 December) is held against
+the model's calls. Carried over from the proof of concept's check_records.py, for several cells and
+both arms.
 """
 
 from __future__ import annotations
@@ -28,22 +31,6 @@ TOOL_ENTRIES = ("graph_read", "insert_attempt", "statement_error", "refused", "h
 
 def lines(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.exists() else []
-
-
-def shell_calls_naming_run_query(path: Path) -> int:
-    """The tool's record does not say whether a call came through the wrapper or from run_query in the
-    workspace. A difference between the two counts is explained if the agent ran run_query from the
-    shell: count the shell calls whose arguments name it (a lower bound: a script may call it often)."""
-    if not path.exists():
-        return 0
-    count = 0
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        for line in handle:
-            row = json.loads(line)
-            for call in ((row.get("response") or {}).get("tool_calls") or []):
-                if call.get("name") in ("run_command", "shell_execute") and "run_query" in json.dumps(call.get("args")):
-                    count += 1
-    return count
 
 
 def wrapper_refusals(path: Path) -> int:
@@ -84,6 +71,9 @@ def check(run_id: str, records: Path) -> tuple[bool, list[dict]]:
         order = [row["record_type"] for row in mine]
         framed = bool(order) and order[0] == "unit_open" and order[-1] == "unit_close" and kinds["unit_open"] == 1 == kinds["unit_close"]
         entries = [row for row in mine if row["record_type"] in TOOL_ENTRIES]
+        from_workspace = [row for row in entries if row.get("via") == "workspace"]
+        unmarked = sum(1 for row in entries if row.get("via") == "unmarked")
+        entries = [row for row in entries if row.get("via") != "workspace"]
         calls = lines(pass_dir / "srw" / f"{job['job_id']}.model_calls.jsonl")
         model_tool = sum(name.endswith(("cypher", "sparql")) for call in calls for name in call["tool_calls"])
         attempts = [row for row in mine if row["record_type"] == "insert_attempt"]
@@ -94,14 +84,13 @@ def check(run_id: str, records: Path) -> tuple[bool, list[dict]]:
         errors = sum(1 for row in attempts if row.get("engine_result") == "error") + kinds["statement_error"]
         retries = collections.Counter(row.get("item_id") for row in attempts)
         most = max(max(retries.values(), default=0) - 1, 0)
-        run_query = shell_calls_naming_run_query(pass_dir / "srw" / f"{job['job_id']}.llm_requests.full.jsonl.gz")
         refused_by_wrapper = wrapper_refusals(pass_dir / "srw" / f"{job['job_id']}.llm_requests.full.jsonl.gz")
         agree = framed and model_tool == len(entries)
         explained = framed and model_tool - refused_by_wrapper == len(entries)
         ok = ok and agree
         out.append({"cell": job["cell"], "unit_id": job["unit_id"], "attempt": number, "agree": agree, "framed": framed,
                     "agree_after_wrapper_refusals": explained, "wrapper_refusals": refused_by_wrapper,
-                    "model_tool_calls": model_tool, "tool_entries": len(entries), "shell_calls_naming_run_query": run_query,
+                    "model_tool_calls": model_tool, "tool_entries": len(entries), "workspace_entries": len(from_workspace), "unmarked": unmarked,
                     "reads": kinds["graph_read"], "stored": stored, "already_present": present, "rejected": rejected,
                     "not_checkable": not_checkable, "errors": errors, "refused": kinds["refused"],
                     "most_corrections_under_one_id": most})
@@ -116,7 +105,7 @@ def main() -> int:
     ok, rows = check(args.run_id, args.records)
     for row in rows:
         print(f"{row['cell']:13s} {row['unit_id']}  {'agree ' if row['agree'] else ('DIFFER (wrapper refused ' + str(row['wrapper_refusals']) + '; then ' + ('agree' if row['agree_after_wrapper_refusals'] else 'still differ') + ')')}: model {row['model_tool_calls']}, "
-              f"tool record {row['tool_entries']} (shell calls naming run_query {row['shell_calls_naming_run_query']}; reads {row['reads']}, "
+              f"tool record {row['tool_entries']} (from the workspace {row['workspace_entries']}, unmarked {row['unmarked']}; reads {row['reads']}, "
               f"stored {row['stored']}, already present {row['already_present']}, rejected {row['rejected']}, "
               f"not checkable {row['not_checkable']}, errors {row['errors']}, refused {row['refused']}); "
               f"most corrections under one id {row['most_corrections_under_one_id']}; framed {row['framed']}")

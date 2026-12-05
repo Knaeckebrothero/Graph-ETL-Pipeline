@@ -36,19 +36,20 @@ On the RDF side `stored` also counts the change in triples (`triples: {added, re
 
 ## From inside the workspace: `run_query`
 
-A script the agent writes reaches the tool through [`client/run_query.py`](client/run_query.py), a function and a shell command with the same parameters and the same answers as the tool call. Both end at the same address, so every statement goes through the same check and into the same record.
+A script the agent writes reaches the tool through [`client/run_query.py`](client/run_query.py), a function and a shell command with the same parameters and the same answers as the tool call. Both end at the same address, so every statement goes through the same check and into the same record. Since draft 0.9 of the prompt texts (4 December 2026) the construction text tells the agent that it exists; `run_query --help` shows how to use it, with placeholders instead of statements, so that the help names no word of the domain and fits both database types.
 
 ```python
 from run_query import run_query
-answer = run_query("UNWIND $rows AS row MERGE (:WasteItem {name: row.name})",
-                   parameters={"rows": rows}, passage="table 2, rows 1 to 50")
+answer = run_query("<statement that writes>", parameters={"rows": rows}, passage="the words of the unit")
 ```
 
 ```bash
-run_query --passage '...' --param rows='[{"name": "Jar"}]' 'UNWIND $rows AS row MERGE (:WasteItem {name: row.name})'
+run_query --passage '...' --param rows='[{"a": 1}]' '<statement>'
 ```
 
-The file needs only the standard library. In the workspace image it goes on the Python path and, as `run_query`, on the shell path. `RUN_QUERY_URL` is the address of the cell's tool; `RUN_QUERY_KEY` its key. A cell with a key (`tool_key_env` in the configuration) answers only calls that carry it, so a workspace reaches its own cell and no other. The agent does not get the store's own address or a database driver.
+The file needs only the standard library. In the workspace image (`../workspace/`) it goes on the Python path and, as `run_query`, on the shell path. `RUN_QUERY_URL` is the address of the cell's tool; `RUN_QUERY_KEY` its key. A cell with a key (`tool_key_env` in the configuration) answers only calls that carry it, so a workspace reaches its own cell and no other. The agent does not get the store's own address.
+
+**Which way a call came.** The MCP wrappers send `X-Tool-Via: connector`, `run_query` sends `X-Tool-Via: workspace`, and the tool writes it into every entry of its record as `via` (`unmarked` for a call with neither). `lane/check_records.py` holds the agent's tool calls against the `connector` entries and counts the `workspace` entries apart, so the two records still match call for call when an agent uses a script.
 
 ## How a write is checked (Neo4j)
 

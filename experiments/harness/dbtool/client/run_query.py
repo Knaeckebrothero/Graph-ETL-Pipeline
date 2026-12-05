@@ -1,24 +1,33 @@
 #!/usr/bin/env python3
-"""run_query: the database tool, from inside the workspace.
+"""run_query: the tool of this task's graph, from a script or the shell.
 
-The same call as the agent's tool, for scripts and for the shell. Every statement goes through the
-same check and into the same record.
+The same tool as the tool call: the same inputs, the same answers, and every write checked the same
+way. A statement is in the language of the graph, as the task names it.
 
+Python:
     from run_query import run_query
-    answer = run_query("MATCH (w:WasteItem) RETURN w.name AS name")
-    answer = run_query("UNWIND $rows AS row MERGE (:WasteItem {name: row.name})",
-                       parameters={"rows": [{"name": "Paint can"}, {"name": "Jar"}]},
-                       passage="the sentence or table row of the unit this rests on")
+    answer = run_query("<statement that reads>")
+    answer = run_query("<statement that writes>",
+                       passage="the words of the unit the write rests on, copied exactly",
+                       locator="where in the unit they stand")
     answer["status"]      # result | stored | rejected | already_present | error | refused
+    answer = run_query("<corrected statement>", passage="...", id=answer["id"])   # a correction
 
-    run_query 'MATCH (n) RETURN count(n) AS n'
-    run_query --passage '...' --param rows='[{"name": "Jar"}]' 'UNWIND $rows AS row MERGE (:WasteItem {name: row.name})'
-    run_query --file statement.cypher --params-file rows.json --passage '...'
+    parameters={"name": value, ...} passes values for $name in the statement, where the language
+    has parameters (Cypher has, SPARQL has not).
 
-The shell command prints the answer as JSON and ends with 0 for result, stored and already_present,
-with 1 for rejected, error and refused. Standard library only.
+Shell:
+    run_query '<statement>'
+    run_query --passage '...' --locator '...' '<statement>'
+    run_query --param name='"a text"' --param rows='[{"a": 1}, {"a": 2}]' '<statement>'
+    run_query --file statement.txt --params-file values.json --passage '...'
+    run_query - < statement.txt
 
-RUN_QUERY_URL is the address of the tool for this workspace; RUN_QUERY_KEY its key, when it has one.
+The command prints the answer as JSON and ends with 0 for result, stored and already_present, and
+with 1 for rejected, error and refused.
+
+Standard library only. RUN_QUERY_URL is the address of the tool for this workspace, RUN_QUERY_KEY
+its key; both are set in the workspace.
 """
 
 from __future__ import annotations
@@ -42,7 +51,7 @@ def run_query(statement, parameters=None, passage=None, locator=None, id=None, t
     for name, value in (("parameters", parameters), ("passage", passage), ("locator", locator), ("id", id)):
         if value is not None:
             body[name] = value
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "X-Tool-Via": "workspace"}   # the record tells it from the tool call
     if os.environ.get("RUN_QUERY_KEY"):
         headers["X-Tool-Key"] = os.environ["RUN_QUERY_KEY"]
     try:
@@ -63,7 +72,8 @@ def run_query(statement, parameters=None, passage=None, locator=None, id=None, t
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="run_query", description="Run one statement through the database tool.")
+    parser = argparse.ArgumentParser(prog="run_query", description=__doc__.split("\n\n", 1)[1],
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("statement", nargs="?", help="the statement; '-' reads it from standard input")
     parser.add_argument("--file", help="read the statement from this file")
     parser.add_argument("--param", action="append", default=[], metavar="NAME=JSON",

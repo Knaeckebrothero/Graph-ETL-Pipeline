@@ -87,7 +87,7 @@ def cypher(
     for name, value in (("parameters", parameters), ("passage", passage), ("locator", locator), ("id", id)):
         if value is not None:
             body[name] = value
-    headers = {"Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json", "X-Tool-Via": "connector"}   # the record tells it from run_query
     try:
         key = ctx.request_context.request.headers.get("x-tool-key")
     except Exception:

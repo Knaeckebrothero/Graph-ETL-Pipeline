@@ -52,6 +52,7 @@ except ImportError:  # run as a script
     from neo4j_cell import TOKEN_KEY, Neo4jCell, changes_from_hook, is_empty
 
 TOOL_NAME = {"pg": "cypher", "rdf": "sparql"}
+VIA = ("connector", "workspace")   # X-Tool-Via: the MCP wrapper sends the first, run_query the second
 SYNTAX_ERRORS = ("Neo.ClientError.Statement.SyntaxError", "Fuseki.ParseError")
 
 
@@ -234,14 +235,16 @@ class Cell:
     # ------------------------------------------------------------------ the tool
 
     def tool(self, statement: str, item_id: str | None = None, passage: str | None = None,
-             locator: str | None = None, parameters: dict | None = None) -> dict:
+             locator: str | None = None, parameters: dict | None = None, via: str | None = None) -> dict:
+        """`via` says which way the call came: "connector" (the tool call, through the MCP wrapper) or
+        "workspace" (run_query in a script or the shell). It goes into the record and nowhere else."""
         if parameters is not None and not isinstance(parameters, dict):
             return {"status": "error", "message": "parameters is a map from names to values"}
         with self.lock:
-            return self._tool(statement, item_id, passage, locator, parameters)
+            return self._tool(statement, item_id, passage, locator, parameters, via)
 
     def _tool(self, statement: str, given_id: str | None, passage: str | None, locator: str | None,
-              parameters: dict | None) -> dict:
+              parameters: dict | None, via: str | None = None) -> dict:
         started = time.monotonic()
         tool_name = TOOL_NAME[self.store.arm]
         evidence = {"quote": passage, "locator": locator} if passage is not None or locator is not None else None
@@ -249,7 +252,7 @@ class Cell:
             {"statement": statement, "parameters": parameters}, sort_keys=True, ensure_ascii=False, default=str)
         common = {"tool_name": tool_name, "statement": statement, "parameters": parameters or None,
                   "payload_sha256": hashlib.sha256(payload.encode("utf-8")).hexdigest(),
-                  "item_id": given_id, "evidence": evidence}
+                  "item_id": given_id, "evidence": evidence, "via": via if via in VIA else "unmarked"}
         latency = lambda: int((time.monotonic() - started) * 1000)
 
         if self.unit is None:
@@ -509,7 +512,8 @@ class Service:
                             if cell.tool_key and self.headers.get("X-Tool-Key") != cell.tool_key:
                                 return self._send(403, {"status": "error", "message": "tool key missing or wrong"})
                             return self._send(200, cell.tool(body.get("statement", ""), body.get("id"), body.get("passage"),
-                                                             body.get("locator"), body.get("parameters")))
+                                                             body.get("locator"), body.get("parameters"),
+                                                             self.headers.get("X-Tool-Via")))
                         if method == "POST" and parts[2] == "unit":
                             cell.open_unit(body)
                             return self._send(200, {"status": "ok"})
