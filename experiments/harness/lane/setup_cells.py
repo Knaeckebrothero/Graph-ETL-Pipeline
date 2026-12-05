@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Create, once per cell, what SRW needs to run the cell's jobs: a project, the connector `graph` (the
 cell's MCP wrapper with the cell's key) and the connector `run-query-env` (the two variables of
-`run_query` in the workspace), and the workspace template of the proof of concept.
+`run_query` in the workspace), and the thesis's workspace template (`../workspace/template.yaml`, applied as it
+stands: the image the repository's workflow published, pinned by its digest, and the resources).
 
     python3 setup_cells.py [--host host.k3d.internal] [cell ...]      # default: every enabled cell
 
@@ -16,14 +17,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import CELLS_JSON, KEYS, PILOT_RUN, SrwClient, key_of_cell, psql, token_of_cell  # noqa: E402
 
-WORKSPACE_IMAGE = "srw-registry:5000/thesis-poc-workspace@sha256:ef1d7574623ec71cca4d299286658caa852ef81a33ba88abecbde3b1a7ffc53a"
-TEMPLATE = "thesis-poc-workspace"
+TEMPLATE_SOURCE = (Path(__file__).resolve().parents[1] / "workspace" / "template.yaml").read_text(encoding="utf-8")
+TEMPLATE = re.search(r"^  name: (\S+)$", TEMPLATE_SOURCE, re.M).group(1)
+WORKSPACE_IMAGE = re.search(r"^    image: (\S+)$", TEMPLATE_SOURCE, re.M).group(1)
 
 
 def ensure(cell: dict, host: str) -> dict:
@@ -52,9 +55,7 @@ def ensure(cell: dict, host: str) -> dict:
     })
     if code not in (200, 201):
         raise SystemExit(f"{cell['id']}: connector run-query-env not created: {code} {env}")
-    manifest = (f"apiVersion: srw/v1alpha1\nkind: WorkspaceTemplate\nmetadata:\n  name: {TEMPLATE}\n"
-                f"  scope: {{kind: Account, name: me}}\nspec:\n  backend: sandbox\n  environment:\n    image: {WORKSPACE_IMAGE}\n")
-    code, applied = client.call("POST", "/manifests/apply", {"source": manifest})
+    code, applied = client.call("POST", "/manifests/apply", {"source": TEMPLATE_SOURCE})
     if code not in (200, 201):
         raise SystemExit(f"{cell['id']}: workspace template not applied: {code} {applied}")
     out = {"cell": cell["id"], "project_id": project["id"], "mcp_id": mcp["id"], "env_id": env["id"],

@@ -33,9 +33,9 @@ Your words of 4 December: "If we install a few more packages the agents don't us
 3. **Left out on purpose:** machine-learning frameworks (torch, tensorflow, jax), image, audio and video stacks, TeX and LibreOffice. The units are plain text, and those weigh gigabytes on the node's system disk.
 4. **Data a package would fetch on first use is fetched at build time** (spaCy models, NLTK and TextBlob data). Without internet it could not be fetched later.
 
-## What it weighs (build of 4 December 2026)
+## What it weighs
 
-The workstation's build of 4 December (id `sha256:89fc0836…`): 6.93 GB unpacked, of which the base is 5.02 GB, already on the node. The thesis layers add about 1.9 GB unpacked:
+The image in use (the workflow's build of 5 December, id `sha256:4b36f936…`) is 6.93 GB unpacked, the same as the workstation's build of 4 December. The base accounts for 5.02 GB and is already on the node; the thesis layers add about 1.9 GB:
 
 | Layer | Unpacked |
 |---|---|
@@ -70,7 +70,7 @@ The largest single packages: `lingua-language-detector` 292 MB, `polars` 164 MB,
 
 **In use:** `ghcr.io/knaeckebrothero/graph-etl-pipeline/thesis-workspace@sha256:cd223674ece1d74e6351df10b7fb07c79f1afbce91018283eb87783489a28df4`, built from commit `84d07ca` on 5 December 2026 (run 47501738693; image id `sha256:4b36f936…`, 6.93 GB unpacked, every check passed).
 
-A first image was built on the workstation on 4 December and pushed by hand as `ghcr.io/knaeckebrothero/thesis-workspace` (private); it is superseded by the workflow's and can be deleted.
+A first image was built on the workstation on 4 December and pushed by hand as `ghcr.io/knaeckebrothero/thesis-workspace` (private); the workflow's image superseded it, and it was deleted on 5 December.
 
 Nothing in the image is secret: the base is public, and the thesis adds packages, Jena, `run_query` and the lists of what is installed. The build's checks are removed from the image after they ran, and no word of the domain is in what the thesis adds.
 
