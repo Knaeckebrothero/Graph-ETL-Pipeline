@@ -1,0 +1,16 @@
+# System tools added to SRW 0.5.0's full workspace image (Ubuntu 24.04), which already has git, curl, wget,
+# jq, ripgrep, fd-find, tree, tmux, zip, unzip, vim, nano, Node.js 22, compilers, Java 21, pandoc, poppler,
+# ffmpeg, psql, mongosh, cypher-shell and Chromium. One package per line.
+bc
+file
+p7zip-full
+sqlite3
+miller
+datamash
+xmlstarlet
+libxml2-utils
+raptor2-utils
+rasqal-utils
+hunspell
+hunspell-de-de
+hunspell-en-us

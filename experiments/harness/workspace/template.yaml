@@ -1,0 +1,22 @@
+# The SRW workspace template of the thesis jobs (from 4 December 2026). The job names it
+# (experiments/harness/job/construction.json, `workspace.template.ref.name`). SRW freezes the template
+# when it admits a job, and the job's run record holds the image digest the pod ran.
+# "{{image}}" is the reference with digest from the summary of the workflow run that built it
+# (.github/workflows/thesis-workspace.yml). A new build is a new digest here.
+apiVersion: srw/v1alpha1
+kind: WorkspaceTemplate
+metadata:
+  name: thesis-workspace
+  scope: {kind: Account, name: me}
+spec:
+  backend: sandbox
+  resources:
+    cpu: 2            # maximum
+    memory: 4Gi       # maximum
+    storage: 10Gi     # the job volume's claim; on the server's local-path storage a label, not a cap
+    requests:         # reserved = maximum: never evicted for memory, the same CPU for every job
+      cpu: 2
+      memory: 4Gi
+  environment:
+    image: "{{image}}"
+    pullPolicy: IfNotPresent

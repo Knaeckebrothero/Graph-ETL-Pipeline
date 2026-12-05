@@ -1,0 +1,43 @@
+name: thesis-workspace
+
+# Builds the workspace image of the thesis runs from experiments/harness/workspace/, runs its checks (they are
+# part of the build), and publishes it on GHCR as ghcr.io/knaeckebrothero/graph-etl-pipeline/thesis-workspace,
+# tagged with the commit. The run's summary gives the digest that template.yaml then pins.
+
+on:
+  push:
+    paths:
+      - "experiments/harness/workspace/**"
+      - "experiments/harness/dbtool/client/run_query.py"
+      - ".github/workflows/thesis-workspace.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: thesis-workspace-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Make room (the base image is 5 GB unpacked)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@v4
+      - name: Build and check
+        run: experiments/harness/workspace/build.sh build
+      - name: Keep the image's package lists
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis-workspace-packages
+          path: experiments/harness/workspace/image/
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: experiments/harness/workspace/build.sh push

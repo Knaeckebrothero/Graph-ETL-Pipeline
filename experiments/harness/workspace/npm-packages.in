@@ -1,0 +1,6 @@
+# Node packages, installed globally (resolved to exact versions in npm-packages.lock by build.sh lock).
+# Cypher: Neo4j's own language service (offline syntax check, formatter); the `latest` tag is a 2024 build.
+@neo4j-cypher/language-support@next
+# RDF: a SPARQL parser and an RDF store and parser.
+sparqljs
+n3

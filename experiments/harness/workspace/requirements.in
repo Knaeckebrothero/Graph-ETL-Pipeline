@@ -1,0 +1,105 @@
+# Python packages of the thesis workspace, added to what SRW 0.5.0's full workspace image already has
+# (base-packages.txt: pandas, numpy, scipy, matplotlib, openpyxl, xlsxwriter, pdfplumber, pypdf, python-docx,
+# python-pptx, reportlab, beautifulsoup4, lxml, jsonschema, Jinja2, pydantic, requests, httpx, tabulate, tqdm,
+# python-dateutil, pytz, pillow, rich and the rest). The base's own packages stay as they are: build.sh
+# resolves this list against them and writes requirements.lock, from which the image is built.
+#
+# The rule (4 December 2026): give the agent what agent sandboxes commonly ship, plus everything a script
+# might want for turning a text unit into a graph of either kind; an unused package is no loss, a missing
+# capability is. Left out on purpose: machine-learning frameworks (torch, tensorflow, jax), image, audio and
+# video stacks (opencv, scikit-image, librosa), TeX and LibreOffice. The units are plain text, and those
+# weigh gigabytes on a node disk with about 10 GB to spare. No internet at run time, so data that a package
+# would fetch on first use is fetched here (Dockerfile).
+#
+# Sources of the common core, read on 4 December 2026: the pre-installed lists of Anthropic's code execution
+# tool, E2B's code-interpreter template, AWS Bedrock AgentCore Code Interpreter, Google's Gemini code
+# execution, Jupyter's scipy-notebook and a community pip list of ChatGPT's sandbox (README.md).
+
+# --- Common core: in at least three of the published lists, not yet in the base -------------------------
+scikit-learn
+statsmodels
+seaborn
+sympy
+plotly
+bokeh
+joblib
+xlrd
+pyxlsb
+odfpy
+python-calamine
+pdf2image
+tabula-py
+fpdf2
+pyyaml
+orjson
+ipython
+pytest
+sqlalchemy
+duckdb
+polars
+html5lib
+xmltodict
+chardet
+more-itertools
+toolz
+
+# --- Graphs, both kinds; every cell gets all of it -------------------------------------------------------
+networkx
+# property graph: the driver (there is no server to reach; for its types and for familiar code), a
+# statement builder, and an embedded engine with a Cypher dialect (final release; the project is archived)
+neo4j
+cymple
+kuzu==0.11.3
+# RDF: rdflib with SPARQL parsing, an embedded store with SPARQL and RDF 1.2 (pyoxigraph), SHACL, OWL-RL
+rdflib
+pyoxigraph
+oxrdflib
+pyshacl
+owlrl
+pyld
+
+# --- Text, German and English -----------------------------------------------------------------------------
+regex
+ftfy
+unidecode
+spacy
+nltk
+textblob
+simplemma
+HanTa
+somajo
+lingua-language-detector
+wordfreq
+pyphen
+pyspellchecker
+langcodes
+pycountry
+
+# --- Names and fuzzy matching ---------------------------------------------------------------------------
+rapidfuzz
+thefuzz
+levenshtein
+jellyfish
+textdistance
+cologne-phonetics
+
+# --- Dates, numbers, units -------------------------------------------------------------------------------
+dateparser
+babel
+isodate
+arrow
+pendulum
+pint
+text2num
+price-parser
+holidays
+
+# --- Tables and delimited text ---------------------------------------------------------------------------
+clevercsv
+csvkit
+# yq: jq for YAML and XML (the pip package, not Ubuntu's, whose Python dependencies pip may not replace)
+yq
+
+# --- Language models of spaCy, as wheels (spacy download needs the internet; these are fetched at build) ---
+de_core_news_md @ https://github.com/explosion/spacy-models/releases/download/de_core_news_md-3.8.0/de_core_news_md-3.8.0-py3-none-any.whl
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
