@@ -6,10 +6,11 @@ name: thesis-workspace
 
 on:
   push:
-    paths:
+    paths:            # what goes into the image; the README and the template do not
       - "experiments/harness/workspace/**"
+      - "!experiments/harness/workspace/README.md"
+      - "!experiments/harness/workspace/template.yaml"
       - "experiments/harness/dbtool/client/run_query.py"
-      - ".github/workflows/thesis-workspace.yml"
   workflow_dispatch:
 
 permissions:
