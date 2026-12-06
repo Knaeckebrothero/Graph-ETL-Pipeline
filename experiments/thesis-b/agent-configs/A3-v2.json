@@ -1,0 +1,48 @@
+{
+  "agent_config_id": "A3-v2",
+  "label": "fourth model family (MiniMax)",
+  "status": "frozen",
+  "baseline": "A0-v1",
+  "block": "model",
+  "varies": "model.family",
+  "preselected": false,
+  "fallback_for": null,
+  "process_stage": null,
+  "model": {
+    "family": "minimax",
+    "model_id": "MiniMax-M4 (MiniMax API, released 3 Dec 2026; OpenAI-compatible endpoint api.minimax.io/v1; SRW catalog row and family block to be added, the matrix of 13 Nov has minimax-m3 only; provider-returned model id recorded per call)",
+    "protocol": "openai-chat",
+    "hosting": "vendor-api",
+    "decoding": {
+      "temperature": 0.2,
+      "top_p": 1.0,
+      "seed": null,
+      "reasoning": "high",
+      "max_output_tokens": null
+    }
+  },
+  "tooling": {
+    "write_tools": "per-arm",
+    "read_tools": true,
+    "validator_mode": "reject",
+    "max_self_corrections": 2
+  },
+  "prompting": {
+    "template_id": "A-frozen-v1",
+    "schema_slot": "renderer",
+    "examples": "none",
+    "source_delivery": "whole"
+  },
+  "resources": {
+    "budget_scale": 1.0,
+    "max_tool_calls_per_source": null,
+    "max_turns_per_source": null
+  },
+  "expectation": "as A1",
+  "requires_from_harness": [
+    "catalog entry for the model (`MiniMax-M4`, OpenAI-compatible endpoint, Thesis B's key in the catalog, never in a file) and a matrix block for the M4 family",
+    "reasoning effort `high` sent (M4 reasons always; the provider default is max and cannot be switched off), temperature 0.2 and top-p 1 requested; what the factories omit is recorded as `not_exposed` per call",
+    "a smoke test of one unit before the cell is scheduled; if the row cannot be made to work, A3 falls back to version 1 (Gemini 4) and deviations.md says so"
+  ],
+  "notes": "Version 2, 6 Dec 2026 (deviations.md D12): the model is MiniMax M4, released 3 Dec 2026, in place of the Gemini 4 candidate of version 1 (never pinned to a model id). Same block (model), same decoding request, one-knob rule holds; A3 stays best effort and not pre-selected. Reason: a fourth family beside DeepSeek (A0), OpenAI (A1) and Qwen (A2), a second Chinese frontier lab, reasoning effort adjustable, tool calling, about a quarter of the price of the Gemini candidate; the SRW matrix already has a MiniMax family (M3). Risks recorded: the model is days old, its weights are not published yet, the API may change inside the run window. Not the drafting family (Claude Sonnet 5.5) and not one of Thesis A's anchors (GLM-5.3-Flash, Gemma 4). Decided 13 Nov: A3 is built only if capacity remains after the pre-selected cells. Frozen 21 Nov 2026 as version 1. Template id A-frozen-v1 is Thesis B's name until Thesis A fixes the template hashes after the acceptance pass; the open A0 numbers (budget per question, query timeout) are filled by Thesis A as non-semantic fixes logged in deviations.md. Any semantic change from here produces -v3."
+}

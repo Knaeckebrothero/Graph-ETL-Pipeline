@@ -33,7 +33,7 @@ For A2-v1 the same with the Qwen row's name. For A6 nothing changes in the job f
 
 | | What differs from A0 | Where it is set |
 |---|---|---|
-| A3-v1 | model: Gemini 4 family, Thesis B's key | catalog row; job file `llm.model` |
+| A3-v2 | model: `MiniMax-M4` (MiniMax API, OpenAI-compatible endpoint), Thesis B's key; reasoning effort `high` sent, the model reasons always | catalog row and a matrix block for the M4 family (the matrix has `minimax-m3`); job file `llm.model`; one smoke unit first |
 | A4-v1 | `max_self_corrections` 0 | prompt slot in `drive.py fill()` (today a constant 2) → per cell; and the tool's correction cap once it enforces one |
 | A5-v1 | `max_self_corrections` 1 | same |
 | A7-v1 | no read tools | the MCP wrapper of the A7 cell refuses a statement that only reads (Thesis B's preference: the text and its hash stay A0's); or a binding without the read sentence |

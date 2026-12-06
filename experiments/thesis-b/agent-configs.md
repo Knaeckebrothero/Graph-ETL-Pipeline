@@ -1,4 +1,4 @@
-# Agent configurations A0 to A10 (Thesis B; list fixed 13 Nov 2026, files frozen 21 Nov 2026, A1 version 2 of 6 Dec 2026; open points 3 and 18)
+# Agent configurations A0 to A10 (Thesis B; list fixed 13 Nov 2026, files frozen 21 Nov 2026, A1 and A3 version 2 of 6 Dec 2026; open points 3 and 18)
 
 Source of truth: `src/kgbench/spec/agent-configs/A*.json`, validated by `kgbench configs-check` and
 `tests/test_agent_configs.py`. Rules enforced there: every configuration names A0 as baseline; it differs from A0
@@ -13,7 +13,7 @@ configurations are pre-selected and they include a model family other than A0's.
 | A0-v1 | — | — | baseline | — | — | see `a0-baseline-proposal.md` §6 |
 | **A1-v2** | model | `model.family` | openai `gpt-6.2-sol` (v1 `gpt-6.1-sol` fixed 13 Nov; changed 6 Dec to the current Sol model, D11; T/top-p as sent or `not_exposed`, effort `high`) | — | treatment ranking stable; cost/token and reject rate differ | catalog entry |
 | **A2-v1** | model | `model.family` | open-weight Qwen3.8-27B, self-hosted (fixed 13 Nov; Gemma 4 is Thesis A's anchor family and no longer an alternative) | — | more rejects, more abandoned items, lower cost, more transport failures | catalog entry, GPU time |
-| A3-v1 | model | `model.family` | google (Gemini 4), best effort, Thesis B's own key | — | as A1 | catalog entry |
+| A3-v2 | model | `model.family` | minimax `MiniMax-M4` (v1 was the Gemini 4 candidate; changed 6 Dec, D12), best effort, Thesis B's own key | — | as A1 | catalog entry, M4 family block, smoke test |
 | A4-v1 | tooling | `tooling.max_self_corrections` | 0 | validation | validity after = before; more abandoned; fewer calls | `max_self_corrections` |
 | A5-v1 | tooling | `tooling.max_self_corrections` | 1 | validation | between A4 and A0 (dose) | same |
 | **A6-v1** | tooling | `tooling.validator_mode` | log_only | validation | higher write rate, lower conformance; hidden errors visible | log-only switch (offered by A) |
