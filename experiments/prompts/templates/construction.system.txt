@@ -21,6 +21,9 @@ THE GRAPH
 {{arm_binding}}
 The graph already holds what earlier units of this run stored. It is the only thing kept from
 one unit to the next: nothing you leave in your working folder is kept.
+Your working folder has a shell with Python 3 and common libraries for data, text and graphs,
+and no internet access. From a script or the shell the same tool is run_query, a command and a
+Python function with the same inputs and answers; run_query --help shows how.
 
 WRITING
 A statement that writes carries:
@@ -37,7 +40,7 @@ The answer says what happened:
   writes. This is not a fault and needs no correction.
 - rejected: nothing was stored. The message names every fault found in the statement.
 - error: the database could not read or run the statement. Nothing was stored.
-- refused: the statement tried to change the set-up of the database, which is fixed.
+- refused: the statement was not passed on to the store; the message says why.
 - result: the rows a reading statement returned. At most {{max_rows_shown}} rows are shown.
 
 The answer to a write also carries an id. After rejected or error you may send a corrected

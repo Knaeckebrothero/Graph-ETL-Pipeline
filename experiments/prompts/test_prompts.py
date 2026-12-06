@@ -124,6 +124,15 @@ def test_the_construction_text_names_every_answer_of_the_database_tool():
         assert f"- {answer}:" in text, answer
 
 
+def test_refused_means_what_the_tool_answers():
+    """Decided 6 December: the tool refuses more than changes to the set-up (an empty statement, batched
+    transactions, loading from outside, in SPARQL any named graph, which the RDF binding names). Its message
+    is "Not passed on to the store: <reason>.", and the text says the same."""
+    text = prompts.template("construction", "system")
+    assert "- refused: the statement was not passed on to the store; the message says why." in text
+    assert "set-up of the database" not in text
+
+
 def test_the_texts_set_no_number_of_query_attempts_and_no_rule_on_how_to_write():
     """Decided 16 November: a text defines the result; the way there is the agent's."""
     querying = prompts.template("querying", "system")
@@ -147,6 +156,14 @@ def test_the_graph_is_the_only_state_kept_between_units():
     """Decided 17 November: no folder carries files from unit to unit."""
     assert not [key for key, text in all_texts().items() if "cloud" in text.lower()]
     assert "only thing kept" in prompts.template("construction", "system")
+
+
+def test_the_construction_text_says_what_the_working_folder_offers():
+    """Decided 4 December: the text says what is there (a shell, Python, run_query, no internet), not how to use it."""
+    text = prompts.template("construction", "system")
+    assert "run_query --help" in text and "no internet access" in text
+    for arm in prompts.ARMS:
+        assert "one tool" not in prompts.binding("construction", arm)
 
 
 def test_no_text_states_a_budget():

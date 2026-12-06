@@ -2,12 +2,12 @@
 
 The three prompt templates of the main agent configuration (A0): construction, querying and schema induction. Thesis B's configurations copy them and change one documented thing each.
 
-**Status: draft 0.8 of 24 November 2026. Not frozen; ready for the pilot.** The texts get their hashes at the second step of the freeze. After that a change of a word is a new template set with a new id.
+**Status: draft 0.10 of 6 December 2026. Not frozen.** Draft 0.8 ran in the pilot; 0.9 added what the working folder offers (decided on 4 December, below), 0.10 says what "refused" means as the tool means it (decided on 6 December). No agent has run 0.9 or 0.10 yet; the first is the test run on the university server (the acceptance pass), and the hashes are taken after it. The texts get their hashes at the second step of the freeze. After that a change of a word is a new template set with a new id.
 
 ```bash
 python experiments/prompts/prompts.py slots       # the slots of every text
 python experiments/prompts/prompts.py hashes      # one SHA-256 per text
-python -m pytest experiments/prompts -q           # 18 tests
+python -m pytest experiments/prompts -q           # 21 tests
 ```
 
 ## What is here
@@ -27,7 +27,7 @@ Template set id: `A-frozen-v1`, the id Thesis B's configuration files already na
 1. **Between the four schema variants only `{{schema_description}}` differs.** It is filled by the renderer and never by hand: declared-only for construction, declared plus what the graph holds for querying, never a stored value.
 2. **Between the two arms only the binding differs,** and it is the same for the four variants of an arm.
 3. **No word and no example of the domain** of the sources. A test checks the texts against a word list.
-4. **One task per source unit or per question,** with a fresh context. The fixed part does not change inside a cell, so a provider can cache it.
+4. **One task per source unit or per question,** with a fresh context. The fixed part does not change inside a cell. In SRW the task part (the unit) comes before the fixed part in the first message, so from one job to the next a provider can reuse only SRW's system message and the tool list; inside a job everything already sent is reused.
 5. **No budget in the text** (decided 23 November). The budgets per unit and per question, the timeout of a query and the length of the induction reply are settings of the agent configuration; the driver and the tool enforce them, and the agent meets one only when it stops the task. A configuration that changes a budget therefore runs the same texts. The two numbers the texts keep (rows shown, corrections per write) are slots, because the agent sees them in the tool's answers.
 6. **Instructions in English; the sources stay in their language** and nothing is translated.
 7. **A text defines the result and leaves the way to the agent** (decided 16 November). It says what the graph has to hold, or what the handed-in query has to return, and what the tools answer. It sets no order of work, no size of a statement and no number of query attempts. Two limits remain: the budget per task, and the number of corrections of one rejected write, which is part of the agreed agent configuration.
@@ -106,6 +106,7 @@ Taken from `experiments/thesis-b/a0-prompt-templates-proposal.md` (pull request 
 - **Renderer.** The schema description has to say which lists are closed (a write outside them is rejected) and which are open, and for RDF the namespace in which the agent creates IRIs for data.
 - **Database tool.** For the querying role two tools that only read: `cypher(statement)` or `sparql(statement)` to look, and `answer(statement)` to hand in, offered by a connector named `graph` (see below); the second records the query as the answer of the question. The limit of corrections per id is stated in the text and not yet enforced by the tool. In RDF the tool refuses a statement that names a graph, and the text says so.
 - **Driver.** It ends a task at its budget (tool calls and tokens per unit or per question; the framework itself has no token limit), joins the task part, and records the hashes of the texts and of the filled schema description at the start of a run. Nothing but the graph may pass from one unit to the next. In the agent framework a job gets a copy of its project's folder, so the project folder of a cell stays empty, and a change that a job makes to it is not applied; the driver checks this after every unit.
+- **Workspace.** The construction text says that the working folder has a shell with Python 3 and common libraries for data, text and graphs, no internet access, and `run_query`, the same tool as a command and a Python function. The workspace image of the harness has to keep that true (`experiments/harness/workspace/` in the tool branch); the job runs on the network without internet.
 - **Validator.** An induced schema may declare required properties, datatypes, lists of allowed values and "at most one" (decided 16 November). These four kinds have to be enforced on what a statement changed.
 - **Log schema.** The budget of a question (tool calls, tokens) is a new pair of numbers beside the budget of a unit.
 - **Agent framework.** The texts are what this repository adds to the framework's own base prompt. Since draft 0.6 the texts say "end the task": how a job ends is the framework's, with its base prompt and a tool of its own (pilot of 24 November; before, the texts asked for the bare `DONE`, which clashed with it). The framework shows a tool of an external connector to the model as `mcp__<connector>__<tool>`, and the bindings name the tools that way, so the connector is named `graph` in every cell of both theses. The fixed part of a text goes into the job's `instructions` field (the test found that it does not reach the model as part of an inline expert).
@@ -132,7 +133,20 @@ Taken from `experiments/thesis-b/a0-prompt-templates-proposal.md` (pull request 
 5. The text does not ask for a `RETURN` on a write. On the property graph a write that changed nothing may leave `element_ids` empty when the statement returned nothing (rule 9 of the shared log loosened for that case; to agree with Thesis B).
 6. The texts state no budget, no query timeout and no length of the induction reply (rule 5). The querying text keeps that a question without a handed-in query counts as not answered, because that defines the result. The induction reply's length is set high enough that it does not cut a schema off; a reply that is cut off is a failed induction and is logged as a deviation.
 
+## Decided on 4 December
+
+1. **The construction text says what the working folder offers, not how to use it** (your word: the texts "should only describe what the result should be, not how to get there"; an agent can only choose a way it has been told exists). One sentence after the one on what is kept: a shell with Python 3 and common libraries for data, text and graphs, no internet access, and `run_query`, the same tool from a script or the shell, with `run_query --help`. The two bindings say "You read and write the graph with the tool …" instead of "with one tool". Changed hashes: `construction.system`, `binding.construction.pg`, `binding.construction.rdf`; the other nine are unchanged.
+2. **`run_query` stays,** although no agent used it in the proof of concept or the pilot: that nobody used it is a result, not a reason to take a capability away. Its help text carries no word of the domain, and the database tool's record marks every statement that came from the workspace.
+3. **The querying text is unchanged.** Whether a querying agent gets a working folder and a script path to its two tools is settled with those tools (4 January).
+
+## Decided on 6 December
+
+1. **"refused" says what the tool means by it.** The construction text said a refused statement "tried to change the set-up of the database", but the database tool also refuses an empty statement, batched transactions, loading from an outside address and, in SPARQL, any statement that names a graph; the RDF binding itself says "a statement that names a graph is refused". Now: "refused: the statement was not passed on to the store; the message says why.", as the tool's own message says ("Not passed on to the store: …"). Changed hash: `construction.system`. From Claude's review of 3 December; the second wording point of that review ("already_present" on Neo4j, where a write whose lookup finds nothing is answered so) stays as it is: in the pilot all 5 such answers in about 2,200 writes were real repeats. The querying bindings use "refused" for a statement that would write; that text is held until its tools exist.
+2. **The hashes come after the test run** on the university server (the acceptance pass), the first run on 0.9 and 0.10.
+
 ## Open before the freeze
 
-1. The numbers of the agent configuration, after the dry run (not in the texts): the budget per unit, the budget per question, the timeout of a query, the length of the induction reply.
+1. **The test run** on the university server (the acceptance pass), the first run on drafts 0.9 and 0.10. The driver reads these files from the checkout of this branch on the machine it runs on, so they are committed and pulled there first.
+2. **The hashes** (`prompts.py hashes`), then the set id and the hashes to Thesis B: the eight construction and induction hashes first, the four querying ones once the querying tools exist and the text has run (to agree with Thesis B).
+3. **Not in the texts,** the numbers of the agent configuration: the budget per unit is set (200 tool calls, 250 model calls, a stop at 40 million tokens; `experiments/harness/job/construction.json` on the tool branch); still open are the budget per question, the timeout of a query and the length of the induction reply.
 

@@ -1,6 +1,6 @@
 The graph is an RDF dataset in Apache Jena Fuseki 6.2.0. An entity is a resource with an IRI, a
 relation is a triple between two resources, and a value is a literal.
-You read and write with one tool, mcp__graph__sparql(statement, passage, locator, id). The
+You read and write the graph with the tool mcp__graph__sparql(statement, passage, locator, id). The
 language is SPARQL 1.1 Query and Update with the triple annotations of RDF 1.2.
 Classes and properties must use the IRIs of the schema exactly. Give every entity an IRI in the
 namespace the schema names for data, and write no blank nodes.
