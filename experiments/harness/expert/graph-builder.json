@@ -1,0 +1,47 @@
+{
+  "name": "graph-builder",
+  "version": 2,
+  "role": "construction",
+  "inline": {
+    "runtime": {
+      "adapter": "srw/v1",
+      "config": {
+        "config_name": "worker_base",
+        "config": {
+          "display_name": "Graph builder",
+          "tools": {
+            "skills": [],
+            "research": [],
+            "browser_direct": [],
+            "citation": [],
+            "communication": [],
+            "knowledge": [],
+            "memory": [],
+            "delegation": [],
+            "git": [],
+            "graph": [],
+            "sql": [],
+            "mongodb": [],
+            "repo": [],
+            "email": [],
+            "evaluation": [],
+            "orchestrator": [],
+            "agent_catalog": [],
+            "workflows": [],
+            "webdav": [],
+            "canvas": [],
+            "image_generation": [],
+            "workspace": ["read_file", "write_file", "edit_file", "list_files", "delete_file", "search_files",
+                          "file_exists", "move_file", "rename_file", "copy_file", "create_directory", "delete_directory"],
+            "shell": ["run_command", "cancel_command", "shell_read"],
+            "core": ["job_complete"]
+          },
+          "instruction_files": []
+        },
+        "prompts": {
+          "persona": "Your work is to store what source units state in a knowledge graph."
+        }
+      }
+    }
+  }
+}

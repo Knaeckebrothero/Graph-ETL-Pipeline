@@ -35,11 +35,13 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import sys
 import threading
 import time
 import traceback
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -52,84 +54,50 @@ from common import (DEV5, OUT, PROMPTS_DIR, SCHEMAS, SrwClient, cell_of, develop
 sys.path.insert(0, str(PROMPTS_DIR))
 import prompts  # noqa: E402  (the thesis repository's own filler; read, never changed)
 
-MODEL = "DeepSeek-V4.1-Flash"            # SRW's "Local Router" entry for the DGX Station; no fallback
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "expert"))
+import expert  # noqa: E402  (the thesis expert: experiments/harness/expert/)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "job"))
+import job as jobdef  # noqa: E402  (the thesis job: experiments/harness/job/)
+
 TERMINAL = {"completed", "failed", "cancelled"}
 PARKED = {"pending_review", "waiting_for_reply", "reviewing", "waiting", "paused"}
 # SRW has no token limit: the driver stops a job above --max-tokens (input plus output, summed from SRW's model-call
 # records while the job runs) and reports one above --token-report (decided 23 and 24 November 2026).
 
-FILE_TOOLS = ["read_file", "write_file", "edit_file", "list_files", "delete_file", "search_files",
-              "file_exists", "move_file", "rename_file", "copy_file", "create_directory", "delete_directory"]
-SHELL_TOOLS = ["run_command", "cancel_command", "shell_read"]
-OFF = {name: [] for name in ("skills", "research", "browser_direct", "citation", "communication", "knowledge",
-                             "memory", "delegation", "git", "graph", "sql", "mongodb", "repo", "email",
-                             "evaluation", "orchestrator", "agent_catalog", "workflows", "webdav", "canvas", "image_generation")}
+# The expert of every construction job, read once: identity, tools and persona (README in experiments/harness/expert/).
+EXPERT, EXPERT_RECORD = expert.load()
+# The job of every construction unit, read once: what SRW receives and the driver's own limits
+# (README in experiments/harness/job/). Model, settings, switches, limits and network are in that file.
+JOB, JOB_RECORD = jobdef.load()
 LOCK = threading.Lock()
 
 
-def llm(args) -> dict:
-    """Sent with every call: temperature 0.2, top-p 1.0, reasoning effort high. Thinking is the
-    station's default and is not asked for separately."""
-    out = {"model": MODEL, "reasoning_level": "high", "temperature": 0.2, "top_p": 1.0}
-    if args.max_output_tokens:
-        out["max_output_tokens"] = args.max_output_tokens
-    return out
+def llm(args=None) -> dict:
+    """The model settings every job sends (from the job file). They stay on the job: in SRW the settings of
+    the model's family come after the expert and before the job, so in the expert they would be overridden."""
+    return dict(JOB["body"]["config_override"]["llm"])
 
 
-def everything_else_off() -> dict:
-    return {
-        "auxiliary": {"enabled": False},
-        "autonomy": "full",
-        "memory": {"enabled": False, "required": False, "manager": {"enabled": False}, "ingestion": {"enabled": False}},
-        "verification": {"enabled": False},
-        "curator": {"enabled": False},
-        "scholar": {"enabled": False},
-        "delegation": {"enabled": False},
-        "shell": {"sudo_action": "block"},
-    }
-
-
-def limits(args) -> dict:
-    out = {}
-    if args.max_tool_calls:
-        out["max_tool_calls_per_job"] = args.max_tool_calls
-    if args.max_model_calls:
-        out["max_llm_calls_per_job"] = args.max_model_calls
-    if args.max_plain_replies:
-        out["max_plain_replies_in_a_row"] = args.max_plain_replies
-    return out
+def limits(args=None) -> dict:
+    """SRW's limits per job (from the job file)."""
+    return dict(JOB["body"]["config_override"]["limits"])
 
 
 def job_body(*, cell: dict, setup: dict, unit: dict, run_id: str, index: int, texts: dict, args) -> dict:
-    """The SRW job of one unit: a job without phases (the `agent` variant of the proof of concept).
-    The fixed part of the prompt is the job's instructions, the task part its description. Everything
-    that makes it a thesis job is in this body: SRW stores no thesis expert, prompt or tool."""
-    return {
+    """The SRW job of one unit: experiments/harness/job/construction.json with its slots filled. The fixed
+    part of the prompt is the job's instructions, the task part its description; the expert comes from
+    experiments/harness/expert/ and is sent inline, persona included. SRW stores no thesis expert,
+    prompt or tool."""
+    return jobdef.fill(JOB["body"], {
         "project_id": setup["project_id"],
-        "datasource_ids": [setup["mcp_id"], setup["env_id"]],     # the tool and the variables; no folder
-        "execution_lane": "stateless",
-        "workspace": {"template": {"ref": {"name": setup["template"], "scope": {"kind": "Account", "name": "me"}}}},
-        "priority": 5,
-        "context": {
-            "experiment": {"run_id": run_id, "cell_id": cell["id"], "unit_id": unit["unit_id"], "unit_index": index,
-                           "label": args.label},
-            "worker_batch_target_wall_seconds": 3600,
-        },
-        "description": texts["user"],
-        "instructions": texts["system"],
-        "expert": {"inline": {"runtime": {"adapter": "srw/v1", "config": {
-            "config_name": "worker_base",
-            "config": {
-                "display_name": "Graph builder",
-                "tools": {**OFF, "workspace": FILE_TOOLS, "shell": SHELL_TOOLS,
-                          "core": ["next_phase_todos", "todo_complete", "todo_list", "request_replan", "job_complete"]},
-                "instruction_files": [],
-            },
-            "prompts": {},
-        }}}},
-        "config_override": {"llm": llm(args), **everything_else_off(), "limits": limits(args)},
-        "phases": False,
-    }
+        "graph_connector_id": setup["mcp_id"],
+        "run_query_connector_id": setup["env_id"],
+        "experiment": {"run_id": run_id, "cell_id": cell["id"], "unit_id": unit["unit_id"], "unit_index": index,
+                       "label": args.label},
+        "unit_text": texts["user"],
+        "fixed_text": texts["system"],
+        "expert": EXPERT,
+    })
 
 
 def fill(cell: dict, unit_id: str, out: Path) -> dict[str, str]:
@@ -231,6 +199,27 @@ def wait_job(client: SrwClient, job_id: str, args, summary: dict, log) -> dict:
     return job
 
 
+def run_record_digest(body: bytes) -> tuple[str, bool]:
+    """The digest SRW gives a run record, and whether the bytes match it: SHA-256 over the bytes between
+    `"record":` and the last `,"texts":` (SRW docs/reproducing-a-job.md)."""
+    digest = json.loads(body)["digest"]
+    record = body[body.index(b'"record":') + 9: body.rindex(b',"texts":')]
+    return digest, "sha256:" + hashlib.sha256(record).hexdigest() == digest
+
+
+def save_run_record(client: SrwClient, job_id: str, target: Path) -> dict:
+    """SRW's run record of the job (its configuration as asked for and as resolved, the software and
+    connectors of every start, the system messages and tool lists the model received), saved byte for byte
+    as <job>.run-record.json, its digest checked."""
+    request = urllib.request.Request(f"{client.api}/jobs/{job_id}/run-record",
+                                     headers={"Authorization": f"Bearer {client.token}"})
+    with urllib.request.urlopen(request, timeout=120, context=common.UNSAFE if client.api.startswith("https") else None) as response:
+        body = response.read()
+    (target / f"{job_id}.run-record.json").write_bytes(body)
+    digest, intact = run_record_digest(body)
+    return {"digest": digest, "intact": intact, "bytes": len(body)}
+
+
 def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_dir: Path, args, log,
              number: int = 1, note=None) -> dict:
     """One run of one unit. `number` is 2 for a unit that crashed and is run again."""
@@ -238,7 +227,8 @@ def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_
     texts = fill(cell, unit["unit_id"], pass_dir / "prompts" / cell["id"] / unit["unit_id"])
     body = job_body(cell=cell, setup=setup, unit=unit, run_id=run_id, index=index, texts=texts, args=args)
     summary = {"run_id": run_id, "label": args.label, "cell": cell["id"], "unit_id": unit["unit_id"], "unit_index": index,
-               "attempt": number, "limits": limits(args), "llm": llm(args)}
+               "attempt": number, "limits": limits(args), "llm": llm(args), "expert_sha256": EXPERT_RECORD["sha256"],
+               "job_sha256": JOB_RECORD["sha256"]}
     tool_control(cell["id"], "POST", {"unit_id": unit["unit_id"], "run_id": run_id, "source_id": unit["source_id"],
                                       "stratum": unit["stratum"], "attempt": number})
     opened, job_id, job = now(), None, {}
@@ -271,6 +261,10 @@ def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_
         summary["records"] = export(job_id, opened, pass_dir / "srw")
     except Exception as error:                        # a failed export must not hide how the unit ended
         summary["records_error"] = f"{type(error).__name__}: {error}"
+    try:
+        summary["run_record"] = save_run_record(client, job_id, pass_dir / "srw")
+    except Exception as error:                        # a missing run record must not hide how the unit ended
+        summary["run_record_error"] = f"{type(error).__name__}: {error}"
     (pass_dir / "srw" / f"{job_id}.job.json").write_text(json.dumps(job, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     tokens = (summary.get("records") or {}).get("tokens") or {}
     summary["over_token_report"] = (tokens.get("input") or 0) + (tokens.get("output") or 0) > args.token_report
@@ -342,17 +336,15 @@ def main() -> int:
     parser.add_argument("--resume", metavar="RUN_ID", help="go on with an interrupted pass: cells, units and limits "
                         "come from its pass.json")
     parser.add_argument("--units", nargs="+", default=["pilot"], help="'pilot' (units.txt), 'dev5', or unit ids")
-    parser.add_argument("--max-tool-calls", type=int, default=200)
-    parser.add_argument("--max-model-calls", type=int, default=250)
-    parser.add_argument("--max-plain-replies", type=int, default=3)
-    parser.add_argument("--max-output-tokens", type=int, default=0, help="per call (0: SRW's family default)")
-    parser.add_argument("--deadline", type=int, default=3600, help="seconds per unit before the driver cancels the job")
-    parser.add_argument("--max-tokens", type=int, default=40_000_000,
-                        help="the driver stops a job above this many tokens, input plus output (0: no stop)")
-    parser.add_argument("--token-report", type=int, default=12_000_000, help="the driver reports a job above this")
     parser.add_argument("--token-check-seconds", type=int, default=30, help="how often the driver adds up a running job's tokens")
     parser.add_argument("--stop-on-error", action="store_true", help="a cell stops after a unit that crashed twice")
     args = parser.parse_args()
+    # The limits are the job file's (experiments/harness/job/construction.json), not options: a pass runs
+    # one hashed job. deadline: seconds per unit before the driver cancels the job; token stop: the driver
+    # stops a job above this many tokens, input plus output (0: no stop); token report: it reports one above.
+    args.deadline = JOB["driver"]["deadline_seconds"]
+    args.max_tokens = JOB["driver"]["token_stop"]
+    args.token_report = JOB["driver"]["token_report"]
 
     earlier: list[dict] | None = None
     if args.resume:
@@ -364,6 +356,10 @@ def main() -> int:
         if (limits(args), llm(args), args.deadline, args.max_tokens) != (
                 meta["limits"], meta["llm"], meta["deadline"], meta["driver_token_stop"]):
             raise SystemExit("the limits given now are not those of the pass that is to go on (see its pass.json)")
+        if JOB_RECORD != meta.get("job"):
+            raise SystemExit("the job is not the one of the pass that is to go on (see its pass.json)")
+        if EXPERT_RECORD != meta.get("expert"):
+            raise SystemExit("the expert is not the one of the pass that is to go on (see its pass.json)")
         jobs = pass_dir / "jobs.jsonl"
         earlier = [json.loads(line) for line in jobs.read_text(encoding="utf-8").splitlines() if line.strip()] if jobs.exists() else []
     elif not (args.label and args.cells):
@@ -396,7 +392,8 @@ def main() -> int:
         (pass_dir / "srw").mkdir(parents=True)
         meta = {"run_id": run_id, "label": args.label, "cells": args.cells, "unit_set": unit_set,
                 "units": [u["unit_id"] for u in units],
-                "limits": limits(args), "llm": llm(args), "deadline": args.deadline, "started_at": now(),
+                "limits": limits(args), "llm": llm(args), "expert": EXPERT_RECORD, "job": JOB_RECORD, "deadline": args.deadline,
+                "started_at": now(),
                 "driver_token_stop": args.max_tokens, "driver_token_report": args.token_report,
                 "stack_at_start": stack_id(), "tool_health_at_start": health}
         print(f"run {run_id}: {len(args.cells)} cells side by side, {len(units)} units each; stack "

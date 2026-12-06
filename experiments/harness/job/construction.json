@@ -1,0 +1,37 @@
+{
+  "name": "construction-job",
+  "version": 1,
+  "role": "construction",
+  "note": "The SRW job of one source unit, as POST /api/jobs receives it. A string \"{{name}}\" is a slot the driver fills per job; everything else is sent as it stands. job.py fills and hashes it.",
+  "body": {
+    "project_id": "{{project_id}}",
+    "datasource_ids": ["{{graph_connector_id}}", "{{run_query_connector_id}}"],
+    "execution_lane": "stateless",
+    "network_tier": "no-internet",
+    "workspace": {"template": {"ref": {"name": "thesis-workspace", "scope": {"kind": "Account", "name": "me"}}}},
+    "priority": 5,
+    "context": {"experiment": "{{experiment}}", "worker_batch_target_wall_seconds": 3600},
+    "description": "{{unit_text}}",
+    "instructions": "{{fixed_text}}",
+    "expert": {"inline": "{{expert}}"},
+    "config_override": {
+      "llm": {"model": "DeepSeek-V4.1-Flash", "reasoning_level": "high", "temperature": 0.2, "top_p": 1.0,
+              "parallel_tool_calls": true},
+      "auxiliary": {"enabled": false},
+      "autonomy": "full",
+      "memory": {"enabled": false, "required": false, "manager": {"enabled": false}, "ingestion": {"enabled": false}},
+      "verification": {"enabled": false},
+      "curator": {"enabled": false},
+      "scholar": {"enabled": false},
+      "delegation": {"enabled": false},
+      "shell": {"sudo_action": "block"},
+      "limits": {"max_tool_calls_per_job": 200, "max_llm_calls_per_job": 250, "max_plain_replies_in_a_row": 3}
+    },
+    "phases": false
+  },
+  "driver": {
+    "deadline_seconds": 3600,
+    "token_stop": 40000000,
+    "token_report": 12000000
+  }
+}
