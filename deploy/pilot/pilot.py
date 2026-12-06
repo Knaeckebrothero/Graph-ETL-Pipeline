@@ -792,9 +792,17 @@ def smoke(down: bool = False, arm: str | None = None) -> int:
                      f"{answer.get('status')} {answer.get('id', '')} {json.dumps(answer.get('created', answer.get('message', '')))[:90]}")
         if "invalid" in case:
             status, answer = call(f"{base}/cells/{cid}/tool", "POST", {"statement": case["invalid"], "passage": "smoke"}, tool)
-            rules = [rejection.get("rule_id") for rejection in answer.get("rejections", [])]
-            show(cid, "invalid write", answer.get("status") == "rejected" and bool(rules),
-                 f"{answer.get('status')} {rules} {answer.get('message', '')[:70]}")
+            if cell.get("mode", "reject") == "log_only":
+                # log-only (Thesis B's A6): stored, and the validator's findings only in the record
+                last = [json.loads(line) for line in (RUN / "records" / f"{cid}.jsonl").read_text(encoding="utf-8").splitlines()
+                        if line.strip() and '"insert_attempt"' in line][-1:]
+                rules = [rejection.get("rule_id") for entry in last for rejection in entry.get("rejections") or []]
+                show(cid, "invalid write, logged", answer.get("status") == "stored" and bool(rules)
+                     and last[0].get("validator_result") == "reject", f"{answer.get('status')}, recorded {rules}")
+            else:
+                rules = [rejection.get("rule_id") for rejection in answer.get("rejections", [])]
+                show(cid, "invalid write", answer.get("status") == "rejected" and bool(rules),
+                     f"{answer.get('status')} {rules} {answer.get('message', '')[:70]}")
         if "annotated" in case:                               # RDF: a value on a relation, in the annotation form
             status, answer = call(f"{base}/cells/{cid}/tool", "POST", {"statement": case["annotated"], "passage": "smoke"}, tool)
             show(cid, "value on a relation", answer.get("status") == "stored",
