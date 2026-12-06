@@ -1,8 +1,8 @@
 """Shared by the lane scripts: paths, keys, the SRW API, the database tool's control calls, SRW's records.
 
-State of 24 November 2026 (pilot). Written against SRW on the local k3d cluster of the owner's machine;
-the places marked K3D are specific to it (SRW's audit database read through kubectl, the self-signed
-certificate of https://localhost).
+State of 6 December 2026: SRW 0.5.0 on the university server, one token for every cell, SRW's records
+read through its API, the database tool at the address the bundle printed. Written first (pilot, 24
+November) against the local k3d cluster; the place marked K3D (the self-signed certificate) also holds there.
 """
 
 from __future__ import annotations
@@ -170,25 +170,34 @@ def development_unit(unit_id: str) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------
-# SRW's records (K3D: read through kubectl from the audit database)
+# SRW's records, read through its API with the run token (since 6 December 2026; the pilot read the
+# audit database through kubectl on k3d). /api/requests/{id} answers with the same row as the database.
 
-def psql(pod: str, database: str, sql: str) -> list[str]:
-    out = subprocess.run(
-        ["kubectl", "--context=k3d-srw", "-n", "srw", "exec", "-i", pod, "-c", pod.rsplit("-", 1)[0].removeprefix("srw-"),
-         "--", "psql", "-U", "srw", "-d", database, "-At", "-v", "ON_ERROR_STOP=1"],
-        input=sql, capture_output=True, text=True, timeout=300)
-    if out.returncode != 0:
-        raise RuntimeError(out.stderr.strip()[-600:])
-    return [line for line in out.stdout.splitlines() if line.strip()]
+def records_client() -> SrwClient:
+    return SrwClient(SRW_ENV["SRW_TOKEN"])
+
+
+def pages(client: SrwClient, path: str, limit: int = 100) -> list[dict]:
+    """Every entry of a paged SRW list (entries, hasMore), in its own order."""
+    out, offset = [], 0
+    while True:
+        code, page = client.call("GET", f"{path}{'&' if '?' in path else '?'}limit={limit}&offset={offset}", timeout=120)
+        if code != 200:
+            raise RuntimeError(f"SRW {path}: {code} {str(page)[:300]}")
+        entries = page.get("entries") or []
+        out.extend(entries)
+        offset += len(entries)
+        if not entries or not page.get("hasMore"):
+            return out
 
 
 def tokens_so_far(job_id: str) -> int:
-    """Input plus output tokens of a job's model calls recorded so far (SRW's audit store)."""
-    rows = psql("srw-auditdb-0", "srw_audit",
-                "select coalesce(sum(coalesce((metrics->'token_usage'->>'prompt_tokens')::bigint, 0)"
-                " + coalesce((metrics->'token_usage'->>'completion_tokens')::bigint, 0)), 0)"
-                f" from llm_requests where job_id = '{job_id}';")
-    return int(rows[0]) if rows else 0
+    """Input plus output tokens of a job's model calls recorded so far (SRW's audit store, through the API)."""
+    total = 0
+    for entry in pages(records_client(), f"/jobs/{job_id}/llm-requests"):
+        usage = entry.get("token_usage") or {}
+        total += (usage.get("prompt_tokens") or 0) + (usage.get("completion_tokens") or 0)
+    return total
 
 
 def tokens_of(usage: dict) -> dict:
@@ -210,9 +219,17 @@ def export(job_id: str, since: str, target: Path) -> dict:
     """SRW's records of one job: one line per model call (compact), the complete rows (gzip), one line
     per tool step. Returns counts and sums for the summary."""
     target.mkdir(parents=True, exist_ok=True)
-    where = f"job_id = '{job_id}' and timestamp >= '{since}'::timestamptz - interval '1 hour'"
-    rows = [json.loads(line) for line in psql(
-        "srw-auditdb-0", "srw_audit", f"select row_to_json(r) from llm_requests r where {where} order by timestamp, id;")]
+    client = records_client()
+    moment = lambda value: datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    floor = moment(since) - datetime.timedelta(hours=1)
+    later = lambda row: moment(row.get("timestamp")) >= floor
+    rows = []
+    for entry in pages(client, f"/jobs/{job_id}/llm-requests"):
+        code, row = client.call("GET", f"/requests/{entry['id']}", timeout=120)
+        if code != 200:
+            raise RuntimeError(f"SRW /requests/{entry['id']}: {code} {str(row)[:300]}")
+        rows.append(row)
+    rows = sorted((row for row in rows if later(row)), key=lambda row: (str(row.get("timestamp")), row.get("id") or 0))
     with gzip.open(target / f"{job_id}.llm_requests.full.jsonl.gz", "wt", encoding="utf-8") as handle:
         for row in rows:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -251,7 +268,9 @@ def export(job_id: str, since: str, target: Path) -> dict:
     with (target / f"{job_id}.model_calls.jsonl").open("w", encoding="utf-8") as handle:
         for call in calls:
             handle.write(json.dumps(call, ensure_ascii=False) + "\n")
-    steps = psql("srw-auditdb-0", "srw_audit", f"select row_to_json(a) from agent_audit a where {where} order by timestamp, id;")
+    steps = [json.dumps(step, ensure_ascii=False) for step in sorted(
+        (step for step in pages(client, f"/jobs/{job_id}/audit?order=asc", limit=200) if later(step)),
+        key=lambda step: (str(step.get("timestamp")), step.get("id") or 0))]
     (target / f"{job_id}.agent_audit.jsonl").write_text("\n".join(steps) + ("\n" if steps else ""), encoding="utf-8")
     main = [call for call in calls if call["call_type"] == "main"]
     total = lambda kind: sum((call["tokens"][kind] or 0) for call in calls)
@@ -293,17 +312,21 @@ def compaction_of(rows: list[dict], step_types: dict) -> dict:
 # ---------------------------------------------------------------------------------------------------
 # The station's stack id (read through the dev cluster's model router, which reaches the station)
 
+STATION_ENV = Path("/data/thesis/secrets/station.env")   # STATION_URL and STATION_KEY; only `thesis` can read it
+
+
 def stack_id() -> dict:
-    script = ("import os, json, urllib.request\n"
-              "r = urllib.request.Request('http://uni-workstation:8000/stack', headers={'Authorization': 'Bearer ' + os.environ.get('DGX_DEEPSEEK_API_KEY', '')})\n"
-              "print(urllib.request.urlopen(r, timeout=15).read().decode())\n")
+    """The station's stack id and what it is made of: GET <station>/stack with the station's key, from the
+    bundle's machine (the university server, which the station admits). Never stops a pass: a missing or
+    failed read is returned as an error and the report says so."""
     try:
-        out = subprocess.run(["kubectl", "--context=main", "-n", "model-orchestrator", "exec", "deploy/model-orchestrator",
-                              "-c", "router", "--", "python3", "-c", script], capture_output=True, text=True, timeout=60)
-        if out.returncode != 0:
-            return {"error": out.stderr.strip()[-300:], "read_at": now()}
-        data = json.loads(out.stdout)
-        data["read_at"] = now()
-        return data
-    except Exception as error:                      # never stop a pass for this; the report says it is missing
+        if not STATION_ENV.exists():
+            return {"error": f"no {STATION_ENV}", "read_at": now()}
+        station = read_env(STATION_ENV)
+        code, data = http("GET", station["STATION_URL"].rstrip("/") + "/stack", None,
+                          {"Authorization": "Bearer " + station["STATION_KEY"]}, timeout=15)
+        if code != 200:
+            return {"error": f"{code} {str(data)[:300]}", "read_at": now()}
+        return {**data, "read_at": now()}
+    except Exception as error:
         return {"error": f"{type(error).__name__}: {error}", "read_at": now()}
