@@ -20,6 +20,7 @@ Specifications that Thesis B contributes to the shared experiment: the instrumen
 | Deviation table (agreement 4.6, F.7; read by card X.4) | — | `deviations.md` | — | — |
 | Converter from Thesis A's run records (lane pass, database tool record, SRW audit) to one kgc-trace/1.1 file per cell; verified on pilot pass 2 (24 Nov, eight cells, 0 errors) | 4, 12; F.2 | docstring of the script | `convert_pilot_records.py` | `python -m pytest experiments/thesis-b/tests` |
 | Thesis B's guaranteed cells (A1, A2, A6 on S1 to S4, property graph) in the shape of `deploy/pilot/cells.json`, draft of 3 Dec | 4.1, F.9 | — | `cells-thesis-b.draft.json` | — |
+| Settings of Thesis B's cells in the harness's terms (job file, cells.json, driver slot, catalog rows); the prompt texts are A0's for all but A8 and A9 | 4.1, 4.5 | `run-settings-thesis-b.md` | — | — |
 
 Decisions the harness owner has to make for the schema to be implementable (see `event-schema-v1.md`):
 
