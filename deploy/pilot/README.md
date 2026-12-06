@@ -37,6 +37,8 @@ Cells today, from [`cells.json`](cells.json):
 
 `pilot-s2-pg` and `pilot-s2-rdf` (induced, ports 28104 and 28114) are switched on since 24 November and run on the rehearsal schemas of the pilot.
 
+`pilot-s4-pg-a6` (curated, Neo4j, `cypher`, port 28105) is Thesis B's log-only cell (A6) since 6 December: `"mode": "log_only"`, so the validator's findings are recorded but nothing is rejected for them.
+
 The stores sit on an inner network and reach the tool by its name; nothing but the tool reaches a store. The image `localhost/pilot-dbtool:<hash>` holds a copy of the tool, the wrapper, the validator and the declarations of the moment it was built, so a running pilot does not change when a file changes. `run/BUILD_INFO.json` (also beside the records, and `<engine> run --rm <image> info`) names the commits and the hash of every file.
 
 ## What the agent framework needs, per cell

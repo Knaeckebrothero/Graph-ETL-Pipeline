@@ -17,6 +17,7 @@
     {"id": "pilot-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "mcp_port": 28102, "enabled": true},
     {"id": "pilot-s1-pg", "arm": "pg", "realisation": "S1-raw-triples/pg", "mcp_port": 28103, "enabled": true},
     {"id": "pilot-s2-pg", "arm": "pg", "realisation": "S2-induced/pg", "mcp_port": 28104, "enabled": true},
+    {"id": "pilot-s4-pg-a6", "arm": "pg", "realisation": "S4-curated/pg", "mode": "log_only", "mcp_port": 28105, "enabled": true},
     {"id": "pilot-s4-rdf", "arm": "rdf", "realisation": "S4-curated/rdf", "mcp_port": 28111, "enabled": true},
     {"id": "pilot-s3-rdf", "arm": "rdf", "realisation": "S3-flat/rdf", "mcp_port": 28112, "enabled": true},
     {"id": "pilot-s1-rdf", "arm": "rdf", "realisation": "S1-raw-triples/rdf", "mcp_port": 28113, "enabled": true},
