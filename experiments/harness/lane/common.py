@@ -28,7 +28,10 @@ UNITS_DIR = MAIN_REPO / "experiments/sample/out/units"
 UNITS_CSV = MAIN_REPO / "experiments/sample/frozen/development-pilot.csv"
 PROMPTS_DIR = MAIN_REPO / "experiments/prompts"
 SCHEMAS = HARNESS_REPO / "schemas/treatments"
-DBTOOL = "http://127.0.0.1:28080"                    # the driver runs on the bundle's machine
+# The database tool: the address the bundle printed when it started (run/addresses.json; on the university
+# server 10.42.0.1, the cluster's bridge), else the local one. The driver runs on the bundle's machine.
+DBTOOL = (json.loads((PILOT_RUN / "addresses.json").read_text(encoding="utf-8"))["tool"]
+          if (PILOT_RUN / "addresses.json").exists() else "http://127.0.0.1:28080")
 OUT = PILOT_RUN / "lane"                             # everything the driver writes (not tracked)
 
 # The five development units of the proof of concept, in the order of 17 November 2026.
@@ -53,7 +56,8 @@ def env_name(cell_id: str) -> str:
 
 
 def token_of_cell(cell_id: str) -> str:
-    return SRW_ENV[f"SRW_TOKEN_{env_name(cell_id)}"]
+    """The pilot had one account per cell (SRW_TOKEN_<CELL>); since SRW 0.5.0 one token carries every cell."""
+    return SRW_ENV.get(f"SRW_TOKEN_{env_name(cell_id)}") or SRW_ENV["SRW_TOKEN"]
 
 
 def key_of_cell(cell_id: str) -> str:
