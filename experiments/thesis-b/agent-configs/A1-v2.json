@@ -1,0 +1,48 @@
+{
+  "agent_config_id": "A1-v2",
+  "label": "second API model family",
+  "status": "frozen",
+  "baseline": "A0-v1",
+  "block": "model",
+  "varies": "model.family",
+  "preselected": true,
+  "fallback_for": null,
+  "process_stage": null,
+  "model": {
+    "family": "openai",
+    "model_id": "gpt-6.2-sol (OpenAI, API since 17 Nov 2026; SRW catalog row to be added, the matrix of 13 Nov has gpt-6.1-sol only; pinned snapshot id recorded from the provider-returned model id in the first run)",
+    "protocol": "openai-responses",
+    "hosting": "vendor-api",
+    "decoding": {
+      "temperature": 0.2,
+      "top_p": 1.0,
+      "seed": null,
+      "reasoning": "high",
+      "max_output_tokens": null
+    }
+  },
+  "tooling": {
+    "write_tools": "per-arm",
+    "read_tools": true,
+    "validator_mode": "reject",
+    "max_self_corrections": 2
+  },
+  "prompting": {
+    "template_id": "A-frozen-v1",
+    "schema_slot": "renderer",
+    "examples": "none",
+    "source_delivery": "whole"
+  },
+  "resources": {
+    "budget_scale": 1.0,
+    "max_tool_calls_per_source": null,
+    "max_turns_per_source": null
+  },
+  "expectation": "treatment ranking stable relative to A0; cost per token and reject rate differ",
+  "requires_from_harness": [
+    "catalog entry for the model (`gpt-6.2-sol`, Responses API; to be added by Thesis A or through the SRW admin with Thesis B's key)",
+    "protocol openai-responses",
+    "decoding record: if the SRW factories omit temperature/top_p for this row as they do for gpt-6.1-sol, `model_call.requested` must record `not_exposed` for them and the effort level actually sent"
+  ],
+  "notes": "Version 2, 6 Dec 2026 (deviations.md D11): the model is GPT-6.2 Sol, released to the API on 17 Nov 2026, in place of GPT-6.1 Sol of version 1 (fixed in the call of 12 Nov, frozen 21 Nov). Same family, protocol, hosting and decoding; the one-knob rule holds. Reason: A1 stands for the current second API family; 6.1 would be a superseded model at run time. Nothing has run on version 1. The drafting family named in Draft 1i (3.3) is Claude Sonnet 5.5, so A1 stays on OpenAI. Runs on Thesis B's own OpenAI credits (budget 500 USD, own key in the SRW catalog); see F.4. Decoding deviation to record, not hide: for the gpt-6.1-sol row the catalog omitted sampling controls on the wire; whether the 6.2 row does the same is confirmed when the row exists; the EX-10 values T 0.2 / top-p 1 are requested in the config and logged as sent or `not_exposed` per call; reasoning effort `high` is the exposed knob (same level as A0's thinking mode, agreement 4.5). Template id A-frozen-v1 is Thesis B's name until Thesis A fixes the template hashes after the acceptance pass; the open A0 numbers (budget per question, query timeout) are filled by Thesis A as non-semantic fixes logged in deviations.md. Any semantic change from here produces -v3."
+}

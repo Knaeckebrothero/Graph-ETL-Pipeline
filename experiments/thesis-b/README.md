@@ -29,6 +29,8 @@ Decisions the harness owner has to make for the schema to be implementable (see 
 
 Decision of 14 Nov 2026 (agreement version 1.0, 3.1/3.2): the harness validator moved from Thesis A to Thesis B. Thesis B builds it (`validator/`); Thesis A fixes what it checks (common-scope rule list of the technique, constraints of each realisation) and builds the handover point in the write tools. Frozen at F4 (23 Nov) with Thesis A's rule list.
 
+6 Dec 2026: A1 moves to GPT-6.2 Sol (`agent-configs/A1-v2.json`, deviations D11); the API model of 17 Nov replaces GPT-6.1 Sol before any run of A1. Nothing else in the set changes.
+
 16 to 21 Nov 2026: the validator runs inside Thesis A's tool since 16 Nov (26 tool tests); the configurations are frozen; A0 is served on Thesis A's DGX; the Eval 2 reading is done; see `DECISIONS-2026-11-13.md` (section 16 to 21 Nov) and `deviations.md`.
 
 15 Nov 2026: Thesis A delivered the rule list v0.2, the database tool with its handover point (`experiments/harness/dbtool/checker.py`) and three new write-record fields of the shared log (`evidence`, `element_ids`, `already_present`). Thesis B confirmed the fields, carries them in kgc-trace/1.1 (sample re-exported, 0 errors in both checkers) and rebuilt the validator to the tool's `check(changes, lookup)` interface (`DECISIONS-2026-11-13.md`, section 15 Nov).
