@@ -6,7 +6,7 @@ a unit that crashed twice is given up and the graph is set back to the state bef
 interrupted goes on from its last snapshot, and that it did is logged.
 
 A crash is a fault of the machinery: the driver failed, the job could not be created, the job ended in
-a way nobody asked for, the driver's deadline ran out, or the database tool reported a fault in the
+a way nobody asked for, the job did not start, the driver's deadline ran out, or the database tool reported a fault in the
 unit (a write nobody checked). A unit that ended on its own, or that the agent's own limits stopped
 (tool calls, model calls, tokens, plain replies in a row), is no crash: what it stored stays in the
 graph, and the unit is not run again.
@@ -38,6 +38,8 @@ def crash_of(summary: dict) -> str | None:
         return None
     if summary.get("stopped_at") == "deadline":
         return "the driver's deadline ran out"
+    if summary.get("stopped_at") == "start_timeout":
+        return "the job did not start"
     if status == "completed":
         return None
     return f"the job ended as {status}"

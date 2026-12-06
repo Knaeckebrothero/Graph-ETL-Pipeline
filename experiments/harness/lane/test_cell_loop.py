@@ -62,6 +62,7 @@ def test_what_counts_as_a_crash():
     for limit in ("tool_call_limit", "model_call_limit", "token_limit", "plain_reply_limit"):
         assert crash_of({"status": "failed", "stopped_at": limit}) is None           # the agent's own limits
     assert crash_of({"status": "cancelled", "stopped_at": "deadline"}) == "the driver's deadline ran out"
+    assert crash_of({"status": "cancelled", "stopped_at": "start_timeout"}) == "the job did not start"
     assert crash_of({"status": "failed"}) == "the job ended as failed"
     assert crash_of({"status": "pending_review"}) == "the job ended as pending_review"
     assert crash_of({"status": "driver_error"}) == "driver_error" and crash_of({"status": "not_created"}) == "not_created"

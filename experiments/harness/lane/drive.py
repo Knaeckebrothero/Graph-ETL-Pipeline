@@ -83,7 +83,7 @@ def limits(args=None) -> dict:
     return dict(JOB["body"]["config_override"]["limits"])
 
 
-def job_body(*, cell: dict, setup: dict, unit: dict, run_id: str, index: int, texts: dict, args) -> dict:
+def job_body(*, cell: dict, setup: dict, unit: dict, run_id: str, index: int, texts: dict, args, number: int = 1) -> dict:
     """The SRW job of one unit: experiments/harness/job/construction.json with its slots filled. The fixed
     part of the prompt is the job's instructions, the task part its description; the expert comes from
     experiments/harness/expert/ and is sent inline, persona included. SRW stores no thesis expert,
@@ -93,7 +93,7 @@ def job_body(*, cell: dict, setup: dict, unit: dict, run_id: str, index: int, te
         "graph_connector_id": setup["mcp_id"],
         "run_query_connector_id": setup["env_id"],
         "experiment": {"run_id": run_id, "cell_id": cell["id"], "unit_id": unit["unit_id"], "unit_index": index,
-                       "label": args.label},
+                       "attempt": number, "label": args.label},
         "unit_text": texts["user"],
         "fixed_text": texts["system"],
         "expert": EXPERT,
@@ -128,6 +128,10 @@ def stop_job(client: SrwClient, job_id: str) -> tuple[dict, str]:
     return job, status
 
 
+START_TIMEOUT = 1200   # s in "created": the acceptance pass of 6 December saw starts up to 816 s under load,
+                       # and jobs that never started (SRW missed its 30 s window to publish the workspace)
+
+
 def wait_job(client: SrwClient, job_id: str, args, summary: dict, log) -> dict:
     started, last, job, status = time.monotonic(), None, {}, "unknown"
     last_token_check = time.monotonic()
@@ -156,8 +160,10 @@ def wait_job(client: SrwClient, job_id: str, args, summary: dict, log) -> dict:
                 stopped, stopped_status = stop_job(client, job_id)
                 job, status = stopped or job, stopped_status
                 break
-        if time.monotonic() - started > args.deadline:
-            summary.update(ended_by="driver: deadline", stopped_at="deadline")
+        never_started = status == "created" and time.monotonic() - started > START_TIMEOUT
+        if never_started or time.monotonic() - started > args.deadline:
+            summary.update(ended_by="driver: never started" if never_started else "driver: deadline",
+                           stopped_at="start_timeout" if never_started else "deadline")
             client.call("PUT", f"/jobs/{job_id}/cancel")
             # the unit stays open until the job has really stopped
             for _ in range(60):
@@ -220,24 +226,57 @@ def save_run_record(client: SrwClient, job_id: str, target: Path) -> dict:
     return {"digest": digest, "intact": intact, "bytes": len(body)}
 
 
+def moment(value) -> datetime.datetime:
+    return datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+
+
+def jobs_with_marker(client: SrwClient, body: dict, since: str) -> list[dict]:
+    """The project's jobs created since `since` that carry this run's marker (context.experiment), newest
+    first. SRW creates no job twice on its own, but it has no key against a request sent twice: when the
+    answer to creating a job is lost (on 6 December 2026 a POST timed out while SRW was stalled, and SRW
+    had created the job all the same), the job exists without the driver knowing it."""
+    code, page = client.call("GET", f"/jobs?project_id={body['project_id']}&limit=100")
+    if code != 200:
+        return []
+    found = []
+    for job in page.get("jobs") or []:
+        if moment(job.get("created_at")) < moment(since) - datetime.timedelta(seconds=5):
+            continue
+        code, full = client.call("GET", f"/jobs/{job['id']}")
+        context = full.get("context") if code == 200 else None
+        context = json.loads(context) if isinstance(context, str) else (context or {})
+        if context.get("experiment") == body["context"]["experiment"]:
+            found.append(full)
+    return found
+
+
 def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_dir: Path, args, log,
              number: int = 1, note=None) -> dict:
     """One run of one unit. `number` is 2 for a unit that crashed and is run again."""
     client = SrwClient(token_of_cell(cell["id"]))
     texts = fill(cell, unit["unit_id"], pass_dir / "prompts" / cell["id"] / unit["unit_id"])
-    body = job_body(cell=cell, setup=setup, unit=unit, run_id=run_id, index=index, texts=texts, args=args)
+    body = job_body(cell=cell, setup=setup, unit=unit, run_id=run_id, index=index, texts=texts, args=args, number=number)
     summary = {"run_id": run_id, "label": args.label, "cell": cell["id"], "unit_id": unit["unit_id"], "unit_index": index,
                "attempt": number, "limits": limits(args), "llm": llm(args), "expert_sha256": EXPERT_RECORD["sha256"],
                "job_sha256": JOB_RECORD["sha256"]}
     tool_control(cell["id"], "POST", {"unit_id": unit["unit_id"], "run_id": run_id, "source_id": unit["source_id"],
                                       "stratum": unit["stratum"], "attempt": number})
     opened, job_id, job = now(), None, {}
+    failed_posts = 0
     try:
+        failed_posts = 0
         for attempt in range(6):                      # SRW's API may be restarting: try again for a minute
             code, created = client.call("POST", "/jobs", body)
             if code in (200, 201) or code < 500:
                 break
+            failed_posts += 1
             time.sleep(10)
+            found = jobs_with_marker(client, body, opened)   # the answer may be lost although the job exists
+            if found:
+                code, created = 200, found[0]
+                summary["adopted_after_lost_answer"] = True
+                log(f"the answer to creating the job was lost; SRW had created {found[0]['id']}: taken over")
+                break
         if code not in (200, 201):
             summary.update(status="not_created", http=code, answer=created)
             log(f"not created: {code} {json.dumps(created)[:600]}")
@@ -250,6 +289,12 @@ def run_unit(cell: dict, setup: dict, unit: dict, index: int, run_id: str, pass_
                   "job_id": job_id, "ts": now()})
         job = wait_job(client, job_id, args, summary, log)
     finally:
+        if job_id and failed_posts:                  # a duplicate created behind a lost answer must not run on
+            for other in jobs_with_marker(client, body, opened):
+                if other["id"] != job_id:
+                    log(f"cancelling {other['id']}: a second job of this unit, from a lost answer")
+                    stop_job(client, other["id"])
+                    summary.setdefault("duplicates_cancelled", []).append(other["id"])
         try:
             closed = tool_control(cell["id"], "DELETE")
             summary.update(snapshot=closed.get("snapshot"), tool_fault=closed.get("fault"))
