@@ -23,7 +23,13 @@ goes on with
 
 which takes cells, units and limits from the pass's own pass.json, stops jobs the interrupted pass left
 running, sets every cell's graph back to its last snapshot if it has moved on, and skips the units that
-are done. State of 28 November 2026: the snapshot, the restore and the rule are tested (dbtool/tests,
+are done.
+
+To stop a pass: Ctrl-C once (for a service, `systemctl --user stop --no-block drive-<name>`, which sends
+the same signal). No cell starts another unit, the units under way run to their end and are closed and
+recorded as usual, and the driver ends when the last one has. A second Ctrl-C ends the driver at once,
+leaving jobs running and units open; --resume deals with both. Until 8 December 2026 a Ctrl-C ended
+nothing: the cells went on starting units (found in the test pass on SRW 0.6.0). State of 28 November 2026: the snapshot, the restore and the rule are tested (dbtool/tests,
 test_cell_loop.py); no pass has run with them through SRW yet.
 
 Carried over from the proof of concept's drive_poc.py and poc_variants.py (variant `agent`: a job
@@ -70,6 +76,7 @@ EXPERT, EXPERT_RECORD = expert.load()
 # (README in experiments/harness/job/). Model, settings, switches, limits and network are in that file.
 JOB, JOB_RECORD = jobdef.load()
 LOCK = threading.Lock()
+STOP = threading.Event()   # set by the first Ctrl-C: no cell starts another unit
 
 
 def llm(args=None) -> dict:
@@ -368,7 +375,7 @@ def run_cell(cell_id: str, units: list[dict], run_id: str, pass_dir: Path, args,
     try:
         run_units(units, attempt=attempt, snapshot=lambda reason: tool_snapshot(cell_id, reason),
                   restore=lambda file, void: tool_restore(cell_id, file, void), note=note, log=say,
-                  finished=finished, last=last, stop_on_error=args.stop_on_error)
+                  finished=finished, last=last, stop_on_error=args.stop_on_error, stop=STOP.is_set)
     except CellStopped as stopped:
         say(f"THIS CELL STOPS: {stopped}")
         note({"event": "cell_stopped", "reason": str(stopped), "ts": now()})
@@ -406,7 +413,18 @@ def main() -> int:
         if EXPERT_RECORD != meta.get("expert"):
             raise SystemExit("the expert is not the one of the pass that is to go on (see its pass.json)")
         jobs = pass_dir / "jobs.jsonl"
-        earlier = [json.loads(line) for line in jobs.read_text(encoding="utf-8").splitlines() if line.strip()] if jobs.exists() else []
+        earlier = []
+        lines = jobs.read_text(encoding="utf-8").splitlines() if jobs.exists() else []
+        for number, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                earlier.append(json.loads(line))
+            except json.JSONDecodeError:
+                if number < len(lines):
+                    raise
+                # the driver was ended while it wrote this line: what it was about to record did not happen for --resume
+                print(f"jobs.jsonl: the last line was cut off and is left out: {line[:120]}", flush=True)
     elif not (args.label and args.cells):
         parser.error("--label and --cells are needed, or --resume")
     unit_set = list(args.units)
@@ -445,15 +463,37 @@ def main() -> int:
               f"{meta['stack_at_start'].get('stack_id')}", flush=True)
     (pass_dir / "pass.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
     results: dict = {}
-    threads = [threading.Thread(target=run_cell, args=(cell_id, units, run_id, pass_dir, args, results, earlier), name=cell_id)
+    # daemon threads: a second Ctrl-C ends the driver at once instead of waiting for the cells
+    threads = [threading.Thread(target=run_cell, args=(cell_id, units, run_id, pass_dir, args, results, earlier), name=cell_id,
+                                daemon=True)
                for cell_id in args.cells]
-    for thread in threads:
-        thread.start()
-        time.sleep(2)
-    for thread in threads:
-        thread.join()
+    try:
+        for thread in threads:
+            thread.start()
+            time.sleep(2)
+        for thread in threads:
+            thread.join()
+    except KeyboardInterrupt:
+        STOP.set()
+        meta.setdefault("stops", []).append({"asked_at": now()})
+        (pass_dir / "pass.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"{datetime.datetime.now():%H:%M:%S} asked to stop: no cell starts another unit; the units under way run to "
+              f"their end. A second Ctrl-C ends the driver at once; go on later with --resume {run_id}", flush=True)
+        try:
+            for thread in threads:
+                if thread.ident is not None:
+                    thread.join()
+        except KeyboardInterrupt:
+            meta["stops"][-1]["at_once"] = now()
+            (pass_dir / "pass.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+            print(f"{datetime.datetime.now():%H:%M:%S} stopped at once: jobs may still run and units be open; "
+                  f"go on with --resume {run_id}", flush=True)
+            return 130
     meta.update(ended_at=now(), stack_at_end=stack_id(), tool_health_at_end=tool_health())
     (pass_dir / "pass.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+    if STOP.is_set():
+        print(f"run {run_id} stopped as asked; every unit under way has ended. Go on with --resume {run_id}", flush=True)
+        return 130
     print(f"run {run_id} ended; stack {meta['stack_at_end'].get('stack_id')}; folder {pass_dir}", flush=True)
     return 0
 

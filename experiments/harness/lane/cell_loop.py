@@ -47,7 +47,8 @@ def crash_of(summary: dict) -> str | None:
 
 def run_units(units: list[dict], *, attempt: Callable[[dict, int, int], dict], snapshot: Callable[[str], dict | None],
               restore: Callable[[str, dict], dict], note: Callable[[dict], None], log: Callable[[str], None],
-              finished: set[str] | None = None, last: dict | None = None, stop_on_error: bool = False) -> None:
+              finished: set[str] | None = None, last: dict | None = None, stop_on_error: bool = False,
+              stop: Callable[[], bool] = lambda: False) -> None:
     """Run the units of one cell, in order.
 
     attempt(unit, index, number) -> the summary of one run of a unit; `snapshot` in it is what the database
@@ -57,6 +58,8 @@ def run_units(units: list[dict], *, attempt: Callable[[dict, int, int], dict], s
     note(entry) -> one line of the pass's list of jobs
     finished, last: for a pass that goes on after an interruption: the units that are done, and the cell's
         last snapshot
+    stop() -> True once the pass has been asked to stop: no unit is started after that, also not a second
+        run of a crashed one (its graph is already set back, so --resume runs it from there)
     """
     finished = finished or set()
     base = snapshot("resume" if last else "pass_start")
@@ -82,6 +85,10 @@ def run_units(units: list[dict], *, attempt: Callable[[dict, int, int], dict], s
         if unit["unit_id"] in finished:
             continue
         for number in (1, 2):
+            if stop():
+                log(f"asked to stop: unit {unit['unit_id']} is not started" + (" again" if number > 1 else ""))
+                note({"event": "stopped", "before_unit": unit["unit_id"], "attempt": number})
+                return
             summary = attempt(unit, index, number)
             summary["attempt"] = number
             reason = crash_of(summary)

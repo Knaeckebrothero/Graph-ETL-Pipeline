@@ -158,3 +158,29 @@ def test_what_a_crashed_run_left_is_no_state_to_go_on_from():
     assert state_of([done, set_back], "c") == ({"u1"}, {"file": "3", "graph_sha256": "a"})
     given_up = {**set_back, "outcome": "abandoned: crashed twice"}
     assert state_of([done, set_back, given_up], "c")[0] == {"u1", "u2"}
+
+
+def test_a_cell_asked_to_stop_starts_no_further_unit_and_goes_on_from_there():
+    asked = []
+    cell = Cell()
+    original = cell.attempt
+    def attempt(unit, index, number):
+        summary = original(unit, index, number)
+        if unit["unit_id"] == "u1":
+            asked.append(True)                        # Ctrl-C while u1 runs: u1 runs to its end
+        return summary
+    cell.attempt = attempt
+    cell.run(stop=lambda: bool(asked))
+    assert cell.outcomes() == [("u1", 1, "done")] and cell.graph == ["u1#1"]
+    assert {"event": "stopped", "before_unit": "u2", "attempt": 1} in cell.notes
+    finished, last = state_of([dict(note, cell="c") for note in cell.notes], "c")
+    assert finished == {"u1"} and last["file"] == "000002-u1"
+
+
+def test_a_crashed_unit_is_not_run_again_once_the_pass_is_asked_to_stop():
+    cell = Cell(endings={("u1", 1): {"status": "failed"}})
+    cell.run(stop=lambda: bool(cell.restores))       # asked to stop while the first run of u1 crashed
+    assert cell.outcomes() == [("u1", 1, "void: crashed, run again")] and cell.graph == []
+    assert {"event": "stopped", "before_unit": "u1", "attempt": 2} in cell.notes
+    finished, last = state_of([dict(note, cell="c") for note in cell.notes], "c")
+    assert finished == set() and last["file"] == "000003-restore"
