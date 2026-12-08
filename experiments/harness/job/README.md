@@ -22,6 +22,8 @@ python3 -m pytest experiments/harness/job -q
 
 The limits are no longer options of the driver: a pass runs one hashed job, and a different limit is a different file (a new `version`).
 
+**Test files of other models** (`test-<model>.json`, 8 December 2026): `construction.json` with only the model and what that model needs changed, for timing passes (`drive.py --job test-gemma-4-moe.json ...`). Nothing in them is decided; each file's `note` says what differs and why. A pass records the file it ran in `pass.json`, and `--resume` takes that file again.
+
 ## Slots
 
 A string that is exactly `"{{name}}"` is filled for every job, with a value of any JSON type:

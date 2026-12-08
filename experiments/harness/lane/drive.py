@@ -75,6 +75,14 @@ EXPERT, EXPERT_RECORD = expert.load()
 # The job of every construction unit, read once: what SRW receives and the driver's own limits
 # (README in experiments/harness/job/). Model, settings, switches, limits and network are in that file.
 JOB, JOB_RECORD = jobdef.load()
+
+
+def use_job(path: Path) -> None:
+    """Another job file of experiments/harness/job/: a different model or setting is a different file."""
+    global JOB, JOB_RECORD
+    JOB, JOB_RECORD = jobdef.load(path)
+
+
 LOCK = threading.Lock()
 STOP = threading.Event()   # set by the first Ctrl-C: no cell starts another unit
 
@@ -388,9 +396,17 @@ def main() -> int:
     parser.add_argument("--resume", metavar="RUN_ID", help="go on with an interrupted pass: cells, units and limits "
                         "come from its pass.json")
     parser.add_argument("--units", nargs="+", default=["pilot"], help="'pilot' (units.txt), 'dev5', or unit ids")
+    parser.add_argument("--job", help="a job file in experiments/harness/job/ other than construction.json, e.g. a test of "
+                        "another model; --resume takes the file of the pass that goes on")
     parser.add_argument("--token-check-seconds", type=int, default=30, help="how often the driver adds up a running job's tokens")
     parser.add_argument("--stop-on-error", action="store_true", help="a cell stops after a unit that crashed twice")
     args = parser.parse_args()
+    if args.resume:
+        named = (json.loads((OUT / args.resume / "pass.json").read_text(encoding="utf-8")).get("job") or {}).get("file") or {}
+        if named:
+            use_job(jobdef.HERE / next(iter(named)))
+    elif args.job:
+        use_job(Path(args.job) if "/" in args.job else jobdef.HERE / args.job)
     # The limits are the job file's (experiments/harness/job/construction.json), not options: a pass runs
     # one hashed job. deadline: seconds per unit before the driver cancels the job; token stop: the driver
     # stops a job above this many tokens, input plus output (0: no stop); token report: it reports one above.
