@@ -1,6 +1,8 @@
-# Common-scope rule list (version 0.2 of 15 November 2026)
+# Common-scope rule list (version 1.0 of 10 December 2026)
 
-> **Version 0.2 of 15 November 2026. Draft, not frozen.** The seven rules come from the decision of 25 October 2026 (BU-15) and from card P.3 of `eval2-package-v0.1.md`. Draft 0.1 of 14 November left six points open; Thesis A settled them on 15 November (section 8). The list is part of Thesis A's technique and is frozen with version 1.0 on 23 November 2026 (F4); the validator that applies it is built by Thesis B (agreement, section 3.2). Still to come: the test cases of section 7 and the format and unit table.
+> **Version 1.0 of 10 December 2026: the rules as they run.** Sections 1 to 9 are the text of version 0.2 of 15 November 2026 and are unchanged apart from this note and the end of section 7. Section 10 says, rule by rule, what is tested at the write by the validator and the database tool the main run uses, and where that departs from the text. Where the two differ, section 10 is what runs. Not frozen before the first counted run.
+>
+> *The note of version 0.2:* **Version 0.2 of 15 November 2026. Draft, not frozen.** The seven rules come from the decision of 25 October 2026 (BU-15) and from card P.3 of `eval2-package-v0.1.md`. Draft 0.1 of 14 November left six points open; Thesis A settled them on 15 November (section 8). The list is part of Thesis A's technique and is frozen with version 1.0 on 23 November 2026 (F4); the validator that applies it is built by Thesis B (agreement, section 3.2). Still to come: the test cases of section 7 and the format and unit table.
 
 ## 1. What this list is
 
@@ -149,7 +151,7 @@ So that "what the validator checks is Thesis A's" can be verified, the list ship
 - a second export of the same graph: the same figure;
 - one case per rule that violates exactly that rule, for the write and for the export.
 
-Not built yet; they follow as files in this repository.
+As case files of their own they are not built. What exists on 10 December 2026 is listed in section 10 ("The tests").
 
 ## 8. Settled on 15 November 2026
 
@@ -169,3 +171,36 @@ Draft 0.1 left six points open. Thesis A settled them as follows; the decision o
 - **For the construction template (freeze 16 November):** every write names a supporting passage; what a rejection looks like; what "already present" means.
 - **Open between the theses:** Thesis B's confirmation of the three log fields before the log fields freeze.
 - **Owed by Thesis A by 23 November:** the test cases of section 7 with their expected verdicts, and the format and unit table that rule CS4 and the matcher both read.
+
+## 10. Version 1.0: what runs at the write
+
+Read on 10 December 2026 in the code, and for most rows also run against it. The export side (the counts) is unchanged and not repeated here.
+
+**The code:**
+
+- **The validator:** `experiments/thesis-b/validator/` of Thesis B at `12d2c18` (the same validator code as `4394998`), plus one change to the batch rule made on the Thesis A side on 10 December (`f696e84` on the local branch `thesis-a/validator-batch-rule`). Thesis B has not agreed to that change yet.
+- **The database tool:** `experiments/harness/dbtool/` on the branch `harness-db-tool`, with the handling of exact copies of 10 December (`651243c`).
+- A run records the commits of both in `deploy/pilot/run/BUILD_INFO.json`. The validator a run used is the one named there.
+
+**Rule by rule:**
+
+| Rule | The text of 15 November, at the write | What runs | Departure from the text |
+|---|---|---|---|
+| A statement that cannot be read (`CS0`) | reported as that and nothing else | the tool reports it, for a statement the store cannot parse | none |
+| `CS1` well formed | five rejections | all five | two gaps: a list with one empty member passes; on raw triples in the property graph only `Entity` nodes need a name |
+| `CS2`, `CS5` | never at the write | not tested at the write | none |
+| `CS3` no dangling reference, an end that resolves to nothing | rejected | RDF: an end that nothing describes is rejected. Property graph: a statement that was to create something and produced nothing is rejected | a statement whose match found nothing and that changed nothing is answered "already present" by the tool, not rejected |
+| `CS3`, an end that resolves to several | rejected | RDF: no such case, an IRI names one resource. Property graph: when one relationship pattern produces several relationships of one type, the write is rejected if an end is ambiguous: two of the relationships differ at that end although the entities there carry the same identifying value and share a type | a batch in which every end resolves to one entity passes (until 10 December it was rejected, on the property graph only); one pattern that reaches several entities with different names passes too; an end without an identifying value is never ambiguous |
+| `CS4` datatypes and units | a typed value that is no valid form of its datatype under the format and unit table is rejected | the validator's built-in forms: whole number, decimal number (point or comma), yes and no words, date, date with time, duration. No unit list is loaded | the format and unit table does not exist as a file; units and quantities are not tested; in practice only typed RDF values reach the rule, because Neo4j refuses a malformed typed value itself (an engine error without a rule id) |
+| `CS6` provenance | the passage is logged, never a rejection | the tool logs the passage with every write | none |
+| `CS7` no duplicate | an exact repeat makes no second copy and is no fault; the tool answers "already present" with the id of what is there | RDF: a repeated triple changes nothing, and the tool answers "already present". Property graph: a statement that changed nothing is "already present"; since 10 December a statement with an exact copy of a node or a relationship is undone and answered "already present" with what is there, and sending the rest again counts as no correction | on the property graph the whole statement is undone, also its new parts; a node without an identifying value is never a repeat; a copy that carries a date, a time or a point is not recognised and goes to the validator as before |
+| The message of a rejection | four fields, all faults in one message, common rules first | as the text | none |
+| The schema's own rules (treatment scope) | a type outside the list, a relationship outside the patterns and a broken uniqueness are rejected; a property the schema does not name is accepted and counted; raw triples declare nothing; what an induced schema declares is binding | as the text | three gaps: a relationship is not checked when one of its ends has no type (recorded as not checkable); a node without any label passes; a deletion is not checked |
+
+**The format and unit table.** It was due by 23 November and does not exist. Version 1.0 runs with the validator's built-in forms named in the row of `CS4`. The matcher's own normalisation of units (tier 3) is a different step and is not touched by this.
+
+**The tests.** No case files of their own exist (section 7). What exists:
+
+- the validator's tests, `experiments/thesis-b/validator/tests/test_validator.py` (44 pass): on the export at least one case per rule `CS1` to `CS7`; at the write `CS1`, `CS3` (the RDF lookup, a batch, an ambiguous end, raw triples), `CS4`, every rule of the schema, and what an induced schema declares;
+- the tool's tests, `experiments/harness/dbtool/tests/` (100 pass with the validator against the development stores): a rejected write leaves nothing, "already present" for a statement that changed nothing, the exact copy on the property graph, the same on the RDF side, snapshots and restore;
+- not tested anywhere: the supporting passage, and the five cases of section 7 as one set that Thesis B could run against its implementation.
