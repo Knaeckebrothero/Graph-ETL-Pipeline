@@ -1,35 +1,105 @@
 # Source sample
 
-Cuts the sources on disk into self-contained source units and writes a draft manifest.
-**Frozen since 15 November 2026: the 32 development and 12 pilot units** (section below). Every other unit is a
-candidate until the full manifest is frozen (planned 18 November); until then the choices in `sample_rules.yaml`
-that are not marked as decided are proposals.
+Cuts the sources on disk into self-contained source units, draws the held-out sample and writes the manifest.
+**Frozen since 8 December 2026: the full manifest** (`frozen/manifest.csv`, 1,037 units, rules version 1.0; section
+"Frozen: the full manifest" below). The 32 development and 12 pilot units were frozen first, on 15 November 2026.
+Every choice in `sample_rules.yaml` is decided; a later change is a logged deviation with a new file.
 
 | File | What it is |
 |---|---|
 | `sample_rules.yaml` | Every choice: which source is in, its modality stratum, jurisdiction and authority class, what the agent sees as its identity, the chunk size per modality, the seed, the bucket sizes. Each excluded file is listed with its reason. |
 | `cut_units.py` | Deterministic cutter and selector. `--check` re-cuts and compares with `out/`. |
+| `draw_heldout.py` | Deterministic draw of the held-out sample from the cut (section `held_out` of the rules). `--check` draws again and compares; `--check-frozen` compares with the freeze. |
+| `design/dated_units.csv`, `design/federal_screen.csv` | The two lists the draw reads: units with a validity date of a rule, and the author's screen of the federal law by section. Tracked. |
 | `out/units/<unit_id>.txt` | One file per unit: exactly what an agent is handed (identity lines, `---`, content). Not tracked. |
 | `out/manifest_draft.csv` | One row per unit: hashes, source, locator, stratum, jurisdiction, authority class, bucket, chunk rule, seed. Not tracked. |
 | `frozen/development-pilot.csv` | The manifest rows of the frozen development and pilot units. Tracked. |
+| `frozen/manifest.csv` | The frozen full manifest: every unit with its bucket, design stratum and inclusion probability. Tracked. |
+| `out/manifest_full_draft.csv` | The draw's full output, with the unit files and chunk rules. Not tracked. |
 
 ```bash
 .venv/bin/python experiments/sample/cut_units.py           # cut and select
 .venv/bin/python experiments/sample/cut_units.py --check   # reproducibility check
 .venv/bin/python experiments/sample/cut_units.py --check-frozen   # the current cut still gives the frozen units
+.venv/bin/python experiments/sample/draw_heldout.py                # draw the held-out sample from the cut
+.venv/bin/python experiments/sample/draw_heldout.py --check-frozen # the current cut and draw still give the frozen manifest
 ```
 
 ## Frozen: development and pilot units (15 November 2026)
 
-First step of the sample freeze (F2); the agreement names 14 November for it, it was done one day later.
+First step of the sample freeze (F2); the agreement names 14 November for it, it was done one day later. The full manifest followed on 8 December (section above).
 
 - **44 units:** 32 development (eight per modality stratum) and 12 pilot (three per stratum).
 - **File:** `frozen/development-pilot.csv`, SHA-256 `f9bda60a8bc4208abd36d1c56d610e808813c9a1151e75f88eff39176a8aca49`. Cut under rules version `draft-0.4`.
 - **What the freeze fixes** for each of these units: its id, the hash and size of its text, its source file and that file's hash, its locator, stratum, jurisdiction, authority class and bucket. `--check-frozen` re-cuts the sources and fails if any of that differs, or if another unit has become a development or pilot unit.
-- **What it does not fix:** the candidates. Rules may still change for them until the full manifest is frozen, as long as `--check-frozen` passes.
+- **What it did not fix:** the candidates. They were fixed with the full manifest on 8 December 2026.
 - The unit texts are not in the repository (several sources have no recorded licence). Whoever has the source files reproduces them byte for byte with the cutter; the PDF extractor's version is part of each row's chunk rule.
 - `--write-frozen` refuses to change an existing freeze. A change is a logged deviation with a new file.
 - Ten of the 44 units are older FES material (the A-to-Z list, the bin leaflets, the sorting flyer, the facility list) whose permission for reuse is not recorded in `sources/manifest.csv`; consent is requested.
+
+## Frozen: the full manifest (8 December 2026)
+
+Second and last step of the sample freeze (F2).
+
+- **File:** `frozen/manifest.csv`, SHA-256 `17c4702059df4e459b59e086c5f27433a3fe820fd022a497a946417cc5df9a9e`. 1,037 units,
+  rules version 1.0: 408 held-out, 32 development, 12 pilot, 21 canary, 15 twin, 549 unselected.
+- **What the freeze fixes** for every unit: its id, the hash and size of its text, its source file and that file's hash, its
+  locator, stratum, jurisdiction, authority class, bucket, design stratum and inclusion probability. The rows of the
+  development and pilot units agree with the first freeze (`frozen/development-pilot.csv`, unchanged).
+- `draw_heldout.py --check-frozen` cuts nothing itself: run `cut_units.py` first, then it draws again and fails if the result
+  differs from the frozen file. `--write-frozen` refuses to change the freeze.
+- The unit texts are not in the repository (several sources have no recorded licence). Whoever has the source files
+  reproduces them byte for byte with the cutter.
+
+`draw_heldout.py` draws the held-out sample from the candidates of the cut and writes `out/manifest_full_draft.csv`: every
+unit with its final bucket, its design stratum and its inclusion probability. The rules are the section `held_out` of
+`sample_rules.yaml`; the two lists it names are in `design/`.
+
+```bash
+.venv/bin/python experiments/sample/cut_units.py              # first: the cut
+.venv/bin/python experiments/sample/draw_heldout.py           # the draw and its report
+.venv/bin/python experiments/sample/draw_heldout.py --check   # reproducibility and the rules (floors, shares, freeze)
+```
+
+The design is a stratified draw with unequal probabilities (EX-05, amended 7 December 2026). Design strata taken whole
+have inclusion probability 1; two strata are drawn by seed. Pooled estimates weight a unit by the inverse of its probability.
+
+| Design stratum | Units | Inclusion probability |
+|---|---|---|
+| Frankfurt, every remaining candidate | 106 | 1 |
+| Campus, every remaining candidate (the group 3 list is not drawn) | 74 | 1 |
+| Federal law, sections the author screened in (`design/federal_screen.csv`) | 59 | 1 |
+| Shared matter: sections of the city statutes on one of ten matters all three cities rule | 43 | 1 |
+| Dated: units with a validity date of a rule (`design/dated_units.csv`) | 38 | 1 |
+| Berlin, every remaining candidate | 31 | 1 |
+| Catalogue: products whose packaging names a material | 25 of 154 | 0.162 |
+| Federal code list, units the author screened in | 19 | 1 |
+| Fee tables (number tables that are not site lists) | 9 | 1 |
+| Munich site lists, as many as the floor of 20 number tables needs | 4 of 46 | 0.087 |
+| **Held-out** | **408** | |
+
+- **A cell processes 476 units:** 408 held-out, 32 development, 15 twin, 21 canary.
+- **Shares** over development, pilot and held-out (334 units tied to a city or the campus): Frankfurt and campus 70.4 %,
+  Munich 14.4 %, Berlin 15.3 %.
+- **By modality stratum:** free text 232, tabular-categorical 131, catalogue 25, numeric tabular 20 (four Berlin fee sections
+  are relabelled numeric tabular after the draw, `relabel_after_draw`).
+- **Unselected, with probability 0:** 549 candidates. The sample makes no claim about them: federal sections and code-list
+  units screened out (272), catalogue entries not drawn or without a material word (164), Munich sections that are neither
+  dated nor on a shared matter nor a fee table and the site lists not drawn (84), the group 3 list (29).
+- **Twin:** the 15 public units that answer the twins of the canary questions; out of the pool before the draw.
+- **Confirmed by the author before the freeze (8 December):** the 15 twin units are fixed before the canary questions are
+  released; the campus workbook, the facility map and the Frankfurt strategy report stay in whole; the values the freeze of
+  15 November already depended on (seed, chunk sizes, the catalogue's 200 entries, the identity lines) are decided as they are.
+
+## Draft 0.6 (7 December 2026)
+
+(Record of the last change to the cut before the freeze.) Two fixes to the cut, both on candidate units only; `--check-frozen` passes (0 problems).
+
+- An inline section heading may carry a dot after its number. Munich 271 „§ 1a. Abfallvermeidung“ was merged into § 1 and is now a unit of its own (`uc153e59c0470`); the text of § 1 (`u5b7126c880fa`) is shorter.
+- `annex_heading`: an annex after the last section is a unit of its own. The Berlin fee statute's administrative fee list („Anlage: Verwaltungsgebührenverzeichnis“) is cut off § 19, which keeps only the entry into force (`u131834a86683`); the annex is `ub3b5f3ac9991`.
+- Not done here, on purpose: relabelling Berlin fee sections with amounts (§§ 4, 6, 9 and the annex) as number tables. Done before the held-out draw, it changes the seeded shuffle of the numeric pilot and a frozen pilot unit drops out (tested on 7 Dec); it is applied after the draw (`held_out.relabel_after_draw`).
+
+1,037 units.
 
 ## Canary units (28 November 2026)
 

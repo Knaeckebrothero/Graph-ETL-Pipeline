@@ -12,8 +12,9 @@ Writes  experiments/sample/out/units/<unit_id>.txt   one file per unit, exactly 
         experiments/sample/out/manifest_draft.csv    one row per unit
 Everything is deterministic: same sources and same rules give byte-identical units and manifest.
 Frozen since 15 November 2026: the development and pilot units (frozen/development-pilot.csv). Every other unit
-is a candidate until the full manifest is frozen, except the units of sources marked canary (EX-16), which are
-in the bucket "canary" from the start and never enter development, pilot or held-out.
+is a candidate here, except the units of sources marked canary (EX-16), which are in the bucket "canary" from the
+start and never enter development, pilot or held-out. draw_heldout.py turns the candidates into held-out, twin and
+unselected units; the full manifest is frozen since 8 December 2026 (frozen/manifest.csv).
 """
 import csv, hashlib, io, json, random, re, subprocess, sys, zipfile
 from pathlib import Path
@@ -123,8 +124,8 @@ def pdf_pages(path, src):
 
 NUM = r"(\d+)\s?([a-z]?)"
 HEAD_ALONE = re.compile(rf"^\s*§\s*{NUM}\s*\*?\s*$")            # "§ 8" alone on a line, title on the next
-HEAD_INLINE = re.compile(rf"^\s*§\s*{NUM}\s+(?!Abs\b|Absatz\b|Satz\b|Nr\b|Nummer\b|Ziffer\b|bis\b|und\b|oder\b)"
-                         r"([A-ZÄÖÜ]\S.*)$")                    # "§ 8 Abfallbehälter" on one line
+HEAD_INLINE = re.compile(rf"^\s*§\s*{NUM}\.?\s+(?!Abs\b|Absatz\b|Satz\b|Nr\b|Nummer\b|Ziffer\b|bis\b|und\b|oder\b)"
+                         r"([A-ZÄÖÜ]\S.*)$")                    # "§ 8 Abfallbehälter" on one line; "§ 1a. Abfallvermeidung" too (Munich 271)
 
 
 def statute_sections(lines, max_gap=3):
@@ -206,7 +207,8 @@ def strip_page_furniture(text, rule):
 
 
 def pdf_statute(path, src):
-    """One unit per section (§). The text before the table of contents is its own unit. A section listed under
+    """One unit per section (§). The text before the table of contents is its own unit. An annex that follows the
+    last section (a line matching annex_heading) is a unit of its own. A section listed under
     split_paragraphs that has at least two numbered paragraphs is cut at them: one unit per paragraph, with the
     section's heading lines repeated in front."""
     lines = strip_page_furniture(_pdftotext(path), src.get("page_furniture"))
@@ -219,8 +221,13 @@ def pdf_statute(path, src):
     if len(pre.strip()) >= 200:
         yield ("preamble", "Eingangsformel", pre)
     split = set(src.get("split_paragraphs") or [])
+    annex = re.compile(src["annex_heading"]) if src.get("annex_heading") else None
     for (a, num, title), nxt in zip(heads, heads[1:] + [(len(lines), "", "")]):
         sec = lines[a:nxt[0]]
+        at = next((i for i, ln in enumerate(sec) if annex and annex.match(ln)), None) if nxt[0] == len(lines) else None
+        if at is not None:                            # an annex glued to the last section becomes its own unit
+            yield ("annex", "Anlage", "\n".join(sec[at:]))
+            sec = sec[:at]
         marks = numbered_paragraphs(sec) if f"section {num}" in split else []
         if len(marks) < 2:
             yield (f"section {num}", f"§ {num} {title}".strip(), "\n".join(sec))
