@@ -91,6 +91,15 @@ have inclusion probability 1; two strata are drawn by seed. Pooled estimates wei
   released; the campus workbook, the facility map and the Frankfurt strategy report stay in whole; the values the freeze of
   15 November already depended on (seed, chunk sizes, the catalogue's 200 entries, the identity lines) are decided as they are.
 
+## The order of the units in a cell (10 December 2026)
+
+Every cell of the main run goes through the same 476 units in the same order: the held-out, development, canary and twin units of the frozen manifest. The decision on run order and isolation of 4 November asks for "a seeded unit order identical across all cells".
+
+- **The rule:** the units are ordered by the SHA-256 of `<SHA-256 of the manifest>:<unit id>`, ascending. The seed is the frozen sample itself, so nobody picks a number, and the order can be computed again from the manifest in any language.
+- **The file:** [`frozen/run_order.csv`](frozen/run_order.csv), written by [`run_order.py`](run_order.py). Columns: position, unit id, source, stratum, bucket, the order key, and the hash of the manifest it was made from.
+- **Check:** `python experiments/sample/run_order.py --check` fails if the file is not the order of the manifest on disk.
+- The pilot units and the units not selected are in no cell.
+
 ## Draft 0.6 (7 December 2026)
 
 (Record of the last change to the cut before the freeze.) Two fixes to the cut, both on candidate units only; `--check-frozen` passes (0 problems).
