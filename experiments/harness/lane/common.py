@@ -10,7 +10,9 @@ from __future__ import annotations
 import csv
 import datetime
 import gzip
+import hashlib
 import json
+import os
 import ssl
 import subprocess
 import urllib.error
@@ -22,10 +24,13 @@ HARNESS_REPO = LANE.parents[2]                       # Graph-ETL-Pipeline-schema
 MAIN_REPO = HARNESS_REPO.parent / "Graph-ETL-Pipeline"
 PILOT = HARNESS_REPO / "deploy/pilot"
 PILOT_RUN = PILOT / "run"
-CELLS_JSON = PILOT / "cells.json"
+# Which cells: deploy/pilot/cells.json, or another file of that folder named in PILOT_CELLS
+# (cells.main.json for the main run). The bundle (deploy/pilot/pilot.py) reads the same variable.
+CELLS_JSON = PILOT / os.environ.get("PILOT_CELLS", "cells.json")
 UNITS_TXT = HARNESS_REPO / "experiments/harness/pilot/units.txt"
 UNITS_DIR = MAIN_REPO / "experiments/sample/out/units"
 UNITS_CSV = MAIN_REPO / "experiments/sample/frozen/development-pilot.csv"
+RUN_ORDER = MAIN_REPO / "experiments/sample/frozen/run_order.csv"   # the units of a main-run cell, in their order
 PROMPTS_DIR = MAIN_REPO / "experiments/prompts"
 SCHEMAS = HARNESS_REPO / "schemas/treatments"
 # The database tool: the address the bundle printed when it started (run/addresses.json; on the university
@@ -157,6 +162,26 @@ def pilot_units() -> list[dict]:
             unit_id, source_id, stratum = line.split("\t")
             rows.append({"unit_id": unit_id, "source_id": source_id, "stratum": stratum})
     return rows
+
+
+def main_units() -> list[dict]:
+    """The units of a cell of the main run, in the one order every cell takes them (experiments/sample/run_order.py:
+    the held-out, development, canary and twin units of the frozen manifest, ordered by a hash of the manifest
+    and the unit id). The file has to be the order of the manifest that lies beside it."""
+    if not RUN_ORDER.is_file():
+        raise SystemExit(f"no {RUN_ORDER}; write it with experiments/sample/run_order.py in the main checkout")
+    manifest = hashlib.sha256((RUN_ORDER.parent / "manifest.csv").read_bytes()).hexdigest()
+    with RUN_ORDER.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows or any(row["manifest_sha256"] != manifest for row in rows):
+        raise SystemExit(f"{RUN_ORDER.name} was not made from the manifest beside it ({manifest[:12]}...)")
+    if [int(row["position"]) for row in rows] != list(range(1, len(rows) + 1)):
+        raise SystemExit(f"{RUN_ORDER.name}: the positions are not 1 to {len(rows)}")
+    missing = [row["unit_id"] for row in rows if not (UNITS_DIR / f"{row['unit_id']}.txt").is_file()]
+    if missing:
+        raise SystemExit(f"{len(missing)} unit texts are missing in {UNITS_DIR} (first: {missing[0]}); "
+                         "write them with experiments/sample/cut_units.py in the main checkout")
+    return [{"unit_id": row["unit_id"], "source_id": row["source_id"], "stratum": row["stratum"]} for row in rows]
 
 
 def development_unit(unit_id: str) -> dict:

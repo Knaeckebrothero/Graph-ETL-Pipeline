@@ -63,7 +63,9 @@ def chosen_arm(arm: str | None = None) -> str:
 
 
 def load_config(arm: str | None = None) -> dict:
-    config = json.loads((HERE / "cells.json").read_text(encoding="utf-8"))
+    # cells.json, or another file of this folder named in PILOT_CELLS (cells.main.json for the main run);
+    # the driver reads the same variable (experiments/harness/lane/common.py)
+    config = json.loads((HERE / os.environ.get("PILOT_CELLS", "cells.json")).read_text(encoding="utf-8"))
     arm = chosen_arm(arm)
     if arm not in ("pg", "rdf", "all"):
         raise SystemExit(f"arm is pg, rdf or all, not {arm!r}")

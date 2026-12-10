@@ -4,6 +4,7 @@
     python3 drive.py --label s4dev --cells pilot-s4-pg --units dev5
     python3 drive.py --label pg --cells pilot-s4-pg pilot-s3-pg pilot-s1-pg --units pilot
     python3 drive.py --label all6 --cells all --units pilot
+    PILOT_CELLS=cells.main.json python3 drive.py --label a0-r1 --cells <the cells of round 1> --units main
 
 Inside a cell the units run one after another, in the given order, each as its own job with a fresh
 context: the unit is opened at the database tool before the job and closed after the job has ended,
@@ -53,7 +54,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 from cell_loop import CellStopped, jobs_left_running, run_units, state_of  # noqa: E402
-from common import (DEV5, OUT, PROMPTS_DIR, SCHEMAS, SrwClient, cell_of, development_unit, export, now,  # noqa: E402
+from common import (DEV5, OUT, PROMPTS_DIR, SCHEMAS, SrwClient, cell_of, development_unit, export, main_units, now,  # noqa: E402
                     pilot_units, setup_of, stack_id, token_of_cell, tokens_so_far, tool_control, tool_health,
                     tool_restore, tool_snapshot)
 
@@ -395,7 +396,7 @@ def main() -> int:
     parser.add_argument("--cells", nargs="+", help="cell ids, or 'all' for every enabled cell")
     parser.add_argument("--resume", metavar="RUN_ID", help="go on with an interrupted pass: cells, units and limits "
                         "come from its pass.json")
-    parser.add_argument("--units", nargs="+", default=["pilot"], help="'pilot' (units.txt), 'dev5', or unit ids")
+    parser.add_argument("--units", nargs="+", default=["pilot"], help="'main' (the 476 units of a main-run cell in their fixed order), 'pilot' (units.txt), 'dev5', or unit ids")
     parser.add_argument("--job", help="a job file in experiments/harness/job/ other than construction.json, e.g. a test of "
                         "another model; --resume takes the file of the pass that goes on")
     parser.add_argument("--token-check-seconds", type=int, default=30, help="how often the driver adds up a running job's tokens")
@@ -447,7 +448,9 @@ def main() -> int:
 
     if args.cells == ["all"]:
         args.cells = [cell["id"] for cell in common.cells_config()["cells"] if cell.get("enabled")]
-    if args.units == ["pilot"]:
+    if args.units == ["main"]:
+        units = main_units()
+    elif args.units == ["pilot"]:
         units = pilot_units()
     elif args.units == ["dev5"]:
         units = [development_unit(unit_id) for unit_id in DEV5]

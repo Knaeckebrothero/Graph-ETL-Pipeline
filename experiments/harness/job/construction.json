@@ -30,7 +30,7 @@
     "phases": false
   },
   "driver": {
-    "deadline_seconds": 3600,
+    "deadline_seconds": 900,
     "token_stop": 40000000,
     "token_report": 12000000
   }
