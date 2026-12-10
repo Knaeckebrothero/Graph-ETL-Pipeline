@@ -5,18 +5,26 @@
         --cell pilot-s4-pg [--cells-json deploy/pilot/cells.json] [--schemas schemas/treatments] \
         [--agent-config experiments/thesis-b/agent-configs/A0-v1.json] [--prompt-templates experiments/prompts] [--out <file.jsonl>]
 
-Reads (state of the lane scripts of 28 November 2026, harness-db-tool 09d3cc4, experiments/harness/lane/):
-  <lane>/pass.json                       run id, cells, units, limits, llm, stack id at start and end
+Reads (state of the lane scripts of 8 December 2026, harness-db-tool 9de985f, experiments/harness/lane/):
+  <lane>/pass.json                       run id, label, cells, units, limits, llm, stack id at start and end; since
+                                         4 December the job file's record (job: name, version, sha256, slots, file
+                                         hash; drive.py --job) and the expert's (expert: sha256), stops asked for
   <lane>/jobs.jsonl                      one line per run of a unit and cell: job id, status, attempt (2 for a unit run
-                                         again after a crash), outcome, crash, snapshot, restore; lines with "event"
-                                         (job_created, job_stopped, resumed, cell_stopped) are not jobs
+                                         again after a crash), outcome, crash, snapshot, restore; since 6 December
+                                         job_sha256, expert_sha256, run_record (digest, intact, bytes) or
+                                         run_record_error, adopted_after_lost_answer, duplicates_cancelled; lines with
+                                         "event" (job_created, job_stopped, resumed, cell_stopped, stopped) are not jobs
   <lane>/srw/<job>.model_calls.jsonl     one line per model call of SRW's audit store (common.export)
   <lane>/srw/<job>.agent_audit.jsonl     SRW's audit steps; a tool step "pre" carries the tool call's id and its full
                                          arguments, the "post" step the wrapper's answer (success false = refused)
+  <lane>/srw/<job>.run-record.json       SRW's run record of the job, byte for byte (6 December); its digest is checked
+                                         again here (source_end.srw.run_record.file_intact)
   <lane>/prompts/<cell>/<unit>/*         the prompt texts the driver sent (hashed into run_start.prompt_sha256)
   <records>/<cell>.jsonl                 the database tool's record of the cell (dbtool/service.py Cell.record); since
                                          28 November unit_open/unit_close carry unit_attempt, unit_close the graph's
-                                         SHA-256 (graph_sha256) and snapshot file; snapshot and restore entries
+                                         SHA-256 (graph_sha256) and snapshot file; snapshot and restore entries; since
+                                         4 December every call says which way it came (via: connector = the tool call
+                                         through the MCP wrapper, workspace = run_query from a script or the shell)
   <records>/warnings.jsonl               what a person should look at, all cells
   BUILD_INFO.json                        the tool image's commits and file hashes (tool.commit, validator.commit, image),
                                          next to the records, the lane, or up to three folders above either
@@ -228,6 +236,32 @@ class Converter:
             {"statement": statement, "parameters": parameters}, sort_keys=True, ensure_ascii=False, default=str)
         return sha256_text(payload)
 
+    def run_record_of(self, job: dict) -> dict | None:
+        """What the driver recorded of SRW's run record of the job (6 December: digest, intact, bytes), checked once
+        more against the saved file <lane>/srw/<job>.run-record.json when it is there: SHA-256 over the bytes between
+        `"record":` and the last `,"texts":` must give the digest (SRW docs/reproducing-a-job.md; drive.py
+        run_record_digest)."""
+        recorded = job.get("run_record")
+        if not isinstance(recorded, dict) and not job.get("job_id"):
+            return None
+        path = self.lane / "srw" / f"{job.get('job_id')}.run-record.json"
+        result = dict(recorded) if isinstance(recorded, dict) else {}
+        if path.exists():
+            body = path.read_bytes()
+            try:
+                digest = json.loads(body)["digest"]
+                record = body[body.index(b'"record":') + 9: body.rindex(b',"texts":')]
+                result["file_digest"] = "sha256:" + hashlib.sha256(record).hexdigest()
+                result["file_intact"] = result["file_digest"] == digest
+                if not result["file_intact"] or (result.get("digest") and result["digest"] != digest):
+                    self.notes.append(f"run record of {job.get('job_id')}: the saved file does not give its digest")
+            except (ValueError, KeyError) as error:
+                result["file_intact"] = False
+                self.notes.append(f"run record of {job.get('job_id')}: not readable ({type(error).__name__})")
+        elif isinstance(recorded, dict):
+            result["file_intact"] = None
+        return result or None
+
     def audit_graph_calls(self, job: dict) -> list[dict]:
         """The calls of the cell's tool in SRW's audit of the job, in order: hash of the arguments, the tool call's id,
         and whether the MCP wrapper refused the call (post step with success false: the call never reached the tool).
@@ -369,7 +403,11 @@ class Converter:
                   tools_hash=None, code={"git_commit": self.harness_commit(), "git_dirty": None},
                   initial_graph_hash=initial, pilot=True,
                   settings={"limits": limits, "llm": llm, "deadline_s": self.meta.get("deadline"), "cells_side_by_side": self.meta.get("cells"),
-                            "stack_at_start": stack, "stack_at_end": self.meta.get("stack_at_end"), "build_info": self.build_info})
+                            "stack_at_start": stack, "stack_at_end": self.meta.get("stack_at_end"), "build_info": self.build_info,
+                            # since 4 December the pass runs one hashed job file and one expert (drive.py --job; job/README.md):
+                            # name, version, sha256 over body and driver with the slots open, the slots, the file's hash
+                            "label": self.meta.get("label"), "job": self.meta.get("job"), "expert": self.meta.get("expert"),
+                            "stops": self.meta.get("stops")})
 
     # ------------------------------------------------------------------ one unit
 
@@ -502,7 +540,10 @@ class Converter:
                 tool_name=row.get("tool_name") or self.cell_id.rsplit("-", 1)[-1], tool_role="read" if kind == "graph_read" else "write",
                 status=kind, is_error=kind in ("statement_error", "refused", "hook_missing"), duration_ms=row.get("latency_ms"),
                 payload_sha256=row.get("payload_sha256"), artifacts={"arguments": None, "result": None},
-                item_ids=[row["item_id"]] if row.get("item_id") else [], error=error, rows=row.get("rows"))))
+                item_ids=[row["item_id"]] if row.get("item_id") else [], error=error, rows=row.get("rows"),
+                # which way the call came (service.py since 4 December): "connector" is the tool call through the MCP
+                # wrapper, "workspace" is run_query from a script or the shell, "unmarked" a call without the header
+                srw={"via": row.get("via")} if row.get("via") is not None else None)))
             if kind != "insert_attempt":
                 continue
             self.attempt_n += 1
@@ -597,6 +638,12 @@ class Converter:
                        "freeze_type": job.get("freeze_type"), "compacted": (job.get("records") or {}).get("compacted"),
                        "records_agree": joined, "tool_entries": len(entries), "graph_tool_calls_in_replies": len(graph_calls),
                        "outcome": outcome, "crash": crash, "void": void, "tool_fault": job.get("tool_fault"),
+                       # the 6 December shapes: the hashes of the job file and the expert the job was sent with, SRW's run
+                       # record of the job (digest, intact, bytes; checked again against the saved file), a job taken over
+                       # after a lost creation answer, duplicates the driver cancelled
+                       "job_sha256": job.get("job_sha256"), "expert_sha256": job.get("expert_sha256"),
+                       "run_record": self.run_record_of(job), "run_record_error": job.get("run_record_error"),
+                       "adopted_after_lost_answer": job.get("adopted_after_lost_answer"), "duplicates_cancelled": job.get("duplicates_cancelled"),
                        "snapshot_file": (closed or {}).get("snapshot") or snapshot.get("file"),
                        "restore": ({k: restore.get(k) for k in ("target", "target_sha256", "verified", "deleted", "created", "set_back")}
                                    if restore else None)})
@@ -641,6 +688,10 @@ class Converter:
         wall = sum(u["wall_s"] or 0 for u in units)
         warnings = [f"{w.get('kind')}: {w.get('text')}" for w in self.warnings]
         warnings += [f"cell_stopped: {e.get('reason')}" for e in stopped_cell]
+        # the pass was asked to stop (Ctrl-C or systemctl stop, driver 040a88a of 8 December): no unit started after that,
+        # the units under way ran to their end; --resume goes on from there. Not a crash of the cell.
+        warnings += [f"stopped before unit {e.get('before_unit')} (attempt {e.get('attempt')}): the pass was asked to stop"
+                     for e in self.events if e.get("event") == "stopped"]
         warnings += [f"unit {u['unit_id']} run {u['attempt']}: {u['outcome']} ({u['crash']})" for u in units if u["crash"]]
         warnings += self.notes
         void = bool(faults)

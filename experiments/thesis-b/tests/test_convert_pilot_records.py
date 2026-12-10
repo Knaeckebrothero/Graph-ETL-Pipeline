@@ -546,3 +546,94 @@ def test_with_the_graph_hash_the_only_shared_minimum_gaps_left_are_call_id_and_t
     assert not any("graph_state_sha256" in e for e in errors), [e for e in errors if "graph_state_sha256" in e]
     known = ("abandon_reason", "run_resume", "unit_attempt")       # "crashed" is kgc-trace/1.1's word; run_resume carries an srw extension
     assert all(any(k in e for k in known) for e in errors), [e for e in errors if not any(k in e for k in known)]
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# the shapes of 4 to 8 December 2026 (harness-db-tool 9de985f): one hashed job file and expert per pass (drive.py --job),
+# SRW's run record saved per job with its digest, the tool's record says which way a call came (via), the driver's
+# "stopped" note when a pass was asked to stop, and a job that never started counts as crashed
+
+
+def run_record_file(digest_of: str) -> bytes:
+    """A run record as SRW 0.5.0 serves it: {"digest", "record", "texts"}, the digest SHA-256 over the record's bytes."""
+    record = b'{"config":{"requested":{"llm":{"model":"gpt-6.2-sol"}}},"work":{"status":"completed"}}'
+    digest = "sha256:" + hashlib.sha256(record).hexdigest()
+    return b'{"digest":"' + digest.encode() + b'","record":' + record + b',"texts":{}}'
+
+
+@pytest.fixture
+def pass_of_8_dec(pass_of_28_nov: dict) -> dict:
+    """The 28 November pass with the 8 December additions on the S3 cell: pass.json names the job file and the expert,
+    every job line carries their hashes and the run record's digest, the run record of job-s3-2 is saved and intact,
+    the tool's insert of unit 2 says via "connector", and the pass was asked to stop before a third unit."""
+    lane, records = pass_of_28_nov["lane"], pass_of_28_nov["records"]
+    meta = json.loads((lane / "pass.json").read_text())
+    meta["job"] = {"name": "construction-job", "version": 1, "role": "construction", "sha256": sha("job"),
+                   "slots": ["experiment", "expert", "fixed_text", "graph_connector_id", "project_id", "run_query_connector_id", "unit_text"],
+                   "file": {"construction.json": sha("job-file")}}
+    meta["expert"] = {"sha256": sha("expert"), "file": {"expert.json": sha("expert-file")}}
+    meta["stops"] = [{"asked_at": "2026-11-28T10:12:00.000Z"}]
+    (lane / "pass.json").write_text(json.dumps(meta))
+    body = run_record_file("job-s3-2")
+    (lane / "srw" / "job-s3-2.run-record.json").write_bytes(body)
+    digest = json.loads(body)["digest"]
+    lines = validate_trace.read_jsonl(lane / "jobs.jsonl")
+    for line in lines:
+        if line.get("cell") == S3 and line.get("event") is None:
+            line.update(job_sha256=meta["job"]["sha256"], expert_sha256=meta["expert"]["sha256"])
+            if line["job_id"] == "job-s3-2":
+                line["run_record"] = {"digest": digest, "intact": True, "bytes": len(body)}
+            else:
+                line["run_record_error"] = "HTTPError: HTTP Error 503: Service Unavailable"
+    lines.append({"event": "stopped", "cell": S3, "before_unit": "u3333333333333", "attempt": 1})
+    jsonl(lane / "jobs.jsonl", lines)
+    rows = validate_trace.read_jsonl(records / f"{S3}.jsonl")
+    for row in rows:
+        if row.get("record_type") == "insert_attempt" and row.get("unit_id") == UNITS[1][0]:
+            row["via"] = "connector"
+    jsonl(records / f"{S3}.jsonl", rows)
+    return pass_of_28_nov
+
+
+def test_the_pass_of_8_december_carries_job_expert_run_record_via_and_the_stop(pass_of_8_dec):
+    out, rows = run(pass_of_8_dec, S3)
+    assert validate_trace.main([str(out)]) == 0
+    start = next(r for r in rows if r["record_type"] == "run_start")
+    assert start["settings"]["job"]["sha256"] == sha("job") and start["settings"]["job"]["file"] == {"construction.json": sha("job-file")}
+    assert start["settings"]["expert"]["sha256"] == sha("expert") and start["settings"]["stops"] == [{"asked_at": "2026-11-28T10:12:00.000Z"}]
+    ends = {(r["unit_id"], r["srw"]["job_id"]): r for r in rows if r["record_type"] == "source_end"}
+    u2 = ends[(UNITS[1][0], "job-s3-2")]
+    assert u2["srw"]["job_sha256"] == sha("job") and u2["srw"]["expert_sha256"] == sha("expert")
+    assert u2["srw"]["run_record"]["intact"] is True and u2["srw"]["run_record"]["file_intact"] is True
+    assert u2["srw"]["run_record"]["file_digest"] == u2["srw"]["run_record"]["digest"]
+    u1b = ends[(UNITS[0][0], "job-s3-1b")]
+    assert u1b["srw"]["run_record"] is None and u1b["srw"]["run_record_error"].startswith("HTTPError")
+    via = [r["srw"]["via"] for r in rows if r["record_type"] == "tool_call" and r.get("srw")]
+    assert via == ["connector"]                      # the one tool entry of unit 2; the others carry no via and no srw block
+    end = next(r for r in rows if r["record_type"] == "run_end")
+    assert any(w.startswith("stopped before unit u3333333333333") for w in end["warnings"])
+    assert end["harness_status"] == "completed"       # asked to stop is not a crash
+
+
+def test_a_run_record_file_that_does_not_give_its_digest_is_named(pass_of_8_dec):
+    lane = pass_of_8_dec["lane"]
+    path = lane / "srw" / "job-s3-2.run-record.json"
+    path.write_bytes(path.read_bytes().replace(b'"completed"', b'"tampered!"'))
+    out, rows = run(pass_of_8_dec, S3)
+    u2 = next(r for r in rows if r["record_type"] == "source_end" and r["srw"]["job_id"] == "job-s3-2")
+    assert u2["srw"]["run_record"]["file_intact"] is False
+    end = next(r for r in rows if r["record_type"] == "run_end")
+    assert any("run record of job-s3-2: the saved file does not give its digest" in w for w in end["warnings"])
+
+
+def test_a_job_that_never_started_is_a_crash_with_the_driver_s_words(pass_of_28_nov):
+    """cell_loop.crash_of since 6 December: stopped_at "start_timeout" is "the job did not start"."""
+    lane = pass_of_28_nov["lane"]
+    lines = validate_trace.read_jsonl(lane / "jobs.jsonl")
+    for line in lines:
+        if line.get("job_id") == "job-s3-1a":
+            line.update(stopped_at="start_timeout", ended_by="driver: start timeout", crash="the job did not start")
+    jsonl(lane / "jobs.jsonl", lines)
+    out, rows = run(pass_of_28_nov, S3)
+    first = next(r for r in rows if r["record_type"] == "source_end" and r["srw"]["job_id"] == "job-s3-1a")
+    assert first["abandon_reason"] == "crashed" and first["srw"]["crash"] == "the job did not start" and first["srw"]["void"] is True

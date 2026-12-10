@@ -11,7 +11,7 @@ What the driver needs to run a Thesis B configuration, named by the place where 
 | | A0 (his job file) | A1-v2 | A2-v1 | A6-v1 |
 |---|---|---|---|---|
 | `config_override.llm.model` (SRW catalog row) | `DeepSeek-V4.1-Flash` | **`gpt-6.2-sol`** (row exists: Thesis A's timing pass of 8 Dec, 108 units, 0 crashes; through SRW's subscription proxy there, which key the main run uses is open) | **Qwen3.8-27B** (row to be added; served on Thesis A's GPUs, OpenAI-compatible; Hugging Face revision recorded) | `DeepSeek-V4.1-Flash` (same as A0) |
-| `reasoning_level` | `high` | `high` | `high` | `high` |
+| `reasoning_level` | `high` | `high` | **`xhigh`**: SRW 0.6.0's family block `qwen3.8-27b` knows `low`, `medium`, `xhigh` only (default `xhigh`); the config's `high` maps to the family's highest level and the model call records the level sent (D13) | `high` |
 | `temperature` / `top_p` | 0.2 / 1.0 | **not sent**: the model refuses both, SRW omits them for the family (confirmed 8 Dec); the config's 0.2 / 1.0 are recorded as `not_exposed` (D11) | 0.2 / 1.0 | 0.2 / 1.0 |
 | `parallel_tool_calls` | true | true (several tool calls per reply, confirmed 8 Dec) | true (if vLLM's parser allows; else false and recorded) | true |
 | job file (`drive.py --job`) | `construction.json` | `job/construction-a1.json` | `job/construction-a2.json` | `construction.json` |
@@ -36,7 +36,7 @@ For A2-v1 `{"model": "Qwen3.8-27B", "reasoning_level": "high", "temperature": 0.
 
 | | What differs from A0 | Where it is set |
 |---|---|---|
-| A3-v2 | model: `MiniMax-M4` (MiniMax API, OpenAI-compatible endpoint), Thesis B's key; reasoning effort `high` sent, the model reasons always | catalog row and a matrix block for the M4 family (the matrix has `minimax-m3`); `job/construction-a3.json`; cells `b-a3-s1-pg` to `b-a3-s4-pg` (ports 28213 to 28216) in the draft, `enabled: false` until the row exists and one smoke unit passed |
+| A3-v2 | model: `MiniMax-M4` (MiniMax API, OpenAI-compatible endpoint), Thesis B's key; reasoning effort `high` sent, the model reasons always. **SRW 0.6.0 has the family block `minimax-m4`** (effort low to max, default max; temperature 1.0 and top-p 0.95 fixed by the API, so the config's 0.2 / 1.0 are not sendable and are recorded as `not_exposed`, as for A1; several tool calls per reply are the model's default) | catalog row only (no family block needed); `job/construction-a3.json` sends model, `reasoning_level: high`, `parallel_tool_calls`; cells `b-a3-s1-pg` to `b-a3-s4-pg` (ports 28213 to 28216) in the draft, `enabled: false` until the row exists and one smoke unit passed |
 | A4-v1 | `max_self_corrections` 0 | prompt slot in `drive.py fill()` (today a constant 2) → per cell; and the tool's correction cap once it enforces one |
 | A5-v1 | `max_self_corrections` 1 | same |
 | A7-v1 | no read tools | the MCP wrapper of the A7 cell refuses a statement that only reads (Thesis B's preference: the text and its hash stay A0's); or a binding without the read sentence |

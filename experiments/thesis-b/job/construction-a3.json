@@ -2,7 +2,7 @@
   "name": "construction-job-a3",
   "version": 1,
   "role": "construction",
-  "note": "Thesis B's A3-v2 (MiniMax M4, best effort): experiments/harness/job/construction.json with only the model changed, for drive.py --job. The catalog row and the matrix block for the M4 family do not exist yet (the matrix of 13 Nov has minimax-m3); \"MiniMax-M4\" is the row's expected name, Thesis B's key goes into the catalog, never into a file. Reasoning effort high sent (M4 reasons always), temperature 0.2 and top-p 1.0 requested; what the factories omit for this family the model call records as not_exposed (deviations.md D12). One smoke unit before the cells are scheduled. Limits, deadline and token stop as A0. A string \"{{name}}\" is a slot the driver fills per job; everything else is sent as it stands. job.py fills and hashes it.",
+  "note": "Thesis B's A3-v2 (MiniMax M4, best effort): experiments/harness/job/construction.json with only the model changed, for drive.py --job. The catalog row does not exist yet; \"MiniMax-M4\" is the row's expected name, Thesis B's key goes into the catalog, never into a file. SRW 0.6.0 has the family block minimax-m4, so no block is needed. Reasoning effort high sent (M4 reasons always; the family's default is max). No temperature and no top-p: MiniMax's API fixes them at 1.0 and 0.95, so A3's requested 0.2 / 1.0 are recorded as not_exposed (deviations.md D12), as for A1. One smoke unit before the cells are scheduled. Limits, deadline and token stop as A0. A string \"{{name}}\" is a slot the driver fills per job; everything else is sent as it stands. job.py fills and hashes it.",
   "body": {
     "project_id": "{{project_id}}",
     "datasource_ids": ["{{graph_connector_id}}", "{{run_query_connector_id}}"],
@@ -15,8 +15,7 @@
     "instructions": "{{fixed_text}}",
     "expert": {"inline": "{{expert}}"},
     "config_override": {
-      "llm": {"model": "MiniMax-M4", "reasoning_level": "high", "temperature": 0.2, "top_p": 1.0,
-              "parallel_tool_calls": true},
+      "llm": {"model": "MiniMax-M4", "reasoning_level": "high", "parallel_tool_calls": true},
       "auxiliary": {"enabled": false},
       "autonomy": "full",
       "memory": {"enabled": false, "required": false, "manager": {"enabled": false}, "ingestion": {"enabled": false}},

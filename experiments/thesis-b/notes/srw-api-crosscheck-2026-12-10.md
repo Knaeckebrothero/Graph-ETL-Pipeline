@@ -29,3 +29,15 @@ Per cell: `srw-side-summary-2026-12-10.csv` beside this note (pass, cell, jobs, 
 ## What the API does not give
 
 The write counts and the validator's verdicts (his table of the A6 cell: 93 / 121 / 134 writes stored, 17 / 31 / 6 rejected) are the database tool's record, not SRW's. They, and the wrapper's refusals in the audit detail, come with the shell on the server. The run records are saved under Thesis B's scratch copy only; nothing of them is in the repository.
+
+## Thesis B's log-only cell (`pilot-s4-pg-a6`) on the three 8 December passes, SRW's side
+
+Per unit in `a6-cell-srw-side-2026-12-10.csv` (pass, unit, status, model, model calls, tool calls in replies, calls of the graph tool, time in the model, median call, tokens). Summed:
+
+| Pass (model) | Units | Model calls | Tool calls in replies | Of them graph tool | Time in the model per unit, median / max | Input tokens | Output tokens |
+|---|---|---|---|---|---|---|---|
+| accept2 (DeepSeek V4.1 Flash) | 12 (+1 cancelled on purpose) | 137 | 265 | 226 | 70 s / 217 s | 3.55 M | 0.19 M |
+| gemma (Gemma 4 26B A4B) | 12 | 166 | 165 | 153 | 135 s / 665 s | 2.99 M | 0.16 M |
+| gpt (GPT-6.2 Sol) | 12 | 157 | 202 | 111 | 148 s / 492 s | 2.65 M | 0.08 M |
+
+The other tools the agent called on this cell in accept2: `read_file` (18), `job_complete` (12, one per unit), `list_files` (5), `shell_execute` (3), `write_file` (1). The graph-tool calls here are SRW's count of calls the model asked for; how many the wrapper refused and what the validator said of each is in the database tool's record (his table: 93 / 121 / 134 writes stored, 17 / 31 / 6 rejected). GPT asked for about half the graph-tool calls of DeepSeek on the same units and stored more writes (134 against 93): more writes per statement, which is what the evaluation has to look at, not a quality figure.
