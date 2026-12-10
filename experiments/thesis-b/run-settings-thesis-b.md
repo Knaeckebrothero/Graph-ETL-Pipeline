@@ -1,6 +1,8 @@
-# Settings of Thesis B's cells, in the harness's terms (6 Dec 2026)
+# Settings of Thesis B's cells, in the harness's terms (6 Dec 2026, revised 10 Dec)
 
-What the driver needs to run a Thesis B configuration, named by the place where Thesis A's harness holds the value today (`experiments/harness/job/construction.json`, `deploy/pilot/cells.json`, `lane/drive.py`, the SRW catalog, `experiments/prompts/`). Source of the values: `agent-configs/A*.json` (frozen 21 Nov; A1 version 2 of 6 Dec). Everything not named here is A0's value and stays as the job file has it.
+What the driver needs to run a Thesis B configuration, named by the place where Thesis A's harness holds the value today (`experiments/harness/job/construction.json`, `deploy/pilot/cells.json`, `lane/drive.py`, the SRW catalog, `experiments/prompts/`). Source of the values: `agent-configs/A*.json` (frozen 21 Nov; A1 and A3 version 2 of 6 Dec). Everything not named here is A0's value and stays as the job file has it.
+
+**10 Dec:** the driver takes another job file per pass (`drive.py --job`, harness-db-tool 9de985f). Thesis B's job files are in `job/`: `construction-a1.json` (gpt-6.2-sol; the same hash as Thesis A's `test-gpt-6.2-sol.json` of 8 Dec, 0f8d9eb6…), `construction-a2.json` (Qwen row), `construction-a3.json` (MiniMax-M4). Each is `construction.json` with only `config_override.llm` changed. The cells draft names the file per cell (`job`).
 
 **The prompt texts are A0's for every configuration but A8 and A9.** Nothing new to write for A1, A2, A6; the template set `A-frozen-v1` with the hashes fixed after the acceptance pass.
 
@@ -8,10 +10,11 @@ What the driver needs to run a Thesis B configuration, named by the place where 
 
 | | A0 (his job file) | A1-v2 | A2-v1 | A6-v1 |
 |---|---|---|---|---|
-| `config_override.llm.model` (SRW catalog row) | `DeepSeek-V4.1-Flash` | **`gpt-6.2-sol`** (row to be added; OpenAI, Responses API, Thesis B's key in the catalog, never in a file) | **Qwen3.8-27B** (row to be added; served on Thesis A's GPUs, OpenAI-compatible; Hugging Face revision recorded) | `DeepSeek-V4.1-Flash` (same as A0) |
+| `config_override.llm.model` (SRW catalog row) | `DeepSeek-V4.1-Flash` | **`gpt-6.2-sol`** (row exists: Thesis A's timing pass of 8 Dec, 108 units, 0 crashes; through SRW's subscription proxy there, which key the main run uses is open) | **Qwen3.8-27B** (row to be added; served on Thesis A's GPUs, OpenAI-compatible; Hugging Face revision recorded) | `DeepSeek-V4.1-Flash` (same as A0) |
 | `reasoning_level` | `high` | `high` | `high` | `high` |
-| `temperature` / `top_p` | 0.2 / 1.0 | 0.2 / 1.0 requested; if the factories omit them for this row (as for `gpt-6.1-sol`), the model call records `not_exposed` | 0.2 / 1.0 | 0.2 / 1.0 |
-| `parallel_tool_calls` | true | true (if the row allows; else false and recorded) | true (if vLLM's parser allows; else false and recorded) | true |
+| `temperature` / `top_p` | 0.2 / 1.0 | **not sent**: the model refuses both, SRW omits them for the family (confirmed 8 Dec); the config's 0.2 / 1.0 are recorded as `not_exposed` (D11) | 0.2 / 1.0 | 0.2 / 1.0 |
+| `parallel_tool_calls` | true | true (several tool calls per reply, confirmed 8 Dec) | true (if vLLM's parser allows; else false and recorded) | true |
+| job file (`drive.py --job`) | `construction.json` | `job/construction-a1.json` | `job/construction-a2.json` | `construction.json` |
 | `limits` 200 / 250 / 3, deadline 3,600 s, token stop 40 M | as A0 | as A0 | as A0 | as A0 |
 | `cells.json` `mode` | `reject` | `reject` | `reject` | **`log_only`** (as `pilot-s4-pg-a6`) |
 | prompt slot `max_self_corrections` (drive.py `fill()`, today 2) | 2 | 2 | 2 | 2 |
@@ -19,21 +22,21 @@ What the driver needs to run a Thesis B configuration, named by the place where 
 | expert, workspace image, network | as A0 | same | same | same |
 | cell ids (draft `cells-thesis-b.draft.json`) | | `b-a1-s1-pg` … `b-a1-s4-pg`, ports 28201–28204 | `b-a2-s1-pg` … `b-a2-s4-pg`, 28205–28208 | `b-a6-s1-pg` … `b-a6-s4-pg`, 28209–28212 |
 
-What this needs from the harness, beyond the catalog rows: the model settings are in the job file, one per pass. Either one job file per model (`construction-a1.json`, `construction-a2.json`; the hash of the file goes into `pass.json` and `jobs.jsonl` as today) or the cell carries a `model` override that the driver puts into `config_override.llm`. Thesis B has no preference; the record must show which model each job was sent with (SRW's run record does).
+The model settings are in the job file, one per pass: since 8 Dec the driver takes it with `--job` and records it in `pass.json` (`job`) and `jobs.jsonl` (`job_sha256`); `--resume` takes the same file again. A pass of A1 cells therefore runs with `--job experiments/thesis-b/job/construction-a1.json`, one of A2 cells with `construction-a2.json`. The run record shows which model each job was sent with.
 
-Job file `config_override.llm` for A1-v2, as the driver would send it:
+Job file `config_override.llm` for A1-v2, as the driver sends it (identical to Thesis A's `test-gpt-6.2-sol.json`):
 
 ```json
-{"model": "gpt-6.2-sol", "reasoning_level": "high", "temperature": 0.2, "top_p": 1.0, "parallel_tool_calls": true}
+{"model": "gpt-6.2-sol", "reasoning_level": "high", "parallel_tool_calls": true}
 ```
 
-For A2-v1 the same with the Qwen row's name. For A6 nothing changes in the job file; the cell's `mode` does the work.
+For A2-v1 `{"model": "Qwen3.8-27B", "reasoning_level": "high", "temperature": 0.2, "top_p": 1.0, "parallel_tool_calls": true}` with the row's final name. For A6 nothing changes in the job file; the cell's `mode` does the work.
 
 ## 2. The other configurations (best effort, after the guaranteed cells)
 
 | | What differs from A0 | Where it is set |
 |---|---|---|
-| A3-v2 | model: `MiniMax-M4` (MiniMax API, OpenAI-compatible endpoint), Thesis B's key; reasoning effort `high` sent, the model reasons always | catalog row and a matrix block for the M4 family (the matrix has `minimax-m3`); job file `llm.model`; one smoke unit first |
+| A3-v2 | model: `MiniMax-M4` (MiniMax API, OpenAI-compatible endpoint), Thesis B's key; reasoning effort `high` sent, the model reasons always | catalog row and a matrix block for the M4 family (the matrix has `minimax-m3`); `job/construction-a3.json`; cells `b-a3-s1-pg` to `b-a3-s4-pg` (ports 28213 to 28216) in the draft, `enabled: false` until the row exists and one smoke unit passed |
 | A4-v1 | `max_self_corrections` 0 | prompt slot in `drive.py fill()` (today a constant 2) → per cell; and the tool's correction cap once it enforces one |
 | A5-v1 | `max_self_corrections` 1 | same |
 | A7-v1 | no read tools | the MCP wrapper of the A7 cell refuses a statement that only reads (Thesis B's preference: the text and its hash stay A0's); or a binding without the read sentence |

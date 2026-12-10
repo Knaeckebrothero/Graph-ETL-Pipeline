@@ -19,7 +19,8 @@ Specifications that Thesis B contributes to the shared experiment: the instrumen
 | Written confirmations for the signature of Draft 1i (six items, three corrections) | — | `CONFIRMATIONS-2026-11-13.md` | — | — |
 | Deviation table (agreement 4.6, F.7; read by card X.4) | — | `deviations.md` | — | — |
 | Converter from Thesis A's run records (lane pass, database tool record, SRW audit) to one kgc-trace/1.1 file per cell; verified on pilot pass 2 (24 Nov, eight cells, 0 errors) | 4, 12; F.2 | docstring of the script | `convert_pilot_records.py` | `python -m pytest experiments/thesis-b/tests` |
-| Thesis B's guaranteed cells (A1, A2, A6 on S1 to S4, property graph) in the shape of `deploy/pilot/cells.json`, draft of 3 Dec | 4.1, F.9 | — | `cells-thesis-b.draft.json` | — |
+| Thesis B's cells (A1, A2, A6 guaranteed, A3 best effort, on S1 to S4, property graph) in the shape of `deploy/pilot/cells.json`, draft of 3 Dec, revised 10 Dec | 4.1, F.9 | — | `cells-thesis-b.draft.json` | — |
+| Job files for `drive.py --job`: Thesis A's `construction.json` with only the model changed (A1 gpt-6.2-sol, A2 Qwen row, A3 MiniMax-M4); hashed with his `job.py` | 4.1, 4.5 | `note` of each file | `job/construction-a1.json`, `construction-a2.json`, `construction-a3.json` | — |
 | Settings of Thesis B's cells in the harness's terms (job file, cells.json, driver slot, catalog rows); the prompt texts are A0's for all but A8 and A9 | 4.1, 4.5 | `run-settings-thesis-b.md` | — | — |
 
 Decisions the harness owner has to make for the schema to be implementable (see `event-schema-v1.md`):
@@ -29,6 +30,8 @@ Decisions the harness owner has to make for the schema to be implementable (see 
 3. Validator rejections carry `rule_id`, `element`, `expected`, `found`.
 
 Decision of 14 Nov 2026 (agreement version 1.0, 3.1/3.2): the harness validator moved from Thesis A to Thesis B. Thesis B builds it (`validator/`); Thesis A fixes what it checks (common-scope rule list of the technique, constraints of each realisation) and builds the handover point in the write tools. Frozen at F4 (23 Nov) with Thesis A's rule list.
+
+10 Dec 2026: Thesis A's second acceptance pass on the university server (8 Dec, SRW 0.6.0, 108 units on nine cells, 0 crashes; A6 log-only cell complete in three passes) confirms the `gpt-6.2-sol` row and that it takes no sampling controls (D11). The validator commit frozen for the main runs is 12d2c18 (code of 4394998, version 0.3.0; tag `validator-0.3.0-freeze`), to be re-frozen once the write rules 1.0 exist. The cells draft carries A1-v2, the four A3 cells and the job file per cell; `job/` holds the three job files.
 
 6 Dec 2026: A1 moves to GPT-6.2 Sol (`agent-configs/A1-v2.json`, deviations D11); the API model of 17 Nov replaces GPT-6.1 Sol before any run of A1. A3 moves to MiniMax M4 (`A3-v2.json`, D12), a fourth model family in place of the Gemini 4 candidate; best effort as before. Nothing else in the set changes.
 

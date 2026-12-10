@@ -10,3 +10,5 @@ week_start,author,activity,hours,serves,realisation,note
 2026-11-23,B,coordination,2.0,shared,,open-items list of 25 Nov; relation_count agreement; D8 and D9
 2026-11-30,B,setup_tooling,11.0,B,,converter run on pilot pass 2; pairing through SRW's audit; template hashes; D10
 2026-11-30,B,coordination,2.0,shared,,status of 3 Dec; reading of the prompt templates 0.8 to 0.10; message on the open items
+2026-12-07,B,setup_tooling,6.0,B,,job files per model for drive.py --job; A3 cells in the draft; run settings and D11/D12 after the acceptance pass of 8 Dec; validator freeze commit named
+2026-12-07,B,coordination,2.0,shared,,reading of the 8 Dec report; reply on the validator freeze and the cells; call with Thesis A
