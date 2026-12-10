@@ -174,8 +174,12 @@ def cs3_write(item: EntityItem | RelationItem, ctx: WriteContext, diff: Diff) ->
 def diff_level(diff: Diff) -> tuple[str | None, list[Rejection]]:
     """What an empty or multiplied diff means. Returns (outcome, rejections): outcome "already_present" when the tool
     says so or a MERGE-only query produced nothing; a CS3 rejection when a CREATE/INSERT produced nothing (its MATCH
-    found no entity) or one relationship pattern produced several relations (its MATCH found several). Thesis A's tool
-    answers "already present" itself and never calls the checker on an empty diff; this is for the other adapters."""
+    found no entity) or one relationship pattern produced several relations because an end resolved to several entities.
+    Several relations from one pattern are not a fault by themselves: a batch (UNWIND) in which every end resolves to one
+    entity produces them too. The end is ambiguous when two of the relations differ at that end although the entities
+    there carry the same identifying value and share a type (`_ambiguous_end`); an end without an identifying value
+    cannot be told apart this way and passes. Thesis A's tool answers "already present" itself and never calls the
+    checker on an empty diff; this is for the other adapters."""
     intent = query_intent(diff.query)
     if diff.empty:
         if diff.existing_ids or intent["merge_only"]:
@@ -189,9 +193,35 @@ def diff_level(diff: Diff) -> tuple[str | None, list[Rejection]]:
         return "nothing_written", []
     rp = intent["relationship_patterns"]
     if rp == 1 and len(diff.relations) > 1 and len({r.type for r in diff.relations}) == 1:
-        return None, [Rejection("CS3", f"relation:{diff.relations[0].type}", "exactly one existing entity per end",
-                                f"{len(diff.relations)} relations from one pattern", "an end of the relation matched several entities")]
+        hit = _ambiguous_end(diff.relations)
+        if hit:
+            side, identifier, n = hit
+            return None, [Rejection("CS3", f"relation:{diff.relations[0].type}/{side}", "exactly one existing entity per end",
+                                    f"{n} entities with the identifying value {identifier!r}",
+                                    f"the {side} end of the relation matched several entities")]
     return None, []
+
+
+def _ambiguous_end(relations: list[RelationItem]) -> tuple[str, Any, int] | None:
+    """(side, identifying value, how many entities) for the first end at which the relations of one pattern reach several
+    entities that carry the same identifying value and share a type (or have none); None when no end is ambiguous."""
+    for side, attr in (("from", "start"), ("to", "end")):
+        seen: dict[str, dict[str, set[str]]] = {}
+        for r in relations:
+            e = getattr(r, attr)
+            if e.ref is None or _blank(e.identifier):
+                continue
+            seen.setdefault(repr(e.identifier), {})[e.ref] = set(e.types)
+        for refs in seen.values():
+            if len(refs) < 2:
+                continue
+            types = list(refs.values())
+            alike = {ref for i, ref in enumerate(refs) for j, other in enumerate(refs)
+                     if i != j and (types[i] & types[j] or not (types[i] or types[j]))}
+            if len(alike) > 1:
+                first = next(e for r in relations for e in (getattr(r, attr),) if e.ref in alike)
+                return side, first.identifier, len(alike)
+    return None
 
 
 # ----------------------------------------------------------------------------- CS4 datatypes and units parse, at the write

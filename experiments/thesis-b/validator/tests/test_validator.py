@@ -15,6 +15,8 @@ from conftest import REPO
 from validator import (CANONICAL_SCHEMA_PATH, CHANGES_SCHEMA_PATH, COMMON_RULES, Checker, Declaration, EquivalenceTable,
                        FormatTable, Validator, WriteContext, diff_from_ntriples, parse_ntriples)
 from validator.rules_common import Context, assertion_key
+from validator.items import EndRef, RelationItem
+from validator.rules_write import _ambiguous_end
 
 UNIT = "u004bb83eb485"
 EQUIV = EquivalenceTable(
@@ -649,3 +651,52 @@ def test_thesis_a_declarations_load(real, root):
     else:
         assert d.declares_nothing or d.treatment == "S1"
         assert faults == [] or [f["rule_id"] for f in faults] == ["CS1"]   # S1: nothing declared; names are still required
+
+
+# ----------------------------------------------------------------------------- one pattern, several relations (Thesis A, 10 Dec 2026)
+# Several relations from one relationship pattern are a fault only when an end resolved to several entities. A batch
+# in which every end is one entity passes; so does a batch whose differing ends carry no identifying value (S1's
+# Assertion nodes).
+BATCH = ("UNWIND $rows AS row MATCH (i:WasteItem {uid: row.item}), (r:DisposalRule {uid: row.rule}) "
+         "CREATE (i)-[:HAS_RULE]->(r)")
+ITEM_ENDS = {"i1": {"labels": ["WasteItem"], "properties": {"name": "Paint can", "uid": "wi-1"}},
+             "i2": {"labels": ["WasteItem"], "properties": {"name": "Battery", "uid": "wi-2"}},
+             "d1": {"labels": ["DisposalRule"], "properties": {"uid": "dr-1"}},
+             "d2": {"labels": ["DisposalRule"], "properties": {"uid": "dr-2"}}}
+
+
+def test_a_batch_from_one_pattern_passes_when_every_end_is_one_entity(checker):
+    ch = changes(relationships=[rel("r1", "HAS_RULE", "i1", "d1"), rel("r2", "HAS_RULE", "i2", "d2")], ends=ITEM_ENDS, statement=BATCH)
+    assert checker.check(ch, Lookup()) == []
+    # two items to the same rule: the shared end is one entity, the other end two entities of different names
+    ch = changes(relationships=[rel("r1", "HAS_RULE", "i1", "d1"), rel("r2", "HAS_RULE", "i2", "d1")], ends=ITEM_ENDS, statement=BATCH)
+    assert checker.check(ch, Lookup()) == []
+
+
+def test_one_pattern_reaching_two_entities_of_the_same_name_is_rejected(checker):
+    ends = {"a1": {"labels": ["Assertion"], "properties": {"predicate": "gilt in"}},
+            "e1": {"labels": ["Entity"], "properties": {"name": "Frankfurt"}},
+            "e2": {"labels": ["Entity"], "properties": {"name": "Frankfurt"}}}
+    ch = changes(realisation="S1/pg", relationships=[rel("r1", "OBJECT", "a1", "e1"), rel("r2", "OBJECT", "a1", "e2")], ends=ends,
+                 statement="MATCH (a:Assertion {predicate: 'gilt in'}), (e:Entity {name: 'Frankfurt'}) CREATE (a)-[:OBJECT]->(e)")
+    faults = checker.check(ch, Lookup())
+    assert [(f["rule_id"], f["element"]) for f in faults] == [("CS3", "relation:OBJECT/to")]
+    assert "Frankfurt" in faults[0]["found"]
+
+
+def test_a_batch_of_assertions_about_one_entity_passes_on_raw_triples(checker):
+    ends = {"a1": {"labels": ["Assertion"], "properties": {"predicate": "gilt in", "value": "Frankfurt"}},
+            "a2": {"labels": ["Assertion"], "properties": {"predicate": "gilt ab", "value": "2027-01-01"}},
+            "e1": {"labels": ["Entity"], "properties": {"name": "Gebühr Restmülltonne 120 l"}}}
+    ch = changes(realisation="S1/pg", relationships=[rel("r1", "SUBJECT", "a1", "e1"), rel("r2", "SUBJECT", "a2", "e1")], ends=ends,
+                 statement="UNWIND $rows AS row MATCH (a:Assertion), (e:Entity {name: row.name}) WHERE elementId(a) = row.a CREATE (a)-[:SUBJECT]->(e)")
+    assert checker.check(ch, Lookup()) == []
+
+
+def test_entities_of_the_same_name_but_no_common_type_are_not_one_ambiguous_end():
+    stream = EndRef("s1", ["WasteStream"], identifier="ws-1")
+    item = RelationItem("r1", "X", EndRef("i1", ["WasteItem"], identifier="Glas"), stream, [])
+    material = RelationItem("r2", "X", EndRef("m1", ["Material"], identifier="Glas"), stream, [])
+    assert _ambiguous_end([item, material]) is None
+    twin = RelationItem("r3", "X", EndRef("i2", ["WasteItem", "Hazardous"], identifier="Glas"), stream, [])
+    assert _ambiguous_end([item, twin]) == ("from", "Glas", 2)
