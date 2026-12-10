@@ -1,36 +1,26 @@
 Schema S2 for the property graph, version 0.2, as declared.
 
-Node types (12):
-Document, Section, Organisation, WasteType, WasteCode, DisposalOption, ContainerType, Fee, Product, Brand, Category, Packaging
+Node types (6):
+WasteType, DisposalOption, WasteCode, ContainerType, Fee, Product
 
 Properties (node type, then its properties; a property marked * is unique, see the constraints; in square brackets what is declared for a property: identifier (its value identifies the node), its datatype, required, and after "one of" its allowed values):
-- Document: document_id* [identifier, string, required], title [string, required], publisher [string], scope [string]
-- Section: section_id* [identifier, string, required], reference [string], heading [string], text [string]
-- Organisation: name* [identifier, string, required], address [string], contact [string], url [string]
-- WasteType: name* [identifier, string, required], avv_code [string], avv_level1 [string], avv_level2 [string], avv_level3 [string], description [string], notes [string]
-- WasteCode: code* [identifier, string, required], designation [string], hazardous [boolean], chapter [string]
-- DisposalOption: name* [identifier, string, required], kind [string], address [string], opening_hours [string], contact [string], additional_info [string], link [string]
-- ContainerType: name* [identifier, string, required], container_kind [string], volume_litres [decimal], lid_colour [string], emptying_interval [string], description [string]
-- Fee: fee_id* [identifier, string, required], amount [decimal, required], currency [string], unit [string], label [string], conditions [string], reference [string], container_volume_litres [decimal], container_kind [string], valid_from [date], valid_until [date], notes [string]
-- Product: barcode* [identifier, string, required], product_name [string], product_name_de [string], quantity [quantity], categories [string], packaging [string], labels [string], image_url [string], source_api [string], found [boolean]
-- Brand: name* [identifier, string, required]
-- Category: tag* [identifier, string, required], name [string], path [string]
-- Packaging: name* [identifier, string, required]
+- WasteType: name* [identifier, string, required], description [string], category_letter [string], additional_info [string], organisation_unit [string], scope [string], source [string]
+- DisposalOption: name* [identifier, string, required], kind [string], address [string], opening_hours [string], contact [string], additional_info [string], link [string], scope [string], source [string]
+- WasteCode: code* [identifier, string, required], description [string], level1 [string], level2 [string], level3 [string], level2_3_name [string], level3_name [string], status [string], hazardous [boolean], scope [string], source [string]
+- ContainerType: name* [identifier, string, required], container_type [string], size_liters [integer], sizes [string], emptying_interval [string], color [string], fee_info [string], notes [string], scope [string], source [string]
+- Fee: label* [identifier, string, required], amount [quantity], fee_type [string], legal_reference [string], conditions [string], waste_group [string], container_size_liters [integer], container_kind [string], distance_range [string], facility_scope [string], valid_from [date], notes [string], scope [string], source [string]
+- Product: barcode* [identifier, string, required], product_name [string], product_name_de [string], brands [string], quantity [quantity], categories [string], categories_tags, packaging [string], packaging_tags, packaging_materials_tags, packaging_components, labels [string], image_url [string], source_api [string], found [boolean], source [string]
 
-Relationships (13 patterns of 11 types; in braces the properties a relationship of that type carries; a pattern followed by "at most one" allows a node to start only one relationship of that pattern):
-- (:Section)-[:PART_OF]->(:Document), at most one
-- (:Document)-[:PUBLISHED_BY]->(:Organisation), at most one
-- (:Fee)-[:DEFINED_IN]->(:Section), at most one
-- (:Fee)-[:APPLIES_TO]->(:WasteType)
-- (:Fee)-[:APPLIES_TO]->(:ContainerType)
-- (:Fee)-[:APPLIES_TO]->(:DisposalOption)
-- (:WasteType)-[:DISPOSED_VIA {jurisdiction [string], organisation_unit [string], location [string], contact [string], additional_info [string]}]->(:DisposalOption|ContainerType)
-- (:WasteType)-[:CLASSIFIED_AS]->(:WasteCode)
-- (:DisposalOption)-[:OPERATED_BY]->(:Organisation)
-- (:ContainerType)-[:COLLECTS]->(:WasteType)
-- (:Product)-[:IN_CATEGORY]->(:Category)
-- (:Product)-[:HAS_BRAND]->(:Brand)
-- (:Product)-[:HAS_PACKAGING]->(:Packaging)
+Relationships (9 patterns of 9 types; in braces the properties a relationship of that type carries; a pattern followed by "at most one" allows a node to start only one relationship of that pattern):
+- (:WasteType)-[:DISPOSED_VIA {scope [string], notes [string]}]->(:DisposalOption)
+- (:WasteCode)-[:CODE_DISPOSED_VIA {scope [string], notes [string]}]->(:DisposalOption)
+- (:WasteCode)-[:CORRESPONDS_TO]->(:WasteType), at most one
+- (:WasteType)-[:WASTE_TYPE_HAS_FEE]->(:Fee)
+- (:ContainerType)-[:CONTAINER_TYPE_HAS_FEE]->(:Fee)
+- (:Fee)-[:FEE_APPLIES_AT]->(:DisposalOption)
+- (:ContainerType)-[:CONTAINER_ACCEPTS]->(:WasteType)
+- (:ContainerType)-[:CONTAINER_REJECTS]->(:WasteType)
+- (:ContainerType)-[:VARIANT_OF]->(:ContainerType), at most one
 
 Constraints:
 - Labels and types: closed list. A node with a label that is not in the list above is rejected.
@@ -42,4 +32,4 @@ Constraints:
 - Closed value lists: none declared.
 - Other properties: open lists. A property that is not named above is accepted.
 
-Counts: 12 node types, 11 relationship types, 13 relationship patterns, 12 uniqueness constraints.
+Counts: 6 node types, 9 relationship types, 9 relationship patterns, 6 uniqueness constraints.

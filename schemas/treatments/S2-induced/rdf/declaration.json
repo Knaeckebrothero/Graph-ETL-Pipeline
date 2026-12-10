@@ -7,7 +7,7 @@
   "schema_file": "schema.ttl",
   "derived_from": {
     "file": "schemas/treatments/S2-induced/rdf/induction.reply.json",
-    "sha256": "9c8b35ad95a2f37007665d93c34c48681c75fe99650c27660f30ccf0ca555c7c"
+    "sha256": "60bc48c4909ec1743804ee612b2674712a9a46448ed00f46d432a1cafea85769"
   },
   "induction": {
     "in_code_fence": false,
@@ -32,15 +32,57 @@
     "note": "the statement s p o itself is always asserted"
   },
   "counts": {
-    "node_types": 7,
-    "relationship_types": 5,
-    "relationship_patterns": 5,
-    "uniqueness_constraints": 7,
+    "node_types": 8,
+    "relationship_types": 13,
+    "relationship_patterns": 13,
+    "uniqueness_constraints": 8,
     "indexes": 0
   },
   "node_types": [
     {
-      "name": "WasteType",
+      "name": "Document",
+      "layer": null,
+      "identifier": "title",
+      "properties": [
+        {
+          "name": "title",
+          "declared_by": "induction"
+        },
+        {
+          "name": "publisher",
+          "declared_by": "induction"
+        },
+        {
+          "name": "appliesTo",
+          "declared_by": "induction"
+        },
+        {
+          "name": "part",
+          "declared_by": "induction"
+        },
+        {
+          "name": "documentType",
+          "declared_by": "induction"
+        }
+      ],
+      "unique": [
+        "title"
+      ],
+      "indexed": [],
+      "required": [
+        "title"
+      ],
+      "datatypes": {
+        "title": "string",
+        "publisher": "string",
+        "appliesTo": "string",
+        "part": "string",
+        "documentType": "string"
+      },
+      "values": {}
+    },
+    {
+      "name": "WasteGroup",
       "layer": null,
       "identifier": "name",
       "properties": [
@@ -53,11 +95,7 @@
           "declared_by": "induction"
         },
         {
-          "name": "hazardous",
-          "declared_by": "induction"
-        },
-        {
-          "name": "note",
+          "name": "notes",
           "declared_by": "induction"
         }
       ],
@@ -71,8 +109,39 @@
       "datatypes": {
         "name": "string",
         "description": "string",
-        "hazardous": "boolean",
-        "note": "string"
+        "notes": "string"
+      },
+      "values": {}
+    },
+    {
+      "name": "WasteType",
+      "layer": null,
+      "identifier": "name",
+      "properties": [
+        {
+          "name": "name",
+          "declared_by": "induction"
+        },
+        {
+          "name": "notes",
+          "declared_by": "induction"
+        },
+        {
+          "name": "additionalInfo",
+          "declared_by": "induction"
+        }
+      ],
+      "unique": [
+        "name"
+      ],
+      "indexed": [],
+      "required": [
+        "name"
+      ],
+      "datatypes": {
+        "name": "string",
+        "notes": "string",
+        "additionalInfo": "string"
       },
       "values": {}
     },
@@ -86,11 +155,39 @@
           "declared_by": "induction"
         },
         {
-          "name": "designation",
+          "name": "description",
           "declared_by": "induction"
         },
         {
           "name": "hazardous",
+          "declared_by": "induction"
+        },
+        {
+          "name": "level1",
+          "declared_by": "induction"
+        },
+        {
+          "name": "level2",
+          "declared_by": "induction"
+        },
+        {
+          "name": "level3",
+          "declared_by": "induction"
+        },
+        {
+          "name": "status",
+          "declared_by": "induction"
+        },
+        {
+          "name": "disposalRouteFrankfurt",
+          "declared_by": "induction"
+        },
+        {
+          "name": "disposalRouteFRAUAS",
+          "declared_by": "induction"
+        },
+        {
+          "name": "notes",
           "declared_by": "induction"
         }
       ],
@@ -103,18 +200,29 @@
       ],
       "datatypes": {
         "code": "string",
-        "designation": "string",
-        "hazardous": "boolean"
+        "description": "string",
+        "hazardous": "boolean",
+        "level1": "string",
+        "level2": "string",
+        "level3": "string",
+        "status": "string",
+        "disposalRouteFrankfurt": "string",
+        "disposalRouteFRAUAS": "string",
+        "notes": "string"
       },
       "values": {}
     },
     {
-      "name": "Facility",
+      "name": "DisposalOption",
       "layer": null,
       "identifier": "name",
       "properties": [
         {
           "name": "name",
+          "declared_by": "induction"
+        },
+        {
+          "name": "category",
           "declared_by": "induction"
         },
         {
@@ -138,48 +246,11 @@
           "declared_by": "induction"
         },
         {
-          "name": "facilityType",
+          "name": "color",
           "declared_by": "induction"
         },
         {
-          "name": "operator",
-          "declared_by": "induction"
-        }
-      ],
-      "unique": [
-        "name"
-      ],
-      "indexed": [],
-      "required": [
-        "name"
-      ],
-      "datatypes": {
-        "name": "string",
-        "address": "string",
-        "openingHours": "string",
-        "contact": "string",
-        "additionalInfo": "string",
-        "link": "string",
-        "facilityType": "string",
-        "operator": "string"
-      },
-      "values": {}
-    },
-    {
-      "name": "ContainerType",
-      "layer": null,
-      "identifier": "name",
-      "properties": [
-        {
-          "name": "name",
-          "declared_by": "induction"
-        },
-        {
-          "name": "bodyColour",
-          "declared_by": "induction"
-        },
-        {
-          "name": "lidColour",
+          "name": "offeredSizes",
           "declared_by": "induction"
         },
         {
@@ -187,11 +258,11 @@
           "declared_by": "induction"
         },
         {
-          "name": "capacity",
+          "name": "feeNote",
           "declared_by": "induction"
         },
         {
-          "name": "acceptedItems",
+          "name": "allowedItems",
           "declared_by": "induction"
         },
         {
@@ -199,90 +270,7 @@
           "declared_by": "induction"
         },
         {
-          "name": "operator",
-          "declared_by": "induction"
-        },
-        {
           "name": "orderNote",
-          "declared_by": "induction"
-        },
-        {
-          "name": "note",
-          "declared_by": "induction"
-        }
-      ],
-      "unique": [
-        "name"
-      ],
-      "indexed": [],
-      "required": [
-        "name"
-      ],
-      "datatypes": {
-        "name": "string",
-        "bodyColour": "string",
-        "lidColour": "string",
-        "emptyingInterval": "string",
-        "capacity": "quantity",
-        "acceptedItems": "string",
-        "excludedItems": "string",
-        "operator": "string",
-        "orderNote": "string",
-        "note": "string"
-      },
-      "values": {}
-    },
-    {
-      "name": "CollectionService",
-      "layer": null,
-      "identifier": "name",
-      "properties": [
-        {
-          "name": "name",
-          "declared_by": "induction"
-        },
-        {
-          "name": "description",
-          "declared_by": "induction"
-        },
-        {
-          "name": "note",
-          "declared_by": "induction"
-        }
-      ],
-      "unique": [
-        "name"
-      ],
-      "indexed": [],
-      "required": [
-        "name"
-      ],
-      "datatypes": {
-        "name": "string",
-        "description": "string",
-        "note": "string"
-      },
-      "values": {}
-    },
-    {
-      "name": "Fee",
-      "layer": null,
-      "identifier": "label",
-      "properties": [
-        {
-          "name": "label",
-          "declared_by": "induction"
-        },
-        {
-          "name": "amount",
-          "declared_by": "induction"
-        },
-        {
-          "name": "condition",
-          "declared_by": "induction"
-        },
-        {
-          "name": "note",
           "declared_by": "induction"
         },
         {
@@ -290,25 +278,34 @@
           "declared_by": "induction"
         },
         {
-          "name": "validUntil",
+          "name": "notes",
           "declared_by": "induction"
         }
       ],
       "unique": [
-        "label"
+        "name"
       ],
       "indexed": [],
       "required": [
-        "label",
-        "amount"
+        "name"
       ],
       "datatypes": {
-        "label": "string",
-        "amount": "quantity",
-        "condition": "string",
-        "note": "string",
+        "name": "string",
+        "category": "string",
+        "address": "string",
+        "openingHours": "string",
+        "contact": "string",
+        "additionalInfo": "string",
+        "link": "string",
+        "color": "string",
+        "offeredSizes": "string",
+        "emptyingInterval": "string",
+        "feeNote": "string",
+        "allowedItems": "string",
+        "excludedItems": "string",
+        "orderNote": "string",
         "validFrom": "date",
-        "validUntil": "date"
+        "notes": "string"
       },
       "values": {}
     },
@@ -326,7 +323,11 @@
           "declared_by": "induction"
         },
         {
-          "name": "brand",
+          "name": "productNameDe",
+          "declared_by": "induction"
+        },
+        {
+          "name": "brands",
           "declared_by": "induction"
         },
         {
@@ -334,7 +335,11 @@
           "declared_by": "induction"
         },
         {
-          "name": "category",
+          "name": "categories",
+          "declared_by": "induction"
+        },
+        {
+          "name": "categoryTag",
           "declared_by": "induction"
         },
         {
@@ -342,11 +347,27 @@
           "declared_by": "induction"
         },
         {
-          "name": "label",
+          "name": "packagingTag",
+          "declared_by": "induction"
+        },
+        {
+          "name": "packagingMaterialTag",
+          "declared_by": "induction"
+        },
+        {
+          "name": "packagingComponent",
+          "declared_by": "induction"
+        },
+        {
+          "name": "labels",
           "declared_by": "induction"
         },
         {
           "name": "imageUrl",
+          "declared_by": "induction"
+        },
+        {
+          "name": "found",
           "declared_by": "induction"
         },
         {
@@ -364,98 +385,344 @@
       "datatypes": {
         "barcode": "string",
         "productName": "string",
-        "brand": "string",
-        "quantity": "quantity",
-        "category": "string",
+        "productNameDe": "string",
+        "brands": "string",
+        "quantity": "string",
+        "categories": "string",
+        "categoryTag": "string",
         "packaging": "string",
-        "label": "string",
+        "packagingTag": "string",
+        "packagingMaterialTag": "string",
+        "packagingComponent": "string",
+        "labels": "string",
         "imageUrl": "string",
+        "found": "boolean",
         "sourceApi": "string"
+      },
+      "values": {}
+    },
+    {
+      "name": "Fee",
+      "layer": null,
+      "identifier": "feeId",
+      "properties": [
+        {
+          "name": "feeId",
+          "declared_by": "induction"
+        },
+        {
+          "name": "label",
+          "declared_by": "induction"
+        },
+        {
+          "name": "feeType",
+          "declared_by": "induction"
+        },
+        {
+          "name": "amount",
+          "declared_by": "induction"
+        },
+        {
+          "name": "unit",
+          "declared_by": "induction"
+        },
+        {
+          "name": "basis",
+          "declared_by": "induction"
+        },
+        {
+          "name": "conditions",
+          "declared_by": "induction"
+        },
+        {
+          "name": "variant",
+          "declared_by": "induction"
+        },
+        {
+          "name": "containerSizeLiters",
+          "declared_by": "induction"
+        },
+        {
+          "name": "containerKind",
+          "declared_by": "induction"
+        },
+        {
+          "name": "containerSizeClass",
+          "declared_by": "induction"
+        },
+        {
+          "name": "wasteGroupName",
+          "declared_by": "induction"
+        },
+        {
+          "name": "facilityScope",
+          "declared_by": "induction"
+        },
+        {
+          "name": "distanceCondition",
+          "declared_by": "induction"
+        },
+        {
+          "name": "stepCondition",
+          "declared_by": "induction"
+        },
+        {
+          "name": "documentSection",
+          "declared_by": "induction"
+        },
+        {
+          "name": "validFrom",
+          "declared_by": "induction"
+        },
+        {
+          "name": "notes",
+          "declared_by": "induction"
+        }
+      ],
+      "unique": [
+        "feeId"
+      ],
+      "indexed": [],
+      "required": [
+        "feeId"
+      ],
+      "datatypes": {
+        "feeId": "string",
+        "label": "string",
+        "feeType": "string",
+        "amount": "decimal",
+        "unit": "string",
+        "basis": "string",
+        "conditions": "string",
+        "variant": "string",
+        "containerSizeLiters": "integer",
+        "containerKind": "string",
+        "containerSizeClass": "string",
+        "wasteGroupName": "string",
+        "facilityScope": "string",
+        "distanceCondition": "string",
+        "stepCondition": "string",
+        "documentSection": "string",
+        "validFrom": "date",
+        "notes": "string"
+      },
+      "values": {}
+    },
+    {
+      "name": "LegalProvision",
+      "layer": null,
+      "identifier": "provisionId",
+      "properties": [
+        {
+          "name": "provisionId",
+          "declared_by": "induction"
+        },
+        {
+          "name": "documentTitle",
+          "declared_by": "induction"
+        },
+        {
+          "name": "section",
+          "declared_by": "induction"
+        },
+        {
+          "name": "heading",
+          "declared_by": "induction"
+        },
+        {
+          "name": "text",
+          "declared_by": "induction"
+        },
+        {
+          "name": "notes",
+          "declared_by": "induction"
+        }
+      ],
+      "unique": [
+        "provisionId"
+      ],
+      "indexed": [],
+      "required": [
+        "provisionId"
+      ],
+      "datatypes": {
+        "provisionId": "string",
+        "documentTitle": "string",
+        "section": "string",
+        "heading": "string",
+        "text": "string",
+        "notes": "string"
       },
       "values": {}
     }
   ],
   "relationship_patterns": [
     {
-      "type": "hasDeliveryFee",
-      "from": "WasteType",
-      "to": [
-        "Fee"
-      ],
-      "properties": [],
-      "at_most_one": false,
-      "required": [],
-      "datatypes": {},
-      "values": {}
-    },
-    {
-      "type": "hasFee",
-      "from": "ContainerType",
-      "to": [
-        "Fee"
-      ],
-      "properties": [
-        "capacity",
-        "service",
-        "containerKind",
-        "note"
-      ],
-      "at_most_one": false,
-      "required": [],
-      "datatypes": {
-        "capacity": "quantity",
-        "service": "string",
-        "containerKind": "string",
-        "note": "string"
-      },
-      "values": {}
-    },
-    {
-      "type": "disposalRoute",
-      "from": "WasteType",
-      "to": [
-        "Facility",
-        "ContainerType",
-        "CollectionService"
-      ],
-      "properties": [
-        "scope",
-        "organisationUnit",
-        "additionalInfo",
-        "note"
-      ],
-      "at_most_one": false,
-      "required": [],
-      "datatypes": {
-        "scope": "string",
-        "organisationUnit": "string",
-        "additionalInfo": "string",
-        "note": "string"
-      },
-      "values": {}
-    },
-    {
-      "type": "hasWasteCode",
-      "from": "WasteType",
-      "to": [
-        "WasteCode"
-      ],
-      "properties": [],
-      "at_most_one": false,
-      "required": [],
-      "datatypes": {},
-      "values": {}
-    },
-    {
-      "type": "appliesAt",
+      "type": "feeWasteGroup",
       "from": "Fee",
       "to": [
-        "Facility"
+        "WasteGroup"
       ],
       "properties": [],
-      "at_most_one": false,
+      "at_most_one": true,
       "required": [],
       "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "feeDisposalOption",
+      "from": "Fee",
+      "to": [
+        "DisposalOption"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "feeDocument",
+      "from": "Fee",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "wasteGroupDocument",
+      "from": "WasteGroup",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "wasteTypeDocument",
+      "from": "WasteType",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "wasteCodeDocument",
+      "from": "WasteCode",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "disposalOptionDocument",
+      "from": "DisposalOption",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "productDocument",
+      "from": "Product",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "legalProvisionDocument",
+      "from": "LegalProvision",
+      "to": [
+        "Document"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "wasteTypeDisposalOption",
+      "from": "WasteType",
+      "to": [
+        "DisposalOption"
+      ],
+      "properties": [
+        "routeNote"
+      ],
+      "at_most_one": false,
+      "required": [],
+      "datatypes": {
+        "routeNote": "string"
+      },
+      "values": {}
+    },
+    {
+      "type": "wasteCodeWasteType",
+      "from": "WasteCode",
+      "to": [
+        "WasteType"
+      ],
+      "properties": [],
+      "at_most_one": true,
+      "required": [],
+      "datatypes": {},
+      "values": {}
+    },
+    {
+      "type": "wasteCodeDisposalOptionFrankfurt",
+      "from": "WasteCode",
+      "to": [
+        "DisposalOption"
+      ],
+      "properties": [
+        "routeNote"
+      ],
+      "at_most_one": false,
+      "required": [],
+      "datatypes": {
+        "routeNote": "string"
+      },
+      "values": {}
+    },
+    {
+      "type": "wasteCodeDisposalOptionFRAUAS",
+      "from": "WasteCode",
+      "to": [
+        "DisposalOption"
+      ],
+      "properties": [
+        "routeNote"
+      ],
+      "at_most_one": false,
+      "required": [],
+      "datatypes": {
+        "routeNote": "string"
+      },
       "values": {}
     }
   ]

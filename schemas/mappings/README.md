@@ -9,7 +9,7 @@ One mapping per schema realisation says, before any run, where each kind of refe
 | [`S1-raw-triples.md`](S1-raw-triples.md) | raw triples, property graph and RDF | 0.2, checked |
 | [`S3-flat.md`](S3-flat.md) | flat, property graph and RDF | 0.2, checked |
 | [`S4-curated.md`](S4-curated.md) | curated (fessi v5.0), property graph and RDF | 0.2, checked |
-| `S2-induced.md` | induced, property graph and RDF | after the induction that counts |
+| [`S2-induced.md`](S2-induced.md) | induced, property graph and RDF | version 0.1 of 10 December 2026, a draft after the induction of that day; not yet checked by the author |
 
 The two arms of a treatment carry the same content (rule 3 of [`../treatments/README.md`](../treatments/README.md)), so each file maps both arms in one table and names the differences in encoding. **For every row the two arms reach the same level.**
 

@@ -1,6 +1,6 @@
 # Induced schema (S2), RDF realisation
 # Written from the reply of the schema induction, schemas/treatments/S2-induced/rdf/induction.reply.json
-# (sha256 9c8b35ad95a2f370...), by schemas/treatments/derive.py, rules 0.2.
+# (sha256 60bc48c4909ec174...), by schemas/treatments/derive.py, rules 0.2.
 # Generated; do not edit by hand. The schema is the model's: nothing was renamed, dropped or added,
 # except that the identifier of a type counts as unique (see declaration.json, "induction").
 # Status: rules decided on 15 November 2026; not frozen (freeze: 23 November).
@@ -15,184 +15,317 @@
 
 <https://fessi.example/schema/s2> a owl:Ontology .
 map:edgeProperty a owl:AnnotationProperty .
-map:quantity a rdfs:Datatype .        # a number with a unit of measure
 
 # Classes: one per node label
+fessi:Document a owl:Class .
+fessi:WasteGroup a owl:Class .
 fessi:WasteType a owl:Class .
 fessi:WasteCode a owl:Class .
-fessi:Facility a owl:Class .
-fessi:ContainerType a owl:Class .
-fessi:CollectionService a owl:Class .
-fessi:Fee a owl:Class .
+fessi:DisposalOption a owl:Class .
 fessi:Product a owl:Class .
+fessi:Fee a owl:Class .
+fessi:LegalProvision a owl:Class .
 
 # Datatype properties: one per property name; the domain lists the classes that carry it
+fessi:title a owl:DatatypeProperty ;
+    rdfs:domain fessi:Document .
+fessi:publisher a owl:DatatypeProperty ;
+    rdfs:domain fessi:Document .
+fessi:appliesTo a owl:DatatypeProperty ;
+    rdfs:domain fessi:Document .
+fessi:part a owl:DatatypeProperty ;
+    rdfs:domain fessi:Document .
+fessi:documentType a owl:DatatypeProperty ;
+    rdfs:domain fessi:Document .
 fessi:name a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteType fessi:Facility fessi:ContainerType fessi:CollectionService ) ] .
+    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteGroup fessi:WasteType fessi:DisposalOption ) ] .
 fessi:description a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteType fessi:CollectionService ) ] .
-fessi:hazardous a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteType fessi:WasteCode ) ] .
-fessi:note a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteType fessi:ContainerType fessi:CollectionService fessi:Fee ) ] .
+    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteGroup fessi:WasteCode ) ] .
+fessi:notes a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteGroup fessi:WasteType fessi:WasteCode fessi:DisposalOption fessi:Fee fessi:LegalProvision ) ] .
+fessi:additionalInfo a owl:DatatypeProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:WasteType fessi:DisposalOption ) ] .
 fessi:code a owl:DatatypeProperty ;
     rdfs:domain fessi:WasteCode .
-fessi:designation a owl:DatatypeProperty ;
+fessi:hazardous a owl:DatatypeProperty ;
     rdfs:domain fessi:WasteCode .
+fessi:level1 a owl:DatatypeProperty ;
+    rdfs:domain fessi:WasteCode .
+fessi:level2 a owl:DatatypeProperty ;
+    rdfs:domain fessi:WasteCode .
+fessi:level3 a owl:DatatypeProperty ;
+    rdfs:domain fessi:WasteCode .
+fessi:status a owl:DatatypeProperty ;
+    rdfs:domain fessi:WasteCode .
+fessi:disposalRouteFrankfurt a owl:DatatypeProperty ;
+    rdfs:domain fessi:WasteCode .
+fessi:disposalRouteFRAUAS a owl:DatatypeProperty ;
+    rdfs:domain fessi:WasteCode .
+fessi:category a owl:DatatypeProperty ;
+    rdfs:domain fessi:DisposalOption .
 fessi:address a owl:DatatypeProperty ;
-    rdfs:domain fessi:Facility .
+    rdfs:domain fessi:DisposalOption .
 fessi:openingHours a owl:DatatypeProperty ;
-    rdfs:domain fessi:Facility .
+    rdfs:domain fessi:DisposalOption .
 fessi:contact a owl:DatatypeProperty ;
-    rdfs:domain fessi:Facility .
-fessi:additionalInfo a owl:DatatypeProperty ;
-    rdfs:domain fessi:Facility .
+    rdfs:domain fessi:DisposalOption .
 fessi:link a owl:DatatypeProperty ;
-    rdfs:domain fessi:Facility .
-fessi:facilityType a owl:DatatypeProperty ;
-    rdfs:domain fessi:Facility .
-fessi:operator a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:Facility fessi:ContainerType ) ] .
-fessi:bodyColour a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
-fessi:lidColour a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
+    rdfs:domain fessi:DisposalOption .
+fessi:color a owl:DatatypeProperty ;
+    rdfs:domain fessi:DisposalOption .
+fessi:offeredSizes a owl:DatatypeProperty ;
+    rdfs:domain fessi:DisposalOption .
 fessi:emptyingInterval a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
-fessi:capacity a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
-fessi:acceptedItems a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
+    rdfs:domain fessi:DisposalOption .
+fessi:feeNote a owl:DatatypeProperty ;
+    rdfs:domain fessi:DisposalOption .
+fessi:allowedItems a owl:DatatypeProperty ;
+    rdfs:domain fessi:DisposalOption .
 fessi:excludedItems a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
+    rdfs:domain fessi:DisposalOption .
 fessi:orderNote a owl:DatatypeProperty ;
-    rdfs:domain fessi:ContainerType .
-fessi:label a owl:DatatypeProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:Fee fessi:Product ) ] .
-fessi:amount a owl:DatatypeProperty ;
-    rdfs:domain fessi:Fee .
-fessi:condition a owl:DatatypeProperty ;
-    rdfs:domain fessi:Fee .
+    rdfs:domain fessi:DisposalOption .
 fessi:validFrom a owl:DatatypeProperty ;
-    rdfs:domain fessi:Fee .
-fessi:validUntil a owl:DatatypeProperty ;
-    rdfs:domain fessi:Fee .
+    rdfs:domain [ a owl:Class ; owl:unionOf ( fessi:DisposalOption fessi:Fee ) ] .
 fessi:barcode a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
 fessi:productName a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
-fessi:brand a owl:DatatypeProperty ;
+fessi:productNameDe a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
+fessi:brands a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
 fessi:quantity a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
-fessi:category a owl:DatatypeProperty ;
+fessi:categories a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
+fessi:categoryTag a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
 fessi:packaging a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
+fessi:packagingTag a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
+fessi:packagingMaterialTag a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
+fessi:packagingComponent a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
+fessi:labels a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
 fessi:imageUrl a owl:DatatypeProperty ;
+    rdfs:domain fessi:Product .
+fessi:found a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
 fessi:sourceApi a owl:DatatypeProperty ;
     rdfs:domain fessi:Product .
-fessi:service a owl:DatatypeProperty .
-fessi:containerKind a owl:DatatypeProperty .
-fessi:scope a owl:DatatypeProperty .
-fessi:organisationUnit a owl:DatatypeProperty .
+fessi:feeId a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:label a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:feeType a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:amount a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:unit a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:basis a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:conditions a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:variant a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:containerSizeLiters a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:containerKind a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:containerSizeClass a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:wasteGroupName a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:facilityScope a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:distanceCondition a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:stepCondition a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:documentSection a owl:DatatypeProperty ;
+    rdfs:domain fessi:Fee .
+fessi:provisionId a owl:DatatypeProperty ;
+    rdfs:domain fessi:LegalProvision .
+fessi:documentTitle a owl:DatatypeProperty ;
+    rdfs:domain fessi:LegalProvision .
+fessi:section a owl:DatatypeProperty ;
+    rdfs:domain fessi:LegalProvision .
+fessi:heading a owl:DatatypeProperty ;
+    rdfs:domain fessi:LegalProvision .
+fessi:text a owl:DatatypeProperty ;
+    rdfs:domain fessi:LegalProvision .
+fessi:routeNote a owl:DatatypeProperty .
 
 # Object properties: one per relationship type; domain and range are the union over its patterns
-fessi:hasDeliveryFee a owl:ObjectProperty ;
-    rdfs:domain fessi:WasteType ;
-    rdfs:range fessi:Fee .
-fessi:hasFee a owl:ObjectProperty ;
-    rdfs:domain fessi:ContainerType ;
-    rdfs:range fessi:Fee .
-fessi:disposalRoute a owl:ObjectProperty ;
-    rdfs:domain fessi:WasteType ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( fessi:Facility fessi:ContainerType fessi:CollectionService ) ] .
-fessi:hasWasteCode a owl:ObjectProperty ;
-    rdfs:domain fessi:WasteType ;
-    rdfs:range fessi:WasteCode .
-fessi:appliesAt a owl:ObjectProperty ;
+fessi:feeWasteGroup a owl:ObjectProperty ;
     rdfs:domain fessi:Fee ;
-    rdfs:range fessi:Facility .
+    rdfs:range fessi:WasteGroup .
+fessi:feeDisposalOption a owl:ObjectProperty ;
+    rdfs:domain fessi:Fee ;
+    rdfs:range fessi:DisposalOption .
+fessi:feeDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:Fee ;
+    rdfs:range fessi:Document .
+fessi:wasteGroupDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteGroup ;
+    rdfs:range fessi:Document .
+fessi:wasteTypeDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteType ;
+    rdfs:range fessi:Document .
+fessi:wasteCodeDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteCode ;
+    rdfs:range fessi:Document .
+fessi:disposalOptionDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:DisposalOption ;
+    rdfs:range fessi:Document .
+fessi:productDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:Product ;
+    rdfs:range fessi:Document .
+fessi:legalProvisionDocument a owl:ObjectProperty ;
+    rdfs:domain fessi:LegalProvision ;
+    rdfs:range fessi:Document .
+fessi:wasteTypeDisposalOption a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteType ;
+    rdfs:range fessi:DisposalOption .
+fessi:wasteCodeWasteType a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteCode ;
+    rdfs:range fessi:WasteType .
+fessi:wasteCodeDisposalOptionFrankfurt a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteCode ;
+    rdfs:range fessi:DisposalOption .
+fessi:wasteCodeDisposalOptionFRAUAS a owl:ObjectProperty ;
+    rdfs:domain fessi:WasteCode ;
+    rdfs:range fessi:DisposalOption .
 
 # Relationship properties: carried by statements of the object property.
 # In the data: an RDF 1.2 annotation on the statement, s p o {| q v |} .
 # The statement s p o itself is always asserted.
-fessi:hasFee map:edgeProperty fessi:capacity , fessi:service , fessi:containerKind , fessi:note .
-fessi:disposalRoute map:edgeProperty fessi:scope , fessi:organisationUnit , fessi:additionalInfo , fessi:note .
+fessi:wasteTypeDisposalOption map:edgeProperty fessi:routeNote .
+fessi:wasteCodeDisposalOptionFrankfurt map:edgeProperty fessi:routeNote .
+fessi:wasteCodeDisposalOptionFRAUAS map:edgeProperty fessi:routeNote .
 # What is declared for such a property (datatype, required, allowed values), per pattern:
-#   fessi:ContainerType fessi:hasFee fessi:Fee   capacity: quantity; service: string; containerKind: string; note: string
-#   fessi:WasteType fessi:disposalRoute fessi:Facility | fessi:ContainerType | fessi:CollectionService   scope: string; organisationUnit: string; additionalInfo: string; note: string
+#   fessi:WasteType fessi:wasteTypeDisposalOption fessi:DisposalOption   routeNote: string
+#   fessi:WasteCode fessi:wasteCodeDisposalOptionFrankfurt fessi:DisposalOption   routeNote: string
+#   fessi:WasteCode fessi:wasteCodeDisposalOptionFRAUAS fessi:DisposalOption   routeNote: string
 
 # Keys: one per uniqueness constraint
+fessi:Document owl:hasKey ( fessi:title ) .
+fessi:WasteGroup owl:hasKey ( fessi:name ) .
 fessi:WasteType owl:hasKey ( fessi:name ) .
 fessi:WasteCode owl:hasKey ( fessi:code ) .
-fessi:Facility owl:hasKey ( fessi:name ) .
-fessi:ContainerType owl:hasKey ( fessi:name ) .
-fessi:CollectionService owl:hasKey ( fessi:name ) .
-fessi:Fee owl:hasKey ( fessi:label ) .
+fessi:DisposalOption owl:hasKey ( fessi:name ) .
 fessi:Product owl:hasKey ( fessi:barcode ) .
+fessi:Fee owl:hasKey ( fessi:feeId ) .
+fessi:LegalProvision owl:hasKey ( fessi:provisionId ) .
 
 # Shapes: the exact relationship patterns, per source class; and what is declared for a property with values
+fessi:DocumentShape a sh:NodeShape ;
+    sh:targetClass fessi:Document ;
+    sh:property [ sh:path fessi:title ; sh:datatype xsd:string ; sh:minCount 1 ] ;
+    sh:property [ sh:path fessi:publisher ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:appliesTo ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:part ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:documentType ; sh:datatype xsd:string ] .
+fessi:WasteGroupShape a sh:NodeShape ;
+    sh:targetClass fessi:WasteGroup ;
+    sh:property [ sh:path fessi:name ; sh:datatype xsd:string ; sh:minCount 1 ] ;
+    sh:property [ sh:path fessi:description ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:notes ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:wasteGroupDocument ; sh:class fessi:Document ; sh:maxCount 1 ] .
 fessi:WasteTypeShape a sh:NodeShape ;
     sh:targetClass fessi:WasteType ;
     sh:property [ sh:path fessi:name ; sh:datatype xsd:string ; sh:minCount 1 ] ;
-    sh:property [ sh:path fessi:description ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:hazardous ; sh:datatype xsd:boolean ] ;
-    sh:property [ sh:path fessi:note ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:hasDeliveryFee ; sh:class fessi:Fee ] ;
-    sh:property [ sh:path fessi:disposalRoute ; sh:or ( [ sh:class fessi:Facility ] [ sh:class fessi:ContainerType ] [ sh:class fessi:CollectionService ] ) ] ;
-    sh:property [ sh:path fessi:hasWasteCode ; sh:class fessi:WasteCode ] .
+    sh:property [ sh:path fessi:notes ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:additionalInfo ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:wasteTypeDocument ; sh:class fessi:Document ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fessi:wasteTypeDisposalOption ; sh:class fessi:DisposalOption ] .
 fessi:WasteCodeShape a sh:NodeShape ;
     sh:targetClass fessi:WasteCode ;
     sh:property [ sh:path fessi:code ; sh:datatype xsd:string ; sh:minCount 1 ] ;
-    sh:property [ sh:path fessi:designation ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:hazardous ; sh:datatype xsd:boolean ] .
-fessi:FacilityShape a sh:NodeShape ;
-    sh:targetClass fessi:Facility ;
+    sh:property [ sh:path fessi:description ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:hazardous ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path fessi:level1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:level2 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:level3 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:status ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:disposalRouteFrankfurt ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:disposalRouteFRAUAS ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:notes ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:wasteCodeDocument ; sh:class fessi:Document ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fessi:wasteCodeWasteType ; sh:class fessi:WasteType ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fessi:wasteCodeDisposalOptionFrankfurt ; sh:class fessi:DisposalOption ] ;
+    sh:property [ sh:path fessi:wasteCodeDisposalOptionFRAUAS ; sh:class fessi:DisposalOption ] .
+fessi:DisposalOptionShape a sh:NodeShape ;
+    sh:targetClass fessi:DisposalOption ;
     sh:property [ sh:path fessi:name ; sh:datatype xsd:string ; sh:minCount 1 ] ;
+    sh:property [ sh:path fessi:category ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:address ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:openingHours ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:contact ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:additionalInfo ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:link ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:facilityType ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:operator ; sh:datatype xsd:string ] .
-fessi:ContainerTypeShape a sh:NodeShape ;
-    sh:targetClass fessi:ContainerType ;
-    sh:property [ sh:path fessi:name ; sh:datatype xsd:string ; sh:minCount 1 ] ;
-    sh:property [ sh:path fessi:bodyColour ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:lidColour ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:color ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:offeredSizes ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:emptyingInterval ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:capacity ; sh:datatype map:quantity ] ;
-    sh:property [ sh:path fessi:acceptedItems ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:feeNote ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:allowedItems ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:excludedItems ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:operator ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:orderNote ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:note ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:hasFee ; sh:class fessi:Fee ] .
-fessi:CollectionServiceShape a sh:NodeShape ;
-    sh:targetClass fessi:CollectionService ;
-    sh:property [ sh:path fessi:name ; sh:datatype xsd:string ; sh:minCount 1 ] ;
-    sh:property [ sh:path fessi:description ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:note ; sh:datatype xsd:string ] .
-fessi:FeeShape a sh:NodeShape ;
-    sh:targetClass fessi:Fee ;
-    sh:property [ sh:path fessi:label ; sh:datatype xsd:string ; sh:minCount 1 ] ;
-    sh:property [ sh:path fessi:amount ; sh:datatype map:quantity ; sh:minCount 1 ] ;
-    sh:property [ sh:path fessi:condition ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:note ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:validFrom ; sh:datatype xsd:date ] ;
-    sh:property [ sh:path fessi:validUntil ; sh:datatype xsd:date ] ;
-    sh:property [ sh:path fessi:appliesAt ; sh:class fessi:Facility ] .
+    sh:property [ sh:path fessi:notes ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:disposalOptionDocument ; sh:class fessi:Document ; sh:maxCount 1 ] .
 fessi:ProductShape a sh:NodeShape ;
     sh:targetClass fessi:Product ;
     sh:property [ sh:path fessi:barcode ; sh:datatype xsd:string ; sh:minCount 1 ] ;
     sh:property [ sh:path fessi:productName ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:brand ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:quantity ; sh:datatype map:quantity ] ;
-    sh:property [ sh:path fessi:category ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:productNameDe ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:brands ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:quantity ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:categories ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:categoryTag ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:packaging ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:label ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:packagingTag ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:packagingMaterialTag ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:packagingComponent ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:labels ; sh:datatype xsd:string ] ;
     sh:property [ sh:path fessi:imageUrl ; sh:datatype xsd:string ] ;
-    sh:property [ sh:path fessi:sourceApi ; sh:datatype xsd:string ] .
+    sh:property [ sh:path fessi:found ; sh:datatype xsd:boolean ] ;
+    sh:property [ sh:path fessi:sourceApi ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:productDocument ; sh:class fessi:Document ; sh:maxCount 1 ] .
+fessi:FeeShape a sh:NodeShape ;
+    sh:targetClass fessi:Fee ;
+    sh:property [ sh:path fessi:feeId ; sh:datatype xsd:string ; sh:minCount 1 ] ;
+    sh:property [ sh:path fessi:label ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:feeType ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:amount ; sh:datatype xsd:decimal ] ;
+    sh:property [ sh:path fessi:unit ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:basis ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:conditions ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:variant ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:containerSizeLiters ; sh:datatype xsd:integer ] ;
+    sh:property [ sh:path fessi:containerKind ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:containerSizeClass ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:wasteGroupName ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:facilityScope ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:distanceCondition ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:stepCondition ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:documentSection ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:validFrom ; sh:datatype xsd:date ] ;
+    sh:property [ sh:path fessi:notes ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:feeWasteGroup ; sh:class fessi:WasteGroup ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fessi:feeDisposalOption ; sh:class fessi:DisposalOption ; sh:maxCount 1 ] ;
+    sh:property [ sh:path fessi:feeDocument ; sh:class fessi:Document ; sh:maxCount 1 ] .
+fessi:LegalProvisionShape a sh:NodeShape ;
+    sh:targetClass fessi:LegalProvision ;
+    sh:property [ sh:path fessi:provisionId ; sh:datatype xsd:string ; sh:minCount 1 ] ;
+    sh:property [ sh:path fessi:documentTitle ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:section ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:heading ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:text ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:notes ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path fessi:legalProvisionDocument ; sh:class fessi:Document ; sh:maxCount 1 ] .

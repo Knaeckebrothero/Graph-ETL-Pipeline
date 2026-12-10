@@ -13,10 +13,10 @@ Four schemas, two database types, three replications: 24 cells, in [`cells.main.
 | S4 curated | `pilot-a0-s4-pg-r1`, `-r2`, `-r3` | `pilot-a0-s4-rdf-r1`, `-r2`, `-r3` |
 | S3 flat | `pilot-a0-s3-pg-r1`, `-r2`, `-r3` | `pilot-a0-s3-rdf-r1`, `-r2`, `-r3` |
 | S1 raw triples | `pilot-a0-s1-pg-r1`, `-r2`, `-r3` | `pilot-a0-s1-rdf-r1`, `-r2`, `-r3` |
-| S2 induced | `pilot-a0-s2-pg-r1`, `-r2`, `-r3` (off) | `pilot-a0-s2-rdf-r1`, `-r2`, `-r3` (off) |
+| S2 induced | `pilot-a0-s2-pg-r1`, `-r2`, `-r3` | `pilot-a0-s2-rdf-r1`, `-r2`, `-r3` |
 
 - **Names.** `pilot-` is the bundle's prefix (the bundle refuses any other), `a0` the agent, then schema, database type and replication.
-- **The six S2 cells are switched off.** The S2 declaration in the repository is the pilot's rehearsal reply, not the schema that counts. They are switched on (`"enabled": true`) once the induction run under the hashed text has given that schema.
+- **The six S2 cells** run on the schema of the induction of 10 December 2026 (`schemas/treatments/S2-induced/`); until that day they were switched off.
 - **Ports** of the cells' tool wrappers: 28201 to 28254, one per cell, as in the file.
 - **Not in this file:** the cells of Thesis B. Its draft (`cfb9a7d`) names its own agent configuration per cell, which the driver does not read yet.
 
@@ -42,8 +42,8 @@ SRW_SETUP_TOKEN=... python3 experiments/harness/lane/setup_cells.py --host 10.42
 
 # round 1; rounds 2 and 3 the same with -r2 and -r3
 python3 experiments/harness/lane/drive.py --label a0-r1 --units main --cells \
-  pilot-a0-s4-pg-r1 pilot-a0-s3-pg-r1 pilot-a0-s1-pg-r1 \
-  pilot-a0-s4-rdf-r1 pilot-a0-s3-rdf-r1 pilot-a0-s1-rdf-r1
+  pilot-a0-s4-pg-r1 pilot-a0-s3-pg-r1 pilot-a0-s1-pg-r1 pilot-a0-s2-pg-r1 \
+  pilot-a0-s4-rdf-r1 pilot-a0-s3-rdf-r1 pilot-a0-s1-rdf-r1 pilot-a0-s2-rdf-r1
 ```
 
 A pass that was interrupted goes on with `drive.py --resume <run id>`; stopping a pass is described at the top of `drive.py`.

@@ -1,13 +1,34 @@
 {
   "classes": [
     {
-      "name": "WasteType",
+      "name": "Document",
+      "identifier": "title",
+      "properties": [
+        {"name": "title", "datatype": "string", "required": true, "values": null},
+        {"name": "publisher", "datatype": "string", "required": false, "values": null},
+        {"name": "appliesTo", "datatype": "string", "required": false, "values": null},
+        {"name": "part", "datatype": "string", "required": false, "values": null},
+        {"name": "documentType", "datatype": "string", "required": false, "values": null}
+      ],
+      "key": ["title"]
+    },
+    {
+      "name": "WasteGroup",
       "identifier": "name",
       "properties": [
         {"name": "name", "datatype": "string", "required": true, "values": null},
         {"name": "description", "datatype": "string", "required": false, "values": null},
-        {"name": "hazardous", "datatype": "boolean", "required": false, "values": null},
-        {"name": "note", "datatype": "string", "required": false, "values": null}
+        {"name": "notes", "datatype": "string", "required": false, "values": null}
+      ],
+      "key": ["name"]
+    },
+    {
+      "name": "WasteType",
+      "identifier": "name",
+      "properties": [
+        {"name": "name", "datatype": "string", "required": true, "values": null},
+        {"name": "notes", "datatype": "string", "required": false, "values": null},
+        {"name": "additionalInfo", "datatype": "string", "required": false, "values": null}
       ],
       "key": ["name"]
     },
@@ -16,65 +37,40 @@
       "identifier": "code",
       "properties": [
         {"name": "code", "datatype": "string", "required": true, "values": null},
-        {"name": "designation", "datatype": "string", "required": false, "values": null},
-        {"name": "hazardous", "datatype": "boolean", "required": false, "values": null}
+        {"name": "description", "datatype": "string", "required": false, "values": null},
+        {"name": "hazardous", "datatype": "boolean", "required": false, "values": null},
+        {"name": "level1", "datatype": "string", "required": false, "values": null},
+        {"name": "level2", "datatype": "string", "required": false, "values": null},
+        {"name": "level3", "datatype": "string", "required": false, "values": null},
+        {"name": "status", "datatype": "string", "required": false, "values": null},
+        {"name": "disposalRouteFrankfurt", "datatype": "string", "required": false, "values": null},
+        {"name": "disposalRouteFRAUAS", "datatype": "string", "required": false, "values": null},
+        {"name": "notes", "datatype": "string", "required": false, "values": null}
       ],
       "key": ["code"]
     },
     {
-      "name": "Facility",
+      "name": "DisposalOption",
       "identifier": "name",
       "properties": [
         {"name": "name", "datatype": "string", "required": true, "values": null},
+        {"name": "category", "datatype": "string", "required": false, "values": null},
         {"name": "address", "datatype": "string", "required": false, "values": null},
         {"name": "openingHours", "datatype": "string", "required": false, "values": null},
         {"name": "contact", "datatype": "string", "required": false, "values": null},
         {"name": "additionalInfo", "datatype": "string", "required": false, "values": null},
         {"name": "link", "datatype": "string", "required": false, "values": null},
-        {"name": "facilityType", "datatype": "string", "required": false, "values": null},
-        {"name": "operator", "datatype": "string", "required": false, "values": null}
-      ],
-      "key": ["name"]
-    },
-    {
-      "name": "ContainerType",
-      "identifier": "name",
-      "properties": [
-        {"name": "name", "datatype": "string", "required": true, "values": null},
-        {"name": "bodyColour", "datatype": "string", "required": false, "values": null},
-        {"name": "lidColour", "datatype": "string", "required": false, "values": null},
+        {"name": "color", "datatype": "string", "required": false, "values": null},
+        {"name": "offeredSizes", "datatype": "string", "required": false, "values": null},
         {"name": "emptyingInterval", "datatype": "string", "required": false, "values": null},
-        {"name": "capacity", "datatype": "quantity", "required": false, "values": null},
-        {"name": "acceptedItems", "datatype": "string", "required": false, "values": null},
+        {"name": "feeNote", "datatype": "string", "required": false, "values": null},
+        {"name": "allowedItems", "datatype": "string", "required": false, "values": null},
         {"name": "excludedItems", "datatype": "string", "required": false, "values": null},
-        {"name": "operator", "datatype": "string", "required": false, "values": null},
         {"name": "orderNote", "datatype": "string", "required": false, "values": null},
-        {"name": "note", "datatype": "string", "required": false, "values": null}
-      ],
-      "key": ["name"]
-    },
-    {
-      "name": "CollectionService",
-      "identifier": "name",
-      "properties": [
-        {"name": "name", "datatype": "string", "required": true, "values": null},
-        {"name": "description", "datatype": "string", "required": false, "values": null},
-        {"name": "note", "datatype": "string", "required": false, "values": null}
-      ],
-      "key": ["name"]
-    },
-    {
-      "name": "Fee",
-      "identifier": "label",
-      "properties": [
-        {"name": "label", "datatype": "string", "required": true, "values": null},
-        {"name": "amount", "datatype": "quantity", "required": true, "values": null},
-        {"name": "condition", "datatype": "string", "required": false, "values": null},
-        {"name": "note", "datatype": "string", "required": false, "values": null},
         {"name": "validFrom", "datatype": "date", "required": false, "values": null},
-        {"name": "validUntil", "datatype": "date", "required": false, "values": null}
+        {"name": "notes", "datatype": "string", "required": false, "values": null}
       ],
-      "key": ["label"]
+      "key": ["name"]
     },
     {
       "name": "Product",
@@ -82,62 +78,158 @@
       "properties": [
         {"name": "barcode", "datatype": "string", "required": true, "values": null},
         {"name": "productName", "datatype": "string", "required": false, "values": null},
-        {"name": "brand", "datatype": "string", "required": false, "values": null},
-        {"name": "quantity", "datatype": "quantity", "required": false, "values": null},
-        {"name": "category", "datatype": "string", "required": false, "values": null},
+        {"name": "productNameDe", "datatype": "string", "required": false, "values": null},
+        {"name": "brands", "datatype": "string", "required": false, "values": null},
+        {"name": "quantity", "datatype": "string", "required": false, "values": null},
+        {"name": "categories", "datatype": "string", "required": false, "values": null},
+        {"name": "categoryTag", "datatype": "string", "required": false, "values": null},
         {"name": "packaging", "datatype": "string", "required": false, "values": null},
-        {"name": "label", "datatype": "string", "required": false, "values": null},
+        {"name": "packagingTag", "datatype": "string", "required": false, "values": null},
+        {"name": "packagingMaterialTag", "datatype": "string", "required": false, "values": null},
+        {"name": "packagingComponent", "datatype": "string", "required": false, "values": null},
+        {"name": "labels", "datatype": "string", "required": false, "values": null},
         {"name": "imageUrl", "datatype": "string", "required": false, "values": null},
+        {"name": "found", "datatype": "boolean", "required": false, "values": null},
         {"name": "sourceApi", "datatype": "string", "required": false, "values": null}
       ],
       "key": ["barcode"]
+    },
+    {
+      "name": "Fee",
+      "identifier": "feeId",
+      "properties": [
+        {"name": "feeId", "datatype": "string", "required": true, "values": null},
+        {"name": "label", "datatype": "string", "required": false, "values": null},
+        {"name": "feeType", "datatype": "string", "required": false, "values": null},
+        {"name": "amount", "datatype": "decimal", "required": false, "values": null},
+        {"name": "unit", "datatype": "string", "required": false, "values": null},
+        {"name": "basis", "datatype": "string", "required": false, "values": null},
+        {"name": "conditions", "datatype": "string", "required": false, "values": null},
+        {"name": "variant", "datatype": "string", "required": false, "values": null},
+        {"name": "containerSizeLiters", "datatype": "integer", "required": false, "values": null},
+        {"name": "containerKind", "datatype": "string", "required": false, "values": null},
+        {"name": "containerSizeClass", "datatype": "string", "required": false, "values": null},
+        {"name": "wasteGroupName", "datatype": "string", "required": false, "values": null},
+        {"name": "facilityScope", "datatype": "string", "required": false, "values": null},
+        {"name": "distanceCondition", "datatype": "string", "required": false, "values": null},
+        {"name": "stepCondition", "datatype": "string", "required": false, "values": null},
+        {"name": "documentSection", "datatype": "string", "required": false, "values": null},
+        {"name": "validFrom", "datatype": "date", "required": false, "values": null},
+        {"name": "notes", "datatype": "string", "required": false, "values": null}
+      ],
+      "key": ["feeId"]
+    },
+    {
+      "name": "LegalProvision",
+      "identifier": "provisionId",
+      "properties": [
+        {"name": "provisionId", "datatype": "string", "required": true, "values": null},
+        {"name": "documentTitle", "datatype": "string", "required": false, "values": null},
+        {"name": "section", "datatype": "string", "required": false, "values": null},
+        {"name": "heading", "datatype": "string", "required": false, "values": null},
+        {"name": "text", "datatype": "string", "required": false, "values": null},
+        {"name": "notes", "datatype": "string", "required": false, "values": null}
+      ],
+      "key": ["provisionId"]
     }
   ],
   "object_properties": [
     {
-      "name": "hasDeliveryFee",
-      "domain": "WasteType",
-      "range": ["Fee"],
-      "at_most_one": false,
-      "annotations": []
-    },
-    {
-      "name": "hasFee",
-      "domain": "ContainerType",
-      "range": ["Fee"],
-      "at_most_one": false,
-      "annotations": [
-        {"name": "capacity", "datatype": "quantity", "required": false, "values": null},
-        {"name": "service", "datatype": "string", "required": false, "values": null},
-        {"name": "containerKind", "datatype": "string", "required": false, "values": null},
-        {"name": "note", "datatype": "string", "required": false, "values": null}
-      ]
-    },
-    {
-      "name": "disposalRoute",
-      "domain": "WasteType",
-      "range": ["Facility", "ContainerType", "CollectionService"],
-      "at_most_one": false,
-      "annotations": [
-        {"name": "scope", "datatype": "string", "required": false, "values": null},
-        {"name": "organisationUnit", "datatype": "string", "required": false, "values": null},
-        {"name": "additionalInfo", "datatype": "string", "required": false, "values": null},
-        {"name": "note", "datatype": "string", "required": false, "values": null}
-      ]
-    },
-    {
-      "name": "hasWasteCode",
-      "domain": "WasteType",
-      "range": ["WasteCode"],
-      "at_most_one": false,
-      "annotations": []
-    },
-    {
-      "name": "appliesAt",
+      "name": "feeWasteGroup",
       "domain": "Fee",
-      "range": ["Facility"],
-      "at_most_one": false,
+      "range": ["WasteGroup"],
+      "at_most_one": true,
       "annotations": []
+    },
+    {
+      "name": "feeDisposalOption",
+      "domain": "Fee",
+      "range": ["DisposalOption"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "feeDocument",
+      "domain": "Fee",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "wasteGroupDocument",
+      "domain": "WasteGroup",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "wasteTypeDocument",
+      "domain": "WasteType",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "wasteCodeDocument",
+      "domain": "WasteCode",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "disposalOptionDocument",
+      "domain": "DisposalOption",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "productDocument",
+      "domain": "Product",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "legalProvisionDocument",
+      "domain": "LegalProvision",
+      "range": ["Document"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "wasteTypeDisposalOption",
+      "domain": "WasteType",
+      "range": ["DisposalOption"],
+      "at_most_one": false,
+      "annotations": [
+        {"name": "routeNote", "datatype": "string", "required": false, "values": null}
+      ]
+    },
+    {
+      "name": "wasteCodeWasteType",
+      "domain": "WasteCode",
+      "range": ["WasteType"],
+      "at_most_one": true,
+      "annotations": []
+    },
+    {
+      "name": "wasteCodeDisposalOptionFrankfurt",
+      "domain": "WasteCode",
+      "range": ["DisposalOption"],
+      "at_most_one": false,
+      "annotations": [
+        {"name": "routeNote", "datatype": "string", "required": false, "values": null}
+      ]
+    },
+    {
+      "name": "wasteCodeDisposalOptionFRAUAS",
+      "domain": "WasteCode",
+      "range": ["DisposalOption"],
+      "at_most_one": false,
+      "annotations": [
+        {"name": "routeNote", "datatype": "string", "required": false, "values": null}
+      ]
     }
   ]
 }

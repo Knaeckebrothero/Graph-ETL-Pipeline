@@ -2,24 +2,33 @@ Schema S2 for RDF, version 0.2, as declared.
 Namespace of the classes and properties, written below with the prefix fessi: <https://fessi.example/schema/s2#>
 Namespace for the IRIs of the entities you create: <https://fessi.example/data/>
 
-Classes (7):
-fessi:WasteType, fessi:WasteCode, fessi:Facility, fessi:ContainerType, fessi:CollectionService, fessi:Fee, fessi:Product
+Classes (8):
+fessi:Document, fessi:WasteGroup, fessi:WasteType, fessi:WasteCode, fessi:DisposalOption, fessi:Product, fessi:Fee, fessi:LegalProvision
 
 Properties (class, then its properties; a property marked * is unique, see the constraints; in square brackets what is declared for a property: identifier (its value identifies the entity), its datatype, required, and after "one of" its allowed values):
-- fessi:WasteType: fessi:name* [identifier, string, required], fessi:description [string], fessi:hazardous [boolean], fessi:note [string]
-- fessi:WasteCode: fessi:code* [identifier, string, required], fessi:designation [string], fessi:hazardous [boolean]
-- fessi:Facility: fessi:name* [identifier, string, required], fessi:address [string], fessi:openingHours [string], fessi:contact [string], fessi:additionalInfo [string], fessi:link [string], fessi:facilityType [string], fessi:operator [string]
-- fessi:ContainerType: fessi:name* [identifier, string, required], fessi:bodyColour [string], fessi:lidColour [string], fessi:emptyingInterval [string], fessi:capacity [quantity], fessi:acceptedItems [string], fessi:excludedItems [string], fessi:operator [string], fessi:orderNote [string], fessi:note [string]
-- fessi:CollectionService: fessi:name* [identifier, string, required], fessi:description [string], fessi:note [string]
-- fessi:Fee: fessi:label* [identifier, string, required], fessi:amount [quantity, required], fessi:condition [string], fessi:note [string], fessi:validFrom [date], fessi:validUntil [date]
-- fessi:Product: fessi:barcode* [identifier, string, required], fessi:productName [string], fessi:brand [string], fessi:quantity [quantity], fessi:category [string], fessi:packaging [string], fessi:label [string], fessi:imageUrl [string], fessi:sourceApi [string]
+- fessi:Document: fessi:title* [identifier, string, required], fessi:publisher [string], fessi:appliesTo [string], fessi:part [string], fessi:documentType [string]
+- fessi:WasteGroup: fessi:name* [identifier, string, required], fessi:description [string], fessi:notes [string]
+- fessi:WasteType: fessi:name* [identifier, string, required], fessi:notes [string], fessi:additionalInfo [string]
+- fessi:WasteCode: fessi:code* [identifier, string, required], fessi:description [string], fessi:hazardous [boolean], fessi:level1 [string], fessi:level2 [string], fessi:level3 [string], fessi:status [string], fessi:disposalRouteFrankfurt [string], fessi:disposalRouteFRAUAS [string], fessi:notes [string]
+- fessi:DisposalOption: fessi:name* [identifier, string, required], fessi:category [string], fessi:address [string], fessi:openingHours [string], fessi:contact [string], fessi:additionalInfo [string], fessi:link [string], fessi:color [string], fessi:offeredSizes [string], fessi:emptyingInterval [string], fessi:feeNote [string], fessi:allowedItems [string], fessi:excludedItems [string], fessi:orderNote [string], fessi:validFrom [date], fessi:notes [string]
+- fessi:Product: fessi:barcode* [identifier, string, required], fessi:productName [string], fessi:productNameDe [string], fessi:brands [string], fessi:quantity [string], fessi:categories [string], fessi:categoryTag [string], fessi:packaging [string], fessi:packagingTag [string], fessi:packagingMaterialTag [string], fessi:packagingComponent [string], fessi:labels [string], fessi:imageUrl [string], fessi:found [boolean], fessi:sourceApi [string]
+- fessi:Fee: fessi:feeId* [identifier, string, required], fessi:label [string], fessi:feeType [string], fessi:amount [decimal], fessi:unit [string], fessi:basis [string], fessi:conditions [string], fessi:variant [string], fessi:containerSizeLiters [integer], fessi:containerKind [string], fessi:containerSizeClass [string], fessi:wasteGroupName [string], fessi:facilityScope [string], fessi:distanceCondition [string], fessi:stepCondition [string], fessi:documentSection [string], fessi:validFrom [date], fessi:notes [string]
+- fessi:LegalProvision: fessi:provisionId* [identifier, string, required], fessi:documentTitle [string], fessi:section [string], fessi:heading [string], fessi:text [string], fessi:notes [string]
 
-Relations (5 patterns of 5 properties, as subject class, property, object class; in braces the properties a relation of that kind carries as an annotation):
-- fessi:WasteType fessi:hasDeliveryFee fessi:Fee
-- fessi:ContainerType fessi:hasFee fessi:Fee {| fessi:capacity [quantity], fessi:service [string], fessi:containerKind [string], fessi:note [string] |}
-- fessi:WasteType fessi:disposalRoute (fessi:Facility or fessi:ContainerType or fessi:CollectionService) {| fessi:scope [string], fessi:organisationUnit [string], fessi:additionalInfo [string], fessi:note [string] |}
-- fessi:WasteType fessi:hasWasteCode fessi:WasteCode
-- fessi:Fee fessi:appliesAt fessi:Facility
+Relations (13 patterns of 13 properties, as subject class, property, object class; in braces the properties a relation of that kind carries as an annotation; a pattern followed by "at most one" allows an entity to be the subject of only one relation of that pattern):
+- fessi:Fee fessi:feeWasteGroup fessi:WasteGroup, at most one
+- fessi:Fee fessi:feeDisposalOption fessi:DisposalOption, at most one
+- fessi:Fee fessi:feeDocument fessi:Document, at most one
+- fessi:WasteGroup fessi:wasteGroupDocument fessi:Document, at most one
+- fessi:WasteType fessi:wasteTypeDocument fessi:Document, at most one
+- fessi:WasteCode fessi:wasteCodeDocument fessi:Document, at most one
+- fessi:DisposalOption fessi:disposalOptionDocument fessi:Document, at most one
+- fessi:Product fessi:productDocument fessi:Document, at most one
+- fessi:LegalProvision fessi:legalProvisionDocument fessi:Document, at most one
+- fessi:WasteType fessi:wasteTypeDisposalOption fessi:DisposalOption {| fessi:routeNote [string] |}
+- fessi:WasteCode fessi:wasteCodeWasteType fessi:WasteType, at most one
+- fessi:WasteCode fessi:wasteCodeDisposalOptionFrankfurt fessi:DisposalOption {| fessi:routeNote [string] |}
+- fessi:WasteCode fessi:wasteCodeDisposalOptionFRAUAS fessi:DisposalOption {| fessi:routeNote [string] |}
 A value on a relation is written as an annotation on its triple: s p o {| q v |} .
 
 Constraints:
@@ -27,9 +36,9 @@ Constraints:
 - Required properties: an entity carries a value for every property of its class marked required, and a relation for every property of its pattern marked required. A write that breaks this is rejected.
 - Datatypes: the value of a property is a value of the datatype named in its brackets; a quantity is a number with a unit of measure. A write that breaks this is rejected.
 - Uniqueness: two entities of one class never share a value of a property marked *. A write that breaks this is rejected.
-- Cardinality: none declared.
+- Cardinality: an entity is the subject of at most one relation of a pattern followed by "at most one". A write that breaks this is rejected.
 - Endpoints: closed list. A relation whose property and end classes match no line above is rejected.
 - Closed value lists: none declared.
 - Other properties: open lists. A property that is not named above is accepted.
 
-Counts: 7 classes, 5 relation properties, 5 relation patterns, 7 uniqueness constraints.
+Counts: 8 classes, 13 relation properties, 13 relation patterns, 8 uniqueness constraints.
