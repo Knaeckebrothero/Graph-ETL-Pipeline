@@ -17,8 +17,8 @@ python schemas/treatments/derive.py --check   # fail if a file on disk differs f
 |---|---|---|---|
 | **S1** raw triples | [`S1-raw-triples/pg/schema.cql`](S1-raw-triples/pg/schema.cql): a generic pattern, no statement | no schema file, by definition | rules decided |
 | **S2** induced | [`S2-induced/pg/schema.cql`](S2-induced/pg/schema.cql): 12 node types, 13 relationship patterns | [`S2-induced/rdf/schema.ttl`](S2-induced/rdf/schema.ttl): 7 classes, 5 object properties | **rehearsal reply of 24 November 2026 from the pilot, not the schema that counts.** It is replaced by the induction under the hashed text; made from the reply by Rule 6 |
-| **S3** flat | [`S3-flat/pg/schema.cql`](S3-flat/pg/schema.cql) | [`S3-flat/rdf/schema.ttl`](S3-flat/rdf/schema.ttl) | rules decided; the RDF file is not yet reviewed |
-| **S4** curated, fessi v5.0 | [`S4-curated/pg/schema.cql`](S4-curated/pg/schema.cql): byte-identical copy of `../v5.0/schema.cql` | [`S4-curated/rdf/schema.ttl`](S4-curated/rdf/schema.ttl) | the copy is final; the RDF file is not yet reviewed |
+| **S3** flat | [`S3-flat/pg/schema.cql`](S3-flat/pg/schema.cql) | [`S3-flat/rdf/schema.ttl`](S3-flat/rdf/schema.ttl) | rules decided; the RDF file reviewed on 9 December 2026 |
+| **S4** curated, fessi v5.0 | [`S4-curated/pg/schema.cql`](S4-curated/pg/schema.cql): byte-identical copy of `../v5.0/schema.cql` | [`S4-curated/rdf/schema.ttl`](S4-curated/rdf/schema.ttl) | the copy is final; the RDF file reviewed on 9 December 2026 |
 
 | | Node types | Relationship types | Relationship patterns | Uniqueness constraints | Indexes |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ Nothing is added. A condition has no place in S3: a rule such as "empty goes to 
 - **Names** stay as in the Cypher file (`fessi:HAS_COMPONENT`, `fessi:is_hazardous`), so both arms use the same words.
 - **A property on a relationship** is written in the data as an RDF 1.2 annotation on the statement, `s p o {| q v |} .`, and the statement itself is always asserted. Only `HAS_COMPONENT {qty, weight_g}` has such properties. Fuseki 6.2.0 stores this form correctly; the other form loses the relationship, see [`../../deploy/harness/README.md`](../../deploy/harness/README.md).
 - **Namespaces:** `https://fessi.example/schema/s4#` and `.../s3#` for the terms, `https://fessi.example/mapping#` for `map:edgeProperty`. `fessi.example` is the final choice: a reserved name that never resolves.
-- **Namespace for data:** `https://fessi.example/data/`, the same in every RDF realisation (S1 to S4), so that the IRI of an entity does not carry the schema variant. It is the key `data_namespace` of the RDF declarations, and the description tells the agent to create its entities there. **A default set on 22 November 2026; the author has still to confirm it.**
+- **Namespace for data:** `https://fessi.example/data/`, the same in every RDF realisation (S1 to S4), so that the IRI of an entity does not carry the schema variant. It is the key `data_namespace` of the RDF declarations, and the description tells the agent to create its entities there. **Confirmed by the author on 9 December 2026** (a default since 22 November).
 - No datatype is declared, because the curated file declares none.
 
 ## Rule 4: raw triples (S1)
@@ -163,7 +163,7 @@ State on 24 November 2026: written for all eight realisations. The two S2 descri
 ## Still open
 
 1. **Write form.** Whether the agent hands structured items to the write tool or writes Cypher and SPARQL itself. In S1 this also decides whether an agent can leave the `Entity` and `Assertion` pattern.
-2. **Review.** The author has not yet read the two `.ttl` files.
-3. **Mappings.** The mapping from the benchmark's assertions into each realisation is due on 23 November. S3 and S4 name no place for scope, validity time, modality or priority; under Rule 5 these would be properties the schema does not name.
+2. ~~**Review.**~~ Done on 9 December 2026: a script confirmed that each `.ttl` file holds exactly what the property-graph declaration of its treatment holds (classes, properties with their classes, patterns, keys, properties on a relationship), and the author agreed the four choices behind them: names as in Cypher, a property on a relationship as an RDF 1.2 annotation, uniqueness as `owl:hasKey`, and the namespace for data.
+3. ~~**Mappings.**~~ Version 0.2 of 9 December 2026 for S1, S3 and S4 in [`../mappings/`](../mappings/), checked by the author; S2 after the induction. A statement that S3 or S4 can hold only through a property the schema does not name (Rule 5) is "storable only": outside coverage, but populated and queried (coverage decision BU-08, amended 9 December 2026).
 4. **Induced schemas.** Since 24 November the two S2 folders hold the rehearsal replies of the pilot (`deploy/pilot/run/induction/<arm>/attempt-1/reply.txt`, copied unchanged; both read as usable). They are there so that the two S2 cells can be tried, and they are replaced by the induction under the hashed text. Rule 6 was written and tested with invented replies; the author has to confirm the identifier rule, the plain-name rule and the strengths. Since validator 0.3.0 (25 November) Thesis B's validator enforces everything an induced schema can declare (table in Rule 6).
 5. **Designer.** The characterisation matrix needs an entry on who wrote rules 2 to 5.
