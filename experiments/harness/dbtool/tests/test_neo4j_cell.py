@@ -271,3 +271,85 @@ def test_other_things_to_look_at_land_in_the_same_file(cell):
     finally:
         cell.checker = original
     assert [w["kind"] for w in warnings(cell)] == ["unattributed_write", "checker_fault"]
+
+
+# ---------------------------------------------------------------------- write rule CS7: an exact copy
+
+IDENTIFYING = {"WasteItem": ["name", "uid"], "WasteStream": ["name", "uid"], "DisposalRule": ["uid"], "Entity": ["name"]}
+PAINT_CAN = "CREATE (w:WasteItem {name: 'Paint can', uid: 'wi-1'})"
+
+
+@pytest.fixture
+def knows(cell):
+    """The cell with the identifying properties of its node types, as the bundle hands them over."""
+    cell.store.identifying = IDENTIFYING
+    yield cell
+    cell.store.identifying = {}
+
+
+def test_an_exact_copy_is_not_stored_and_is_no_fault(knows):
+    assert knows.tool(PAINT_CAN)["status"] == "stored"
+    there = records(knows, "insert_attempt")[-1]["element_ids"]
+    seen = len(knows.test_checker.seen)
+    answer = knows.tool(PAINT_CAN)
+    assert answer["status"] == "already_present" and count(knows) == 1
+    assert answer["already_there"] == [{"id": there[0], "labels": ["WasteItem"],
+                                        "properties": {"name": "Paint can", "uid": "wi-1"}}]
+    assert len(knows.test_checker.seen) == seen                     # the checker was not asked
+    record = records(knows, "insert_attempt")[-1]
+    assert record["engine_result"] == "already_present" and record["accepted"]
+    assert record["validator_result"] == "pass" and record["element_ids"] == there
+
+
+def test_without_the_identifying_properties_a_copy_goes_to_the_checker_as_before(cell):
+    assert cell.tool(PAINT_CAN)["status"] == "stored"
+    assert cell.tool(PAINT_CAN)["status"] == "rejected"              # the stand-in checker: TS-unique
+
+
+def test_the_same_name_with_other_properties_is_not_a_repeat(knows):
+    assert knows.tool(PAINT_CAN)["status"] == "stored"
+    answer = knows.tool("CREATE (w:WasteItem {name: 'Paint can', uid: 'wi-1', synonyms: ['Farbdose']})")
+    assert answer["status"] == "rejected" and count(knows) == 1      # the checker's own rule, not a repeat
+
+
+def test_a_statement_with_a_copy_and_something_new_stores_nothing_and_uses_no_correction(knows):
+    assert knows.tool("CREATE (s:WasteStream {name: 'Hazardous waste', uid: 'ws-1'})")["status"] == "stored"
+    answer = knows.tool("CREATE (r:DisposalRule {uid: 'dr-1'})-[:ROUTES_TO]->"
+                        "(s:WasteStream {name: 'Hazardous waste', uid: 'ws-1'})")
+    assert answer["status"] == "already_present" and count(knows) == 1
+    assert [entry["labels"] for entry in answer["already_there"]] == [["WasteStream"]] and "rest" in answer["message"]
+    record = records(knows, "insert_attempt")[-1]
+    assert record["engine_result"] == "already_present" and not record["accepted"] and record["retry_index"] == 0
+    again = knows.tool("MATCH (s:WasteStream {uid: 'ws-1'}) CREATE (r:DisposalRule {uid: 'dr-1'})-[:ROUTES_TO]->(s)",
+                       item_id=answer["id"])
+    assert again["status"] == "stored" and count(knows) == 2
+    assert records(knows, "insert_attempt")[-1]["retry_index"] == 0  # the repeat used up no correction
+
+
+def test_a_repeated_relationship_between_the_same_two_nodes(knows):
+    assert knows.tool(RULE)["status"] == "stored"
+    answer = knows.tool("MATCH (r:DisposalRule {uid: 'dr-1'}), (s:WasteStream {uid: 'ws-1'}) CREATE (r)-[:ROUTES_TO]->(s)")
+    assert answer["status"] == "already_present" and count(knows, "()-[:ROUTES_TO]->()") == 1
+    assert [entry["type"] for entry in answer["already_there"]] == ["ROUTES_TO"]
+    # the same relationship with another property is not a repeat
+    other = knows.tool("MATCH (r:DisposalRule {uid: 'dr-1'}), (s:WasteStream {uid: 'ws-1'}) "
+                       "CREATE (r)-[:ROUTES_TO {city: 'Frankfurt'}]->(s)")
+    assert other["status"] == "stored" and count(knows, "()-[:ROUTES_TO]->()") == 2
+
+
+def test_a_whole_statement_created_twice_is_already_present(knows):
+    statement = "CREATE (w:WasteItem {name: 'Battery', uid: 'wi-2'})-[:HAS_RULE]->(r:DisposalRule {uid: 'dr-2'})"
+    assert knows.tool(statement)["status"] == "stored"
+    answer = knows.tool(statement)
+    assert answer["status"] == "already_present" and count(knows) == 2 and count(knows, "()-[:HAS_RULE]->()") == 1
+    assert len(answer["already_there"]) == 3 and records(knows, "insert_attempt")[-1]["accepted"]
+
+
+def test_nodes_without_an_identifying_value_are_never_repeats(knows):
+    assertion = "CREATE (a:Assertion {predicate: 'gilt in', value: 'Frankfurt'})"
+    assert knows.tool(assertion)["status"] == "stored" and knows.tool(assertion)["status"] == "stored"
+    assert count(knows) == 2
+    entity = "CREATE (e:Entity {name: 'Frankfurt'})"
+    assert knows.tool(entity)["status"] == "stored" and knows.tool(entity)["status"] == "already_present"
+    assert count(knows, "(e:Entity)") == 1
+

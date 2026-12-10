@@ -39,6 +39,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
+sys.path.insert(0, str(REPO / "experiments" / "harness"))
+from dbtool.declared import identifying_properties  # noqa: E402  (no store driver needed)
 RUN = HERE / "run"
 IMAGE = "localhost/pilot-dbtool"
 TOOL = "pilot-dbtool"
@@ -275,12 +277,16 @@ def tool_config(config: dict) -> dict:
 
 def cell_config(cell: dict) -> dict:
     common = {"realisation": cell["realisation"], "tool_key_env": cell["key_env"], "mode": cell.get("mode", "reject")}
-    if cell["arm"] == "pg":
-        return {"arm": "pg", "uri": f"bolt://{cell['store']}:7687", "user": "neo4j",
-                "password_env": "PILOT_NEO4J_PASSWORD", "database": "neo4j", **common}
-    # The schema's namespace is given here, from the declaration: inside the image the tool does not find the
-    # declarations where it looks for them in a checkout. Raw triples name none.
+    # What the tool needs from the declaration is given here: inside the image the tool does not find the
+    # declarations where it looks for them in a checkout.
     declared = json.loads((REPO / "schemas" / "treatments" / cell["realisation"] / "declaration.json").read_text(encoding="utf-8"))
+    if cell["arm"] == "pg":
+        # which properties identify an entity of a node type: with them the tool answers "already present" to
+        # an exact copy instead of storing it a second time (write rule CS7)
+        return {"arm": "pg", "uri": f"bolt://{cell['store']}:7687", "user": "neo4j",
+                "password_env": "PILOT_NEO4J_PASSWORD", "database": "neo4j",
+                "identifying": identifying_properties(declared), **common}
+    # The schema's namespace. Raw triples name none.
     return {"arm": "rdf", "endpoint": f"http://{cell['store']}:3030/{FUSEKI_DATASET}", "user": "admin",
             "password_env": "PILOT_FUSEKI_PASSWORD", "change_log": f"/logs/{cell['id']}/{FUSEKI_DATASET}.rdfp",
             **({"namespace": declared["namespace"]} if declared.get("namespace") else {}), **common}

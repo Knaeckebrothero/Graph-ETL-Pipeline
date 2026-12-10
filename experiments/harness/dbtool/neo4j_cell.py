@@ -25,6 +25,8 @@ from neo4j.exceptions import Neo4jError
 from neo4j.graph import Node, Path as GraphPath, Relationship
 from neo4j.spatial import Point
 
+from .declared import identifying_properties  # noqa: F401  (offered here too)
+
 TOKEN_KEY = "dbtool"
 
 # What the trigger sends. Trigger statements take no parameters of their own,
@@ -154,6 +156,13 @@ def is_empty(changes: dict) -> bool:
                 or changes["deleted"]["nodes"] or changes["deleted"]["relationships"])
 
 
+def is_whole_repeat(changes: dict, repeats: dict[str, str]) -> bool:
+    """True when everything the statement did was to create copies of what the graph holds."""
+    return (bool(repeats) and not changes["deleted"]["nodes"] and not changes["deleted"]["relationships"]
+            and all(item["change"] == "created" and item["key"] in repeats
+                    for item in (*changes["nodes"], *changes["relationships"])))
+
+
 # ---------------------------------------------------------------------- the graph as lines (snapshot)
 
 # A snapshot is the whole graph as text: one JSON object per node, then one per relationship, each group
@@ -243,7 +252,7 @@ def parse_lines(lines: Any) -> tuple[dict[str, dict], dict[str, dict]]:
 
 @dataclass
 class Outcome:
-    kind: str                                  # result | stored | unchanged | rejected | error | unchecked
+    kind: str                                  # result | stored | unchanged | repeat | rejected | error | unchecked
     rows: list[dict] = field(default_factory=list)
     truncated: bool = False
     changes: dict | None = None
@@ -254,6 +263,9 @@ class Outcome:
     error: str | None = None
     existing: list[str] = field(default_factory=list)           # nothing changed: ids of what was already there (RDF: the
                                                                 # triples written; property graph: what the statement returned)
+    repeats: dict[str, str] = field(default_factory=dict)       # repeat: what the statement would have created a second
+                                                                # time -> the element id of what the graph holds
+    whole: bool = False                                         # repeat: the statement did nothing else
 
 
 def returned_elements(value: Any, found: dict[str, None]) -> None:
@@ -281,14 +293,18 @@ class Pending:
     observations: list[dict] = field(default_factory=list)
     not_checkable: list[str] = field(default_factory=list)
     rejected: bool = False
+    repeats: dict[str, str] | None = None      # set by the hook when the statement repeats what the graph holds
 
 
 class Neo4jCell:
     arm = "pg"
 
     def __init__(self, cell_id: str, uri: str, user: str, password: str, database: str = "neo4j",
-                 max_rows: int = 200, timeout_s: float = 60.0):
+                 max_rows: int = 200, timeout_s: float = 60.0, identifying: dict[str, list[str]] | None = None):
         self.cell_id, self.database = cell_id, database
+        # node type -> the properties that identify an entity of it (identifying_properties); without it the
+        # cell cannot tell a repeat from a new entity and stores what the statement creates
+        self.identifying = identifying or {}
         self.max_rows, self.timeout_s = max_rows, timeout_s
         self.driver = GraphDatabase.driver(uri, auth=(user, password))
         self.pending: dict[str, Pending] = {}
@@ -395,6 +411,10 @@ class Neo4jCell:
                         tx.rollback()
         except Neo4jError as error:
             self.pending.pop(token, None)
+            if pending.repeats:
+                return Outcome("repeat", changes=pending.changes, repeats=pending.repeats,
+                               whole=is_whole_repeat(pending.changes or {}, pending.repeats),
+                               existing=list(dict.fromkeys(pending.repeats.values())))
             if pending.rejected:
                 return Outcome("rejected", changes=pending.changes, rejections=pending.rejections or [],
                                observations=pending.observations, not_checkable=pending.not_checkable)
@@ -430,6 +450,52 @@ class Neo4jCell:
                 "MATCH (n) WHERE elementId(n) IN $ids RETURN elementId(n) AS id "
                 "UNION MATCH ()-[r]->() WHERE elementId(r) IN $ids RETURN elementId(r) AS id", ids=ids)}
         return [element_id for element_id in ids if element_id in found]
+
+    def repeats(self, changes: dict) -> dict[str, str]:
+        """Of what the statement created, the elements that repeat exactly what the graph (committed) holds:
+        key of the created element -> element id of what is there (write rule CS7).
+
+        A node is a repeat when it carries an identifying value and the graph holds a node with the same labels
+        and the same properties. A relationship is a repeat when the graph holds one of the same type and with
+        the same properties between the same two nodes; an end that is itself a repeat stands for the node it
+        repeats. A node without an identifying value is never a repeat, and neither is anything with the same
+        name and other properties (where the schema calls that name unique, the checker rejects it). A value
+        the hook hands over in another form than the store keeps it (dates, times, points) never compares
+        equal, so such a node is not recognised as a repeat."""
+        if not self.identifying:
+            return {}
+        name = lambda text: "`" + text.replace("`", "``") + "`"
+        found: dict[str, str] = {}
+        created = {node["key"] for node in changes["nodes"] if node["change"] == "created"}
+        with self.driver.session(database=self.database) as session:
+            for node in changes["nodes"]:
+                properties, labels = node["properties"], node["labels"]
+                keys = [key for label in labels for key in self.identifying.get(label, ())
+                        if properties.get(key) not in (None, "")]
+                if node["change"] != "created" or not keys:
+                    continue
+                pattern = "".join(":" + name(label) for label in labels)
+                record = session.run(
+                    f"MATCH (m{pattern}) WHERE m.{name(keys[0])} = $value AND size(labels(m)) = $count "
+                    "AND properties(m) = $properties RETURN elementId(m) AS id LIMIT 1",
+                    value=properties[keys[0]], count=len(labels), properties=properties).single()
+                if record:
+                    found[node["key"]] = record["id"]
+            for relationship in changes["relationships"]:
+                if relationship["change"] != "created":
+                    continue
+                # an end the statement created is new unless it is a repeat; then it stands for what it repeats
+                ends = [found.get(relationship[side], None if relationship[side] in created else relationship[side])
+                        for side in ("from", "to")]
+                if None in ends:
+                    continue
+                record = session.run(
+                    f"MATCH (a)-[x:{name(relationship['type'])}]->(b) WHERE elementId(a) = $start AND elementId(b) = $end "
+                    "AND properties(x) = $properties RETURN elementId(x) AS id LIMIT 1",
+                    start=ends[0], end=ends[1], properties=relationship["properties"]).single()
+                if record:
+                    found[relationship["key"]] = record["id"]
+        return found
 
     def size(self) -> dict:
         """Nodes and relationships in the graph (committed). Read from the store's counts, so it is cheap."""

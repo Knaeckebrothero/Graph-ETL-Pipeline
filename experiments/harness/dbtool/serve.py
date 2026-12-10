@@ -41,8 +41,11 @@ def main() -> int:
             snapshot_dir=cell.get("snapshot_dir", config.get("snapshot_dir")))
         password = os.environ.get(cell.get("password_env", ""), cell.get("password", ""))
         if cell["arm"] == "pg":
+            # identifying: node type -> the properties that identify an entity of it; from the schema's
+            # declaration (neo4j_cell.identifying_properties). Without it no write is taken for a repeat.
             service.add_neo4j_cell(cell_id, cell["uri"], cell.get("user", "neo4j"), password,
-                                   database=cell.get("database", "neo4j"), **common)
+                                   database=cell.get("database", "neo4j"), identifying=cell.get("identifying"),
+                                   **common)
         elif cell["arm"] == "rdf":
             # endpoint: the dataset's address; change_log: the dataset's change log as this process reads it
             service.add_fuseki_cell(cell_id, cell["endpoint"], cell.get("user", "admin"), password,

@@ -328,6 +328,20 @@ class Cell:
             return {"status": "already_present", "id": item_id, "rows": outcome.rows,
                     "message": "The statement changed nothing: what it writes is already in the graph."}
 
+        if outcome.kind == "repeat":             # write rule CS7; no correction is used up
+            self.retries[key] = retry_index
+            attempt.update(validator_result="pass", engine_result="already_present", accepted=outcome.whole,
+                           element_ids=outcome.existing)
+            self.record("insert_attempt", changes=outcome.changes or {}, latency_ms=latency(), **attempt)
+            if outcome.whole:
+                message = "Nothing was stored: what the statement writes is already in the graph."
+            else:
+                message = ("Nothing of this statement was stored: part of what it writes is already in the graph, "
+                           "and storing it again would make a second copy. Send the rest again with this id and "
+                           "attach it to what is there.")
+            return {"status": "already_present", "id": item_id, "already_there": already_there(outcome),
+                    "message": message}
+
         changes = outcome.changes or {}
         if "triples" in changes:                 # RDF: a triple has no id, so it is named by the hash of its line
             element_ids = [triple_id(line) for line in changes["triples"]["added"]]
@@ -428,6 +442,13 @@ class Cell:
         pending.changes = changes
         if is_empty(changes):                           # created and removed again: nothing to check
             return {"reject": False, "message": ""}
+        # Write rule CS7: what repeats exactly what the graph holds is not stored a second time and is no fault.
+        # The store can only keep a statement whole or undo it whole, so a statement with a repeat is undone
+        # and the agent is told what is already there; the checker is not asked.
+        repeats = self.store.repeats(changes) if hasattr(self.store, "repeats") else {}
+        if repeats:
+            pending.repeats = repeats
+            return {"reject": True, "message": "already present"}
         self.store.statement_deleted = set(changes["deleted"]["relationships"])   # for lookup.relation_count
         try:
             verdict = self.judge(changes)
@@ -438,6 +459,19 @@ class Cell:
         if verdict.fault:
             return {"reject": True, "message": "The checker failed; nothing was stored."}
         return {"reject": pending.rejected, "message": checking.message(pending.rejections) if pending.rejected else ""}
+
+
+def already_there(outcome) -> list[dict]:
+    """What a repeat names to the agent: for every element the statement would have created a second time, the
+    element id of what the graph holds, with its labels and properties (a node) or its type (a relationship)."""
+    changes, out = outcome.changes or {}, []
+    for node in changes.get("nodes", []):
+        if node["key"] in outcome.repeats:
+            out.append({"id": outcome.repeats[node["key"]], "labels": node["labels"], "properties": node["properties"]})
+    for relationship in changes.get("relationships", []):
+        if relationship["key"] in outcome.repeats:
+            out.append({"id": outcome.repeats[relationship["key"]], "type": relationship["type"]})
+    return out
 
 
 def summarise(changes: dict) -> dict:
@@ -544,8 +578,10 @@ class Service:
     def add_neo4j_cell(self, cell_id: str, uri: str, user: str, password: str, database: str = "neo4j",
                        checker=None, mode: str = "reject", log_dir: Path | str = ".", realisation: str | None = None,
                        max_rows: int = 200, timeout_s: float = 60.0, warn_deleted: int = 25,
-                       tool_key: str = "", snapshot_dir: Path | str | None = None) -> Cell:
-        store = Neo4jCell(cell_id, uri, user, password, database, max_rows=max_rows, timeout_s=timeout_s)
+                       tool_key: str = "", snapshot_dir: Path | str | None = None,
+                       identifying: dict[str, list[str]] | None = None) -> Cell:
+        store = Neo4jCell(cell_id, uri, user, password, database, max_rows=max_rows, timeout_s=timeout_s,
+                          identifying=identifying)
         cell = self.cells[cell_id] = Cell(cell_id, store, checker or checking.NoChecker(), mode, Path(log_dir),
                                           realisation, warn_deleted=warn_deleted, tool_key=tool_key,
                                           snapshot_dir=snapshot_dir)
