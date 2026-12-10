@@ -2,7 +2,7 @@
 
 The three prompt templates of the main agent configuration (A0): construction, querying and schema induction. Thesis B's configurations copy them and change one documented thing each.
 
-**Status: draft 0.10 of 6 December 2026. Not frozen.** Draft 0.8 ran in the pilot; 0.9 added what the working folder offers (decided on 4 December, below), 0.10 says what "refused" means as the tool means it (decided on 6 December). No agent has run 0.9 or 0.10 yet; the first is the test run on the university server (the acceptance pass), and the hashes are taken after it. The texts get their hashes at the second step of the freeze. After that a change of a word is a new template set with a new id.
+**Status: draft 0.10 of 6 December 2026. Hashes taken on 10 December 2026 ([`hashes.json`](hashes.json)); the texts count as frozen with the first counted run.** Draft 0.8 ran in the pilot; 0.9 added what the working folder offers (decided on 4 December, below), 0.10 says what "refused" means as the tool means it (decided on 6 December). Draft 0.10 ran in the acceptance pass of 6 December and the test passes of 8 December on the university server, unchanged; the hashes were taken after them. The texts get their hashes at the second step of the freeze. After that a change of a word is a new template set with a new id.
 
 ```bash
 python experiments/prompts/prompts.py slots       # the slots of every text

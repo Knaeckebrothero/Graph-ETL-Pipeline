@@ -1,0 +1,21 @@
+{
+  "template_set": "A-frozen-v1",
+  "draft": "0.10",
+  "texts_as_of_commit": "f27fd8a",
+  "hashes_taken": "2026-12-10",
+  "how": "python experiments/prompts/prompts.py hashes (SHA-256 over the text with the slots unfilled, normalised as the README says)",
+  "sha256": {
+    "binding.construction.pg": "f28130102f169c03e21966016d31c521ca6180c61e79a5cd5322ece8f95abc21",
+    "binding.construction.rdf": "0d6d47e733c0e270720f560e0fe5da3111f83db2a272ade7ce757c112865dc54",
+    "binding.induction.pg": "5dd6af2b74c5a13e29a63cfc706da1c87c419f24851f58b8ed86261af9127171",
+    "binding.induction.rdf": "2226f60f37f00491d88a1ff62c98181cc9bab0b55cca176ec60026f49d07a8d2",
+    "binding.querying.pg": "9605192a33ee89ffea56eda0c50623100843d83dfacc8aa10ac4cdf53653be6c",
+    "binding.querying.rdf": "c4847a8ee8aca4cd5468a6ebc35b79de48579f18f031b0a1289f0c9092815280",
+    "construction.system": "6c76691bee7770d953261c967aa34f6866067a0fd621250489c8efa67dc7ab02",
+    "construction.user": "af10cf822edd81f0ee5e85e2aaef7636ec90e55a69e36ae5afc78ac6657e9470",
+    "induction.system": "8ad02f8745eeaa424cdb7c09627c84e371bddd6fabd3df798d5e378229bd3d32",
+    "induction.user": "466e4dd10cabf06c735e1b9e65a209a835ea25e72aa2e30f4b593e1d921e7a09",
+    "querying.system": "a7f3ba0f84caf4e2161a1f7244fd58e3112cd4de867f6a9a8a61cd9391a61aa1",
+    "querying.user": "4bbbc9836df0d07e8feb5bdd1d5bdbc84a1484805ce99cb513eec6500c2070b5"
+  }
+}
