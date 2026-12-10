@@ -22,6 +22,8 @@ Specifications that Thesis B contributes to the shared experiment: the instrumen
 | Thesis B's cells (A1, A2, A6 guaranteed, A3 best effort, on S1 to S4, property graph) in the shape of `deploy/pilot/cells.json`, draft of 3 Dec, revised 10 Dec | 4.1, F.9 | — | `cells-thesis-b.draft.json` | — |
 | Job files for `drive.py --job`: Thesis A's `construction.json` with only the model changed (A1 gpt-6.2-sol, A2 Qwen row, A3 MiniMax-M4); hashed with his `job.py` | 4.1, 4.5 | `note` of each file | `job/construction-a1.json`, `construction-a2.json`, `construction-a3.json` | — |
 | Settings of Thesis B's cells in the harness's terms (job file, cells.json, driver slot, catalog rows); the prompt texts are A0's for all but A8 and A9 | 4.1, 4.5 | `run-settings-thesis-b.md` | — | — |
+| A8's few-shot template set (draft, not frozen): A0's construction system text with an `EXAMPLES` section and the slot `{{examples}}`, examples per treatment and arm from three development units | 4.1; A8-v1 | `prompts-a8/README.md` | `prompts-a8/construction.system.txt` | — |
+| Notes: SRW's side of the 6 and 8 December passes read through the API (counts per pass and cell, the A6 cell) | — | `notes/srw-api-crosscheck-2026-12-10.md` | `notes/*.csv` | — |
 
 Decisions the harness owner has to make for the schema to be implementable (see `event-schema-v1.md`):
 
