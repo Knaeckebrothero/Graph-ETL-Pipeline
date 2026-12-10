@@ -58,6 +58,7 @@ class EndRef:
     types: list[str] = field(default_factory=list)
     in_diff: bool = False                # the entity is created in the same write
     exists: bool | None = None           # the tool's own answer (`ends[..].exists`, RDF cells); None when it gave none
+    identifier: Any = None               # identifying value of the entity at this end, when the tool handed over its properties
 
 
 @dataclass
@@ -233,17 +234,21 @@ def diff_from_changes(changes: dict, *, unique_by_type: dict[str, set[str]] | No
     Entity.name); `identifier_by_type` is the declared identifier of an induced type (Rule 6)."""
     ents: list[EntityItem] = []
     changed: set[str] = set()
-    for n in changes.get("nodes") or []:
-        labels = list(n.get("labels") or [])
-        attrs = [_attribute(k, v) for k, v in (n.get("properties") or {}).items()]
+
+    def identify(labels: list[str], attrs: list[Attribute]) -> tuple[Any, str | None]:
         ident, src = pick_identifier(labels, attrs, unique_by_type, identifier_by_type)
         if ident is None and identifying:
             for t in labels:
                 prop = identifying.get(t)
                 a = next((a for a in attrs if a.name == prop), None) if prop else None
                 if a is not None and a.value not in (None, ""):
-                    ident, src = a.value, prop
-                    break
+                    return a.value, prop
+        return ident, src
+
+    for n in changes.get("nodes") or []:
+        labels = list(n.get("labels") or [])
+        attrs = [_attribute(k, v) for k, v in (n.get("properties") or {}).items()]
+        ident, src = identify(labels, attrs)
         ref = str(n.get("key"))
         ents.append(EntityItem(ref=ref, types=labels, identifier=ident, attributes=attrs, identifier_from=src))
         if n.get("change") == "changed":
@@ -254,8 +259,10 @@ def diff_from_changes(changes: dict, *, unique_by_type: dict[str, set[str]] | No
     def end(ref: Any) -> EndRef:
         e = ends.get(ref) or {}
         ex = e.get("exists")
-        return EndRef(ref=str(ref) if ref is not None else None, types=list(e.get("labels") or []), in_diff=str(ref) in in_diff,
-                      exists=bool(ex) if isinstance(ex, (bool, int)) else None)
+        labels = list(e.get("labels") or [])
+        ident, _ = identify(labels, [_attribute(k, v) for k, v in (e.get("properties") or {}).items()])
+        return EndRef(ref=str(ref) if ref is not None else None, types=labels, in_diff=str(ref) in in_diff,
+                      exists=bool(ex) if isinstance(ex, (bool, int)) else None, identifier=ident)
 
     for r in changes.get("relationships") or []:
         rels.append(RelationItem(ref=str(r.get("key")) if r.get("key") is not None else None, type=str(r.get("type") or ""),
