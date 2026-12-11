@@ -39,3 +39,4 @@ venv/
 Thumbs.db
 .~lock.*#
 *.swp
+.claude/
