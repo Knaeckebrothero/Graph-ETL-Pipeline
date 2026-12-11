@@ -1,0 +1,36 @@
+{
+  "name": "construction-job-a1",
+  "version": 1,
+  "role": "construction",
+  "note": "Thesis B's A1-v2 (GPT-6.2 Sol): experiments/harness/job/construction.json with only the model and what that model needs changed, for drive.py --job. Model row gpt-6.2-sol as in Thesis A's timing test of 8 December (test-gpt-6.2-sol.json): no temperature and no top-p, the model refuses both and SRW never sends them for this family (agent-configs/A1-v2.json requests 0.2 / 1.0; the model call records them as not_exposed; deviations.md D11). Reasoning effort high as for A0; several tool calls per reply. Limits, deadline and token stop as A0. A string \"{{name}}\" is a slot the driver fills per job; everything else is sent as it stands. job.py fills and hashes it.",
+  "body": {
+    "project_id": "{{project_id}}",
+    "datasource_ids": ["{{graph_connector_id}}", "{{run_query_connector_id}}"],
+    "execution_lane": "stateless",
+    "network_tier": "no-internet",
+    "workspace": {"template": {"ref": {"name": "thesis-workspace", "scope": {"kind": "Account", "name": "me"}}}},
+    "priority": 5,
+    "context": {"experiment": "{{experiment}}", "worker_batch_target_wall_seconds": 3600},
+    "description": "{{unit_text}}",
+    "instructions": "{{fixed_text}}",
+    "expert": {"inline": "{{expert}}"},
+    "config_override": {
+      "llm": {"model": "gpt-6.2-sol", "reasoning_level": "high", "parallel_tool_calls": true},
+      "auxiliary": {"enabled": false},
+      "autonomy": "full",
+      "memory": {"enabled": false, "required": false, "manager": {"enabled": false}, "ingestion": {"enabled": false}},
+      "verification": {"enabled": false},
+      "curator": {"enabled": false},
+      "scholar": {"enabled": false},
+      "delegation": {"enabled": false},
+      "shell": {"sudo_action": "block"},
+      "limits": {"max_tool_calls_per_job": 200, "max_llm_calls_per_job": 250, "max_plain_replies_in_a_row": 3}
+    },
+    "phases": false
+  },
+  "driver": {
+    "deadline_seconds": 3600,
+    "token_stop": 40000000,
+    "token_report": 12000000
+  }
+}

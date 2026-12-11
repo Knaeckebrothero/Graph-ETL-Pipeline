@@ -1,0 +1,37 @@
+{
+  "name": "construction-job-a2",
+  "version": 1,
+  "role": "construction",
+  "note": "Thesis B's A2-v1 (Qwen3.8-27B on Thesis A's GPUs): experiments/harness/job/construction.json with only the model changed, for drive.py --job. The catalog row does not exist yet; \"Qwen3.8-27B\" is the row's expected name and is replaced by the row Thesis A adds (the served revision is recorded in the run record). Temperature 0.2 and top-p 1.0 as A0 (set here, so the family's defaults 1.0 / 0.95 / top-k 20 do not apply). Reasoning xhigh: SRW 0.6.0's family block qwen3.8-27b knows low, medium and xhigh only, so A2's 'high' is the family's highest level (deviations.md D13). parallel_tool_calls true if vLLM's parser allows it, else false and deviations.md says so. Limits, deadline and token stop as A0. A string \"{{name}}\" is a slot the driver fills per job; everything else is sent as it stands. job.py fills and hashes it.",
+  "body": {
+    "project_id": "{{project_id}}",
+    "datasource_ids": ["{{graph_connector_id}}", "{{run_query_connector_id}}"],
+    "execution_lane": "stateless",
+    "network_tier": "no-internet",
+    "workspace": {"template": {"ref": {"name": "thesis-workspace", "scope": {"kind": "Account", "name": "me"}}}},
+    "priority": 5,
+    "context": {"experiment": "{{experiment}}", "worker_batch_target_wall_seconds": 3600},
+    "description": "{{unit_text}}",
+    "instructions": "{{fixed_text}}",
+    "expert": {"inline": "{{expert}}"},
+    "config_override": {
+      "llm": {"model": "Qwen3.8-27B", "reasoning_level": "xhigh", "temperature": 0.2, "top_p": 1.0,
+              "parallel_tool_calls": true},
+      "auxiliary": {"enabled": false},
+      "autonomy": "full",
+      "memory": {"enabled": false, "required": false, "manager": {"enabled": false}, "ingestion": {"enabled": false}},
+      "verification": {"enabled": false},
+      "curator": {"enabled": false},
+      "scholar": {"enabled": false},
+      "delegation": {"enabled": false},
+      "shell": {"sudo_action": "block"},
+      "limits": {"max_tool_calls_per_job": 200, "max_llm_calls_per_job": 250, "max_plain_replies_in_a_row": 3}
+    },
+    "phases": false
+  },
+  "driver": {
+    "deadline_seconds": 3600,
+    "token_stop": 40000000,
+    "token_report": 12000000
+  }
+}

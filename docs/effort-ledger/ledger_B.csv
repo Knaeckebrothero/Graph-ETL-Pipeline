@@ -1,0 +1,15 @@
+week_start,author,activity,hours,serves,realisation,note
+2026-11-02,B,coordination,2.0,shared,,position on the agreement draft; G0 reply; call of 8 Nov; 19-point explanation
+2026-11-02,B,setup_tooling,6.0,B,,SRW and repository inventory; instrumentation schema kgc-trace/1 and exporter in the prototype
+2026-11-09,B,coordination,2.0,shared,,agenda and cover note for 13 Nov; reply draft 1i; calls of 12 and 13 Nov; confirmations
+2026-11-09,B,setup_tooling,8.0,shared,,kgc-trace/1.1 realigned to the shared log; validate_trace; validator 0.1 to 0.2 started
+2026-11-16,B,setup_tooling,9.0,shared,,validator 0.2.0 integrated in the database tool; configurations A0 to A10 frozen
+2026-11-16,B,second_reading,4.0,A,,Eval 2 package second reading (31 cards)
+2026-11-16,B,coordination,2.0,shared,,deviations D1 to D7; A0 hosting change
+2026-11-23,B,setup_tooling,11.0,shared,,validator 0.3.0 after the pilot feedback; converter from the run records to kgc-trace/1.1
+2026-11-23,B,coordination,2.0,shared,,open-items list of 25 Nov; relation_count agreement; D8 and D9
+2026-11-30,B,setup_tooling,11.0,B,,converter run on pilot pass 2; pairing through SRW's audit; template hashes; D10
+2026-11-30,B,coordination,2.0,shared,,status of 3 Dec; reading of the prompt templates 0.8 to 0.10; message on the open items
+2026-12-07,B,setup_tooling,10.0,B,,job files per model for drive.py --job; A3 cells in the draft; run settings and D11 to D13 after the acceptance pass of 8 Dec and SRW 0.6.0; converter on the 8 Dec shapes with tests; SRW API read of the 863 run records; A8 template set draft
+2026-12-07,B,coordination,2.0,shared,,reading of the 8 Dec report; validator freeze commit named and tagged; server access; reply on the cells
+2026-12-07,B,second_reading,1.0,A,,canary bucket: the five Ormsbach sources read, checklist for the review
