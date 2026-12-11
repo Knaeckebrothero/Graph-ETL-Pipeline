@@ -19,9 +19,9 @@ def created(cell, unit, job, minutes_ago, attempt=1):
     return {"event": "job_created", "cell": cell, "unit_id": unit, "attempt": attempt, "job_id": job, "ts": ts(minutes_ago)}
 
 
-def ended(cell, unit, job, minutes_ago, outcome="done", attempt=1, crash=None):
+def ended(cell, unit, job, minutes_ago, outcome="done", attempt=1, crash=None, error=None):
     entry = {"cell": cell, "unit_id": unit, "job_id": job, "attempt": attempt, "outcome": outcome, "ended_at": ts(minutes_ago),
-             "unit_closed_at": ts(minutes_ago), "snapshot": {"file": f"{unit}-{attempt}", "graph_sha256": "x"}}
+             "unit_closed_at": ts(minutes_ago), "snapshot": {"file": f"{unit}-{attempt}", "graph_sha256": "x"}, "error_message": error}
     return {**entry, "crash": crash, "restore": {"verified": True, "snapshot": {"file": "r", "graph_sha256": "y"}}} if crash else entry
 
 
@@ -39,11 +39,13 @@ def test_a_cell_under_way():
 
 def test_a_cell_that_stopped_is_an_alert_until_it_goes_on():
     lines = [created("c", "u1", "j1", 30), ended("c", "u1", "j1", 28, "void: crashed, run again", crash="not_created"),
-             created("c", "u1", "j2", 27, 2), ended("c", "u1", "j2", 25, "abandoned: crashed twice", attempt=2, crash="not_created"),
+             created("c", "u1", "j2", 27, 2), ended("c", "u1", "j2", 25, "abandoned: crashed twice", attempt=2, crash="the job ended as failed",
+                                                    error="The model `m` is not\nconfigured"),
              {"event": "cell_stopped", "cell": "c", "reason": "unit u1 crashed twice", "ts": ts(25)}]
     view = watch.cell_view(lines, "c", UNITS, AT)
     assert (view["ended"], view["given_up"], view["stopped"], view["running"]) == (1, 1, "unit u1 crashed twice", None)
-    assert watch.cell_alerts([view], "p", 3600, lane_runs=True) == ["c (p) has STOPPED with 3 units left: unit u1 crashed twice"]
+    assert watch.cell_alerts([view], "p", 3600, lane_runs=True) == [                    # with how the last crashed run ended
+        "c (p) has STOPPED with 3 units left: unit u1 crashed twice (its last crash: the job ended as failed; SRW: The model `m` is not configured)"]
     assert watch.cell_notes([view], "p")[0] == "p: 1 units given up after two crashes (c 1)"
     lines += [{"event": "resumed", "cell": "c"}, created("c", "u2", "j3", 2)]            # the pass was taken up again
     view = watch.cell_view(lines, "c", UNITS, AT)

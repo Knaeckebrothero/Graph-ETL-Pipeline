@@ -11,7 +11,7 @@ what needs a look now. Under NOTES: what is worth telling but needs nothing done
 is an alert, else with 0.
 
 An alert is raised when
-  - a cell has stopped (the driver's THIS CELL STOPS),
+  - a cell has stopped (the driver's THIS CELL STOPS); the alert says how its last crashed run ended,
   - a lane has passes left, was started, and its service does not run,
   - a cell has not moved for longer than a unit may take (start time-out and deadline, plus ten minutes),
   - three or more runs of units crashed in a pass within the last hour,
@@ -71,6 +71,8 @@ def cell_view(lines: list[dict], cell_id: str, unit_ids: list[str], at: datetime
     ended_jobs = {entry.get("job_id") for entry in own if entry.get("event") in (None, "job_stopped")}
     running = [entry for entry in own if entry.get("event") == "job_created" and entry["job_id"] not in ended_jobs]
     stopped = own[-1].get("reason") if own and own[-1].get("event") == "cell_stopped" else None
+    crashed = [entry for entry in own if entry.get("event") is None and entry.get("crash")]
+    why = " ".join(f"{crashed[-1]['crash']}; SRW: {crashed[-1].get('error_message') or 'no error text'}".split())[:300] if crashed else None
     last = max(times) if times else None
     return {"cell": cell_id, "ended": len([unit for unit in unit_ids if unit in finished]), "of": len(unit_ids),
             "given_up": sum(outcome == "abandoned: crashed twice" for outcome in outcomes),
@@ -79,7 +81,7 @@ def cell_view(lines: list[dict], cell_id: str, unit_ids: list[str], at: datetime
             "crashes_last_hour": sum((at - when).total_seconds() <= 3600 for when in crashes),
             "last": last, "silent_minutes": round((at - last).total_seconds() / 60) if last else None,
             "running": (running[-1]["unit_id"], moment(running[-1].get("ts"))) if running and not stopped else None,
-            "stopped": stopped}
+            "stopped": stopped, "last_crash": why}
 
 
 def cell_alerts(views: list[dict], label: str, deadline: int, lane_runs: bool) -> list[str]:
@@ -87,7 +89,8 @@ def cell_alerts(views: list[dict], label: str, deadline: int, lane_runs: bool) -
     found = []
     for view in views:
         if view["stopped"]:
-            found.append(f"{view['cell']} ({label}) has STOPPED with {view['of'] - view['ended']} units left: {view['stopped']}")
+            found.append(f"{view['cell']} ({label}) has STOPPED with {view['of'] - view['ended']} units left: {view['stopped']}"
+                         + (f" (its last crash: {view['last_crash']})" if view.get("last_crash") else ""))
         elif lane_runs and view["ended"] < view["of"] and view["silent_minutes"] is not None \
                 and view["silent_minutes"] * 60 > START_TIMEOUT + deadline + SLACK:
             found.append(f"{view['cell']} ({label}) has not moved for {view['silent_minutes']} minutes")
@@ -171,7 +174,7 @@ def main() -> int:
                 if begun and view["ended"] and view["last"] and view["ended"] < view["of"]:
                     ends = view["last"] + (view["last"] - begun) / view["ended"] * (view["of"] - view["ended"])
                     slowest = max(slowest, ends) if slowest else ends
-            if slowest:
+            if slowest and not any(view["stopped"] for view in views):  # a stopped cell is through when somebody starts it again
                 print(f"    at the pace so far the slowest cell is through {slowest.astimezone():%a %d %b %H:%M} (if nothing stops in between)")
             alerts += cell_alerts(views, entry["label"], int(meta.get("deadline") or 3600), runs or service["state"] == "unknown")
             notes += cell_notes(views, entry["label"])
