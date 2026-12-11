@@ -1,6 +1,6 @@
 # Mappings from the reference into the schema realisations
 
-**Status: version 0.2 of 9 December 2026, checked by the author. Not frozen.** Written by Claude. The author decided on 9 December how "can represent" is read (the two levels below), checked the drafts the same day without a change, and agreed the three open points of section 6. The mappings are frozen before the first run that counts.
+**Status: version 0.2 of 9 December 2026, checked by the author. Not frozen.** The author decided on 9 December how "can represent" is read (the two levels below), checked the drafts the same day without a change, and agreed the three open points of section 6. The mappings are frozen before the first run that counts.
 
 One mapping per schema realisation says, before any run, where each kind of reference statement goes in that schema, and whether it goes there at all (coverage decision BU-08, reference decision BE-04). The exporter of a realisation is the inverse of its mapping: it reads the populated graph back into reference statements. This folder holds:
 
@@ -123,7 +123,7 @@ The exporter never reads free text (M4), never reads a city off an IRI, and emit
 
 ## 6. Decided by the author on 9 December 2026
 
-All three as Claude proposed ("I couldn't find anything I'd disagree so yes to all of them").
+All three as proposed in the draft.
 
 1. **Carriers for storable-only statements:**
    - curated: the rule node (`DisposalRule`) carries fees, duties and service facts about the disposal of something;
