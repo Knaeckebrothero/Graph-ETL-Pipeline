@@ -17,7 +17,10 @@ differ at that end although the entities there carry the same identifying value 
 `rules_write.py`; the identifying value of an end is read from the properties the tool hands over under `ends`). An end
 without an identifying value (S1's `Assertion` nodes) cannot be ambiguous in this sense and passes. Proposed and written
 by Thesis A on 10 Dec (branch `validator-batch-rule`, commit f696e84, on top of the frozen 12d2c18), read and taken over
-by Thesis B on 11 Dec; section 5, point 7, names what the new rule does not catch.
+by Thesis B on 11 Dec; section 5, point 7, names what the new rule does not catch. Checked by Thesis A the same day
+with the run of 8 Dec repeated (nine cells, 108 units, DeepSeek): no crash, no property-graph write blocked (8 Dec: 39,
+37 of them batches), the A6 log-only cell 0 of 86 flagged (before 17 of 95), RDF 4 blocked and justified
+(`deploy/pilot/run/records/check-v040-20261211/`).
 
 Version 0.3.0 answers the five points Thesis A reported from the pilot of 23/24 Nov (about 280 jobs, both databases,
 validator commit 5d2c858 held up: called on every write, never crashed in a run), most important first:
