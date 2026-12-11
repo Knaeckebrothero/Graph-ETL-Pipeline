@@ -12,6 +12,7 @@
   "warn_deleted": 25,
   "bind": "0.0.0.0",
   "tool_port": 28080,
+  "about": "Test cells: nothing in them counts. pilot-s*: the nine cells of the pilot. pilot-b-*, pilot-c-*: the sixteen added for the load test of 8 December 2026. pilot-d-*: four more on the property graph (11 December 2026). The passes of a rehearsal are in lanes.test.json.",
   "cells": [
     {"id": "pilot-s4-pg", "arm": "pg", "realisation": "S4-curated/pg", "mcp_port": 28101, "enabled": true},
     {"id": "pilot-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "mcp_port": 28102, "enabled": true},
@@ -21,6 +22,26 @@
     {"id": "pilot-s4-rdf", "arm": "rdf", "realisation": "S4-curated/rdf", "mcp_port": 28111, "enabled": true},
     {"id": "pilot-s3-rdf", "arm": "rdf", "realisation": "S3-flat/rdf", "mcp_port": 28112, "enabled": true},
     {"id": "pilot-s1-rdf", "arm": "rdf", "realisation": "S1-raw-triples/rdf", "mcp_port": 28113, "enabled": true},
-    {"id": "pilot-s2-rdf", "arm": "rdf", "realisation": "S2-induced/rdf", "mcp_port": 28114, "enabled": true}
+    {"id": "pilot-s2-rdf", "arm": "rdf", "realisation": "S2-induced/rdf", "mcp_port": 28114, "enabled": true},
+    {"id": "pilot-b-s4-pg", "arm": "pg", "realisation": "S4-curated/pg", "mcp_port": 28121, "enabled": true},
+    {"id": "pilot-b-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "mcp_port": 28122, "enabled": true},
+    {"id": "pilot-b-s1-pg", "arm": "pg", "realisation": "S1-raw-triples/pg", "mcp_port": 28123, "enabled": true},
+    {"id": "pilot-b-s2-pg", "arm": "pg", "realisation": "S2-induced/pg", "mcp_port": 28124, "enabled": true},
+    {"id": "pilot-b-s4-rdf", "arm": "rdf", "realisation": "S4-curated/rdf", "mcp_port": 28125, "enabled": true},
+    {"id": "pilot-b-s3-rdf", "arm": "rdf", "realisation": "S3-flat/rdf", "mcp_port": 28126, "enabled": true},
+    {"id": "pilot-b-s1-rdf", "arm": "rdf", "realisation": "S1-raw-triples/rdf", "mcp_port": 28127, "enabled": true},
+    {"id": "pilot-b-s2-rdf", "arm": "rdf", "realisation": "S2-induced/rdf", "mcp_port": 28128, "enabled": true},
+    {"id": "pilot-c-s4-pg", "arm": "pg", "realisation": "S4-curated/pg", "mcp_port": 28131, "enabled": true},
+    {"id": "pilot-c-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "mcp_port": 28132, "enabled": true},
+    {"id": "pilot-c-s1-pg", "arm": "pg", "realisation": "S1-raw-triples/pg", "mcp_port": 28133, "enabled": true},
+    {"id": "pilot-c-s2-pg", "arm": "pg", "realisation": "S2-induced/pg", "mcp_port": 28134, "enabled": true},
+    {"id": "pilot-c-s4-rdf", "arm": "rdf", "realisation": "S4-curated/rdf", "mcp_port": 28135, "enabled": true},
+    {"id": "pilot-c-s3-rdf", "arm": "rdf", "realisation": "S3-flat/rdf", "mcp_port": 28136, "enabled": true},
+    {"id": "pilot-c-s1-rdf", "arm": "rdf", "realisation": "S1-raw-triples/rdf", "mcp_port": 28137, "enabled": true},
+    {"id": "pilot-c-s2-rdf", "arm": "rdf", "realisation": "S2-induced/rdf", "mcp_port": 28138, "enabled": true},
+    {"id": "pilot-d-s4-pg", "arm": "pg", "realisation": "S4-curated/pg", "mcp_port": 28141, "enabled": true},
+    {"id": "pilot-d-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "mcp_port": 28142, "enabled": true},
+    {"id": "pilot-d-s1-pg", "arm": "pg", "realisation": "S1-raw-triples/pg", "mcp_port": 28143, "enabled": true},
+    {"id": "pilot-d-s2-pg", "arm": "pg", "realisation": "S2-induced/pg", "mcp_port": 28144, "enabled": true}
   ]
 }

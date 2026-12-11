@@ -1,0 +1,16 @@
+{
+ "about": "A rehearsal on test cells: the three lanes of the main run with 24 cells at a time, the twelve pilot units per cell. Nothing in it counts. Run with --tag, so that it can be run again under a new name. GPT-6.2 Sol runs on the test file of this checkout, MiniMax M4 on Thesis B's job file.",
+ "cells_file": "cells.json",
+ "lanes": {
+  "deepseek": [
+   [{"label": "check-ds", "units": "pilot", "cells": ["pilot-s4-pg", "pilot-s3-pg", "pilot-s1-pg", "pilot-s2-pg", "pilot-s4-rdf", "pilot-s3-rdf", "pilot-s1-rdf", "pilot-s2-rdf"]}]
+  ],
+  "gemma": [
+   [{"label": "check-gemma", "units": "pilot", "job": "anchor-gemma-4.json", "cells": ["pilot-b-s4-pg", "pilot-b-s3-pg", "pilot-b-s1-pg", "pilot-b-s2-pg", "pilot-b-s4-rdf", "pilot-b-s3-rdf", "pilot-b-s1-rdf", "pilot-b-s2-rdf"]}]
+  ],
+  "api": [
+   [{"label": "check-gpt", "units": "pilot", "job": "test-gpt-6.2-sol.json", "cells": ["pilot-c-s4-pg", "pilot-c-s3-pg", "pilot-c-s1-pg", "pilot-c-s2-pg"]},
+    {"label": "check-m4", "units": "pilot", "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a3.json", "cells": ["pilot-d-s4-pg", "pilot-d-s3-pg", "pilot-d-s1-pg", "pilot-d-s2-pg"]}]
+  ]
+ }
+}

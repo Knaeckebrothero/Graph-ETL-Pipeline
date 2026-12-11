@@ -1,0 +1,23 @@
+{
+ "about": "The passes that count, by lane (experiments/harness/lane/lanes.py; MAIN-RUN.md). A lane is what one backend carries at a time; its steps run in order, the passes of a step side by side. Every pass takes the 476 units in their fixed order. deepseek: A0's three rounds, then Thesis B's log-only cells on the same model. gemma: the anchor, replication by replication. api: Thesis B's GPT-6.2 Sol cells, the third replication together with its MiniMax M4 cells. Thesis B's job files are read from its checkout.",
+ "cells_file": "cells.main.json",
+ "lanes": {
+  "deepseek": [
+   [{"label": "a0-r1", "units": "main", "cells": ["pilot-a0-s4-pg-r1", "pilot-a0-s3-pg-r1", "pilot-a0-s1-pg-r1", "pilot-a0-s2-pg-r1", "pilot-a0-s4-rdf-r1", "pilot-a0-s3-rdf-r1", "pilot-a0-s1-rdf-r1", "pilot-a0-s2-rdf-r1"]}],
+   [{"label": "a0-r2", "units": "main", "cells": ["pilot-a0-s4-pg-r2", "pilot-a0-s3-pg-r2", "pilot-a0-s1-pg-r2", "pilot-a0-s2-pg-r2", "pilot-a0-s4-rdf-r2", "pilot-a0-s3-rdf-r2", "pilot-a0-s1-rdf-r2", "pilot-a0-s2-rdf-r2"]}],
+   [{"label": "a0-r3", "units": "main", "cells": ["pilot-a0-s4-pg-r3", "pilot-a0-s3-pg-r3", "pilot-a0-s1-pg-r3", "pilot-a0-s2-pg-r3", "pilot-a0-s4-rdf-r3", "pilot-a0-s3-rdf-r3", "pilot-a0-s1-rdf-r3", "pilot-a0-s2-rdf-r3"]}],
+   [{"label": "tb-a6-r12", "units": "main", "cells": ["pilot-tb-a6-s1-pg-r1", "pilot-tb-a6-s2-pg-r1", "pilot-tb-a6-s3-pg-r1", "pilot-tb-a6-s4-pg-r1", "pilot-tb-a6-s1-pg-r2", "pilot-tb-a6-s2-pg-r2", "pilot-tb-a6-s3-pg-r2", "pilot-tb-a6-s4-pg-r2"]}],
+   [{"label": "tb-a6-r3", "units": "main", "cells": ["pilot-tb-a6-s1-pg-r3", "pilot-tb-a6-s2-pg-r3", "pilot-tb-a6-s3-pg-r3", "pilot-tb-a6-s4-pg-r3"]}]
+  ],
+  "gemma": [
+   [{"label": "gemma-r1", "units": "main", "job": "anchor-gemma-4.json", "cells": ["pilot-gemma-s4-pg-r1", "pilot-gemma-s3-pg-r1", "pilot-gemma-s1-pg-r1", "pilot-gemma-s2-pg-r1", "pilot-gemma-s4-rdf-r1", "pilot-gemma-s3-rdf-r1", "pilot-gemma-s1-rdf-r1", "pilot-gemma-s2-rdf-r1"]}],
+   [{"label": "gemma-r2", "units": "main", "job": "anchor-gemma-4.json", "cells": ["pilot-gemma-s4-pg-r2", "pilot-gemma-s3-pg-r2", "pilot-gemma-s1-pg-r2", "pilot-gemma-s2-pg-r2", "pilot-gemma-s4-rdf-r2", "pilot-gemma-s3-rdf-r2", "pilot-gemma-s1-rdf-r2", "pilot-gemma-s2-rdf-r2"]}],
+   [{"label": "gemma-r3", "units": "main", "job": "anchor-gemma-4.json", "cells": ["pilot-gemma-s4-pg-r3", "pilot-gemma-s3-pg-r3", "pilot-gemma-s1-pg-r3", "pilot-gemma-s2-pg-r3", "pilot-gemma-s4-rdf-r3", "pilot-gemma-s3-rdf-r3", "pilot-gemma-s1-rdf-r3", "pilot-gemma-s2-rdf-r3"]}]
+  ],
+  "api": [
+   [{"label": "tb-a1-r12", "units": "main", "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a1.json", "cells": ["pilot-tb-a1-s1-pg-r1", "pilot-tb-a1-s2-pg-r1", "pilot-tb-a1-s3-pg-r1", "pilot-tb-a1-s4-pg-r1", "pilot-tb-a1-s1-pg-r2", "pilot-tb-a1-s2-pg-r2", "pilot-tb-a1-s3-pg-r2", "pilot-tb-a1-s4-pg-r2"]}],
+   [{"label": "tb-a1-r3", "units": "main", "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a1.json", "cells": ["pilot-tb-a1-s1-pg-r3", "pilot-tb-a1-s2-pg-r3", "pilot-tb-a1-s3-pg-r3", "pilot-tb-a1-s4-pg-r3"]},
+    {"label": "tb-a3-r1", "units": "main", "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a3.json", "cells": ["pilot-tb-a3-s1-pg-r1", "pilot-tb-a3-s2-pg-r1", "pilot-tb-a3-s3-pg-r1", "pilot-tb-a3-s4-pg-r1"]}]
+  ]
+ }
+}
