@@ -34,7 +34,7 @@ from .rules_treatment import Declaration
 from .rules_write import TREATMENT_RULE_IDS, WRITE_COMMON_RULES, Observation, WriteContext, diff_level, item_key, run_treatment_items, run_write_common
 from .vocabulary import EquivalenceTable, FormatTable
 
-VALIDATOR_VERSION = "0.3.0"
+VALIDATOR_VERSION = "0.4.0"
 RULES_VERSION = "common-scope-rules v0.2 (15 Nov 2026) + treatment scope from declaration.json v0.2 with Rule 6 (induced schema, 23 Nov 2026)"
 HERE = Path(__file__).parent
 CANONICAL_SCHEMA_PATH = HERE / "canonical.schema.json"

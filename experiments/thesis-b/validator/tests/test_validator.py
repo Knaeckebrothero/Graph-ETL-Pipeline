@@ -600,9 +600,21 @@ def test_enforcement_accept_and_count_turns_rule_6_faults_into_observations(root
     assert sorted(o["kind"] for o in c.observations) == ["TS-datatype", "TS-valuelist"]
 
 
-def test_version_0_3_0():
+def test_version_0_4_0():
     from validator.validator import VALIDATOR_VERSION
-    assert VALIDATOR_VERSION == "0.3.0"
+    assert VALIDATOR_VERSION == "0.4.0"
+
+
+def test_a_match_on_a_non_identifying_property_reaching_two_entities_passes_under_0_4_0(checker):
+    """What point 7 of README section 5 names as not caught: two items of one category, different identifiers, one
+    literal MATCH. 0.3.0 rejected this as CS3 ("2 relations from one pattern"); 0.4.0 lets it pass, as the RDF arm
+    always did. Recorded so that a later sharpening is a deliberate change."""
+    ends = {"i1": {"labels": ["WasteItem"], "properties": {"name": "Glasflasche", "category": "Verpackung"}},
+            "i2": {"labels": ["WasteItem"], "properties": {"name": "Konservendose", "category": "Verpackung"}},
+            "d1": {"labels": ["DisposalRule"], "properties": {"uid": "dr-1"}}}
+    ch = changes(relationships=[rel("r1", "HAS_RULE", "i1", "d1"), rel("r2", "HAS_RULE", "i2", "d1")], ends=ends,
+                 statement="MATCH (i:WasteItem {category: 'Verpackung'}), (r:DisposalRule {uid: 'dr-1'}) CREATE (i)-[:HAS_RULE]->(r)")
+    assert checker.check(ch, Lookup()) == []
 
 
 # ============================================================================= write side: RDF (N-Triples adapter)

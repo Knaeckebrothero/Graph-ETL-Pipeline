@@ -1,10 +1,23 @@
-# Shared harness validator (Thesis B), version 0.3.0, 25 Nov 2026
+# Shared harness validator (Thesis B), version 0.4.0, 11 Dec 2026
 
 Agreement version 1.0, section 3.2: the harness validator is built and owned by Thesis B since 14 Nov 2026. What it
 checks is fixed by Thesis A: the common-scope rule list (`docs/technique/common-scope-rules.md`, **version 0.2 of
 15 Nov**, pull request 3) and the constraints each realisation declares (`schemas/treatments/*/declaration.json`,
 **version 0.2 of 15 Nov**, Rule 5 "what is binding", and **Rule 6 of 23 Nov** for the induced schema). Freeze: F4
-was 23 Nov; version 0.3.0 is the state after Thesis A's pilot feedback of 25 Nov (`../deviations.md`, D8).
+was 23 Nov; version 0.3.0 is the state after Thesis A's pilot feedback of 25 Nov (`../deviations.md`, D8); version 0.4.0
+(11 Dec) changes one rule at the write and nothing else (D14).
+
+**Version 0.4.0: a batch from one relationship pattern passes.** Until 0.3.0 `diff_level` rejected every statement in
+which one relationship pattern produced more than one relationship of the same type, as CS3 ("an end of the relation
+matched several entities"). That reading also rejected every batch (`UNWIND … MATCH … CREATE (a)-[:R]->(b)`) in which
+each end resolves to exactly one entity; in the pilot of 23/24 Nov 39 of the 60 writes blocked on Neo4j were this alone,
+and the RDF arm has no counterpart (an `INSERT DATA` lists its triples), so the two arms were treated differently by the
+validator, not by the models. From 0.4.0 such a write is rejected only when an end is ambiguous: two of the relations
+differ at that end although the entities there carry the same identifying value and share a type (`_ambiguous_end` in
+`rules_write.py`; the identifying value of an end is read from the properties the tool hands over under `ends`). An end
+without an identifying value (S1's `Assertion` nodes) cannot be ambiguous in this sense and passes. Proposed and written
+by Thesis A on 10 Dec (branch `validator-batch-rule`, commit f696e84, on top of the frozen 12d2c18), read and taken over
+by Thesis B on 11 Dec; section 5, point 7, names what the new rule does not catch.
 
 Version 0.3.0 answers the five points Thesis A reported from the pilot of 23/24 Nov (about 280 jobs, both databases,
 validator commit 5d2c858 held up: called on every write, never crashed in a run), most important first:
@@ -49,7 +62,7 @@ report = v.check_export(assertions, write_log={element_id: unit_id})   # run_end
 ```
 
 ```bash
-python3 -m pytest experiments/thesis-b/validator/tests -q                 # 39 tests here, 46 with Thesis A's schemas checked out
+python3 -m pytest experiments/thesis-b/validator/tests -q                 # 45 tests here, 52 with Thesis A's schemas checked out
 PYTHONPATH=experiments/thesis-b python3 -m pytest schemas/treatments/test_induced_with_validator.py -q   # Thesis A's reading (harness-db-tool)
 python3 experiments/thesis-b/validator/validate_export.py EXPORT.jsonl --equivalence ... --formats ... --log RUN.jsonl --detail
 ```
@@ -110,7 +123,7 @@ and records the faults.
 |---|---|---|
 | `CS0` | the statement cannot be run | reported by the tool, not by this code |
 | `CS1` | empty type, attribute name or relation type; an entity without an identifying value; a relation with a missing end; an empty or white-space value (or an empty list); control characters | identifying value = the declared identifier (S2), else a declared unique property, else `uid`/`id`/`key`/`name`/...; in S1 only `Entity` needs one (`identifying_value`), an `Assertion` node is a reification |
-| `CS3` | an end of a relation resolves to exactly one entity | property graph: the store resolved the ends before `changes` exists (`ends`); RDF: an end outside the write is decided by `ends[..].exists`, else `entity_exists`; without either `not_checkable` |
+| `CS3` | an end of a relation resolves to exactly one entity | property graph: the store resolved the ends before `changes` exists (`ends`); several relations from one pattern are a fault only when an end is ambiguous (0.4.0, section 5 point 7); RDF: an end outside the write is decided by `ends[..].exists`, else `entity_exists`; without either `not_checkable` |
 | `CS4` | a value given with a datatype is a valid form of it | driver-typed values are already valid; typed RDF literals and the explicit form `{"value", "datatype", "unit"}` are parsed, each value of a list; units `not_checkable` until Thesis A's table |
 | `TS-type` | label, class or relationship type outside the list | rejected where `enforcement` says so (S2, S3, S4); S1 declares nothing |
 | `TS-endpoint` | relationship whose type and end types match no declared pattern | rejected; `not_checkable` when an end has no label or class |
@@ -162,6 +175,15 @@ pass or reject.
    D9; `test_point_3_replacing_the_one_relationship_in_one_statement_passes`).
 6. **The identifier** is required even when the reply did not list it under `required`, and is the first choice for
    the identifying value. Whether it is also unique stays Thesis A's rule (`IDENTIFIER_IS_UNIQUE` in derive.py).
+7. **An ambiguous end (0.4.0, 11 Dec):** when one relationship pattern produces several relations of one type, the
+   write is rejected only if, at the start or at the end, two different entities carry the same identifying value and
+   share a type (or both have none). Two entities of the same name but of disjoint types (`WasteItem` Glas and
+   `Material` Glas) are not one ambiguous end. **What this does not catch:** a `MATCH` on a property that does not
+   identify (`MATCH (i:WasteItem {category: 'Verpackung'})`) that reaches two entities with different identifiers
+   produces two relations and passes, where 0.3.0 rejected it; the validator cannot tell from the diff whether the agent
+   meant one entity or all of them, and the RDF arm never tested this. Sharper would be: Thesis A's rule for a statement
+   with `UNWIND`, the old rule without; that would bring the difference between the arms back, so 0.4.0 does not do it.
+   Decided by Thesis B on 11 Dec on Thesis A's proposal; recorded as D14.
 
 ## 6. Where Thesis B's reading differs from Thesis A's stand-in checker (for the record)
 
