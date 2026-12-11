@@ -13,7 +13,12 @@ started side by side, one runner each.
 The same command starts a lane and takes it up again: a pass that has ended is left alone (the runner
 notes it in deploy/pilot/run/lanes/<label>.done), one that was interrupted goes on with drive.py --resume,
 one that has not started is started. A pass that ends with an error stops its lane after the other passes
-of the step have ended.
+of the step have ended. The driver ends with an error also when one of its cells stopped, so a cell that
+stopped is never counted as done.
+
+A plan with "stop_on_error": true starts every driver with --stop-on-error: a cell stops after a unit that
+crashed twice. If a backend or SRW is down, each cell then gives up one unit and waits, instead of giving
+up one unit after another.
 
 To stop a lane gently, send the runner SIGINT (a service: systemctl --user kill -s SIGINT
 --kill-whom=main lane-<name>). It hands the signal on: no cell starts another unit, the units under way
@@ -73,6 +78,8 @@ def load_plan(path: Path, tag: str | None = None, foreign_jobs: bool = True) -> 
                     seen_cells[cell] = label
                 if entry.get("job") and (foreign_jobs or not entry["job"].startswith("../")) and not job_path(entry["job"]).is_file():
                     faults.append(f"{label}: no job file {job_path(entry['job'])}")
+                if plan.get("stop_on_error"):
+                    entry["stop_on_error"] = True
     if faults:
         raise SystemExit(f"{path.name}:\n  " + "\n  ".join(faults))
     return plan
@@ -91,6 +98,7 @@ def state_of(label: str, out: Path, done: Path) -> tuple[str, str | None]:
 def command(entry: dict, state: str, run_id: str | None) -> list[str]:
     units = entry.get("units", "main")
     job = ["--job", entry["job"]] if entry.get("job") else []
+    job += ["--stop-on-error"] if entry.get("stop_on_error") else []
     if state == "resume":
         return [sys.executable, str(HERE / "drive.py"), "--resume", run_id, *job]
     return [sys.executable, str(HERE / "drive.py"), "--label", entry["label"], "--cells", *entry["cells"],
@@ -144,7 +152,8 @@ def run_lane(plan: dict, lane: str, out: Path, done: Path, dry_run: bool = False
                                                              encoding="utf-8")
                 say(f"{entry['label']} has ended ({newest})")
             else:
-                say(f"{entry['label']} ended with code {code}" + (" (stopped as asked)" if code == 130 else ""))
+                say(f"{entry['label']} ended with code {code}" + (" (stopped as asked)" if code == 130 else
+                                                                  " (a cell did not come to the end of its units)" if code == 2 else ""))
         if any(codes.values()):
             return 130 if stopping["signals"] and set(codes.values()) <= {0, 130} else 1
     if not dry_run:

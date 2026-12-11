@@ -1,6 +1,7 @@
 {
  "about": "A rehearsal on test cells: the three lanes of the main run with 24 cells at a time, the twelve pilot units per cell. Nothing in it counts. Run with --tag, so that it can be run again under a new name. GPT-6.2 Sol runs on the test file of this checkout, MiniMax M4 on Thesis B's job file.",
  "cells_file": "cells.json",
+ "stop_on_error": true,
  "lanes": {
   "deepseek": [
    [{"label": "check-ds", "units": "pilot", "cells": ["pilot-s4-pg", "pilot-s3-pg", "pilot-s1-pg", "pilot-s2-pg", "pilot-s4-rdf", "pilot-s3-rdf", "pilot-s1-rdf", "pilot-s2-rdf"]}]

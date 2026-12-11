@@ -69,9 +69,32 @@ journalctl --user -u lane-deepseek -f
 
 - **To stop a lane gently:** `systemctl --user kill -s SIGINT --kill-whom=main lane-<name>`. No cell starts another unit, the units under way run to their end, the runner ends.
 - **To take a lane up again:** the same `systemd-run` line. A pass that has ended is left alone (`run/lanes/<label>.done`), one that was interrupted goes on with `drive.py --resume`, the rest starts.
-- **A pass that ends with an error stops its lane.** The other lanes go on.
+- **A pass that ends with an error stops its lane.** The other lanes go on. The driver ends with an error also when one of its cells stopped (`pass.json`: `units_left`), so a cell that stopped is never counted as done.
+- **A cell stops after a unit it gave up** (`"stop_on_error": true` in the plan, `drive.py --stop-on-error`). A unit that crashed is run once more; one that crashed twice is given up, and then the cell waits. Reason: when a backend or SRW is down, every unit crashes twice. Without the stop a cell would give up one unit after another, and a unit that was given up is not run again. With it an outage costs each cell one unit.
 
 **A rehearsal on test cells** has the same three lanes with the twelve pilot units per cell ([`lanes.test.json`](lanes.test.json)): start the bundle without `PILOT_CELLS`, then `lanes.py deploy/pilot/lanes.test.json <lane> --tag <a name for this rehearsal>`, afterwards `deploy/pilot/reset.sh <name>`.
+
+## Watching a run
+
+```
+PILOT_CELLS=cells.main.json python3 experiments/harness/lane/watch.py deploy/pilot/lanes.main.json
+```
+
+prints, per lane, the service, the step, and for every cell of a pass under way: units ended, given up, run again, the last move and the unit it runs now; then the health of the database tool and of SRW, the free disk and memory; then `ALERTS` and `NOTES`. It reads only, and ends with 1 when there is an alert. The rules for an alert are at the top of [`watch.py`](../../experiments/harness/lane/watch.py).
+
+**What a watcher may do, and nothing else:**
+
+| What `watch.py` shows | What to do |
+|---|---|
+| No alert | Nothing. |
+| A lane's service does not run and passes are left | Read why: `journalctl --user -u lane-<name> -n 80`. If the tool and SRW answer as healthy and the backend of the lane answers, start the lane again with its `systemd-run` line (before that, `systemctl --user reset-failed lane-<name>`). At most twice per lane in one night. |
+| A cell has stopped because a unit crashed twice, and its pass is still under way | Look at the unit's job in SRW's records (`run/lane/<run id>/srw/<job id>.*`). If the other cells of the lane keep ending units, the fault was the unit's: stop the lane gently, wait until its service has ended, start it again. The cell goes on behind the unit it gave up. If the other cells crash as well, the backend is down: let the lane end by itself (every cell stops after one unit) and start it again when the backend answers. |
+| A cell has stopped for another reason (no snapshot, a restore that could not be proved) | Leave the cell and its lane as they are. A person has to look at the graph before it goes on. |
+| A cell has not moved for longer than a unit may take | Look at the job in SRW. Do not cancel it by hand; the driver's deadline does that. If the driver itself hangs, stop the lane gently and start it again. |
+| The database tool or SRW does not answer as healthy | Wait and look again. The cells stop by themselves after one unit each. Do not restart the bundle while a lane runs. |
+| Anything else | Leave it and write down what was seen. |
+
+**Never while a run is under way:** `reset.sh`, `stop.sh`, `start.sh`, a change to a file of the checkouts, a `git` command that changes them, a write into a cell's graph, a change to SRW or to the model serving.
 
 ## Before the first round: what has to be in place
 
@@ -84,6 +107,7 @@ journalctl --user -u lane-deepseek -f
 | The prompt texts | `python experiments/prompts/prompts.py hashes` prints one hash per text; `experiments/prompts/hashes.json` holds those of 10 December. The driver writes the filled prompts of every unit into the pass folder |
 | Empty graphs in the cells of the round | the tool's health and size answer; a new cell starts empty |
 | The station's stack | the driver writes its id into `pass.json` at the start and at the end of a pass |
+| SRW and k3s at the frozen versions | `helm -n srw history srw --max 1` shows revision 15, chart 0.6.1; `kubectl get node` shows `v1.36.7+k3s1`; SRW's run record of every job says `release_version` 0.6.1 |
 
 ## The settings
 
@@ -92,6 +116,7 @@ Where "status" says default, the value is what the code or the configuration hol
 | Setting | Value | Where it is set | Status |
 |---|---|---|---|
 | Model, reasoning, temperature, top-p | DeepSeek-V4.1-Flash, reasoning level high, 0.2, 1.0, parallel tool calls on | `experiments/harness/job/construction.json` | decided (13 and 22 November) |
+| SRW, the framework that runs the jobs | release 0.6.1 (source commit `b1c4d2c`), Helm revision 15, on k3s `v1.36.7+k3s1`; no upgrade of SRW or k3s, no change of SRW's values and no edit of the run models' catalog rows until the runs are done | the server | frozen (11 December) |
 | Tool calls per unit | 200 | same file, `limits` | decided (24 November) |
 | Model calls per unit | 250 | same file, `limits` | from the pilot |
 | Plain replies in a row before a unit ends | 3 | same file, `limits` | from the pilot |

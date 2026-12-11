@@ -143,6 +143,18 @@ def state_of(lines: list[dict], cell_id: str) -> tuple[set[str], dict | None]:
     return finished, last
 
 
+def units_left(lines: list[dict], cells: list[str], unit_ids: list[str]) -> dict[str, int]:
+    """Per cell of a pass, how many of its units have no end yet (neither done nor given up). A cell that
+    stopped, or whose part of the driver failed, is in it; a pass with nothing in it is through."""
+    left: dict[str, int] = {}
+    for cell_id in cells:
+        finished, _ = state_of(lines, cell_id)
+        missing = sum(1 for unit_id in unit_ids if unit_id not in finished)
+        if missing:
+            left[cell_id] = missing
+    return left
+
+
 def jobs_left_running(lines: list[dict], cell_id: str) -> list[str]:
     """Jobs of a cell that the interrupted pass created and never saw end."""
     created = [entry["job_id"] for entry in lines if entry.get("cell") == cell_id and entry.get("event") == "job_created"]

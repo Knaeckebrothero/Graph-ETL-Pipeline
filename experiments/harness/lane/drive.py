@@ -17,7 +17,10 @@ prompts/, srw/).
 
 When a unit closes, the database tool writes the cell's graph out and hashes it (its snapshot folder has
 to be set). A unit that crashed is run once more from the snapshot before it; one that crashed twice is
-given up and the graph set back; what counts as a crash is in cell_loop.py. A pass that was interrupted
+given up and the graph set back; what counts as a crash is in cell_loop.py. With --stop-on-error a cell
+stops after a unit it gave up, so that a backend that is down costs each cell one unit and not all of them.
+The driver ends with 2 when a cell did not come to the end of its units (pass.json: units_left), with 0
+only when every unit of every cell is done or given up. A pass that was interrupted or is not through
 goes on with
 
     python3 drive.py --resume pilot-all6-20261124T001436Z
@@ -53,7 +56,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
-from cell_loop import CellStopped, jobs_left_running, run_units, state_of  # noqa: E402
+from cell_loop import CellStopped, jobs_left_running, run_units, state_of, units_left  # noqa: E402
 from common import (DEV5, OUT, PROMPTS_DIR, SCHEMAS, SrwClient, cell_of, development_unit, export, main_units, now,  # noqa: E402
                     pilot_units, setup_of, stack_id, token_of_cell, tokens_so_far, tool_control, tool_health,
                     tool_restore, tool_snapshot)
@@ -469,7 +472,8 @@ def main() -> int:
         run_id = args.resume
         if meta["units"] != [u["unit_id"] for u in units]:
             raise SystemExit("the units are not those of the pass that is to go on")
-        meta.setdefault("resumed", []).append({"at": now(), "stack": stack_id(), "tool_health": health})
+        meta.setdefault("resumed", []).append({"at": now(), "stack": stack_id(), "tool_health": health,
+                                               "stop_on_error": args.stop_on_error})
         print(f"run {run_id} goes on: {len(args.cells)} cells, {len(units)} units each", flush=True)
     else:
         run_id = f"pilot-{args.label}-{datetime.datetime.now(datetime.timezone.utc):%Y%m%dT%H%M%SZ}"
@@ -480,6 +484,7 @@ def main() -> int:
                 "limits": limits(args), "llm": llm(args), "expert": EXPERT_RECORD, "job": JOB_RECORD, "deadline": args.deadline,
                 "started_at": now(),
                 "driver_token_stop": args.max_tokens, "driver_token_report": args.token_report,
+                "stop_on_error": args.stop_on_error,
                 "stack_at_start": stack_id(), "tool_health_at_start": health}
         print(f"run {run_id}: {len(args.cells)} cells side by side, {len(units)} units each; stack "
               f"{meta['stack_at_start'].get('stack_id')}", flush=True)
@@ -516,6 +521,17 @@ def main() -> int:
     if STOP.is_set():
         print(f"run {run_id} stopped as asked; every unit under way has ended. Go on with --resume {run_id}", flush=True)
         return 130
+    # A cell that stopped (or whose thread failed) leaves units without an end. Then the pass is not through,
+    # and the driver must not say so: whoever started it (lanes.py) would go on to the next pass.
+    lines = [json.loads(line) for line in (pass_dir / "jobs.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()] \
+        if (pass_dir / "jobs.jsonl").exists() else []
+    left = units_left(lines, args.cells, [unit["unit_id"] for unit in units])
+    meta["units_left"] = left
+    (pass_dir / "pass.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False), encoding="utf-8")
+    if left:
+        print(f"run {run_id} is NOT through: " + ", ".join(f"{cell} has {count} units left" for cell, count in left.items())
+              + f". Look why (THIS CELL STOPS above), then go on with --resume {run_id}", flush=True)
+        return 2
     print(f"run {run_id} ended; stack {meta['stack_at_end'].get('stack_id')}; folder {pass_dir}", flush=True)
     return 0
 

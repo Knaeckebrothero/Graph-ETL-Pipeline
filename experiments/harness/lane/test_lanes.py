@@ -73,6 +73,17 @@ def test_the_command_of_a_pass():
     assert lanes.command({"label": "d", "units": ["u1", "u2"], "cells": ["c"]}, "new", None)[2:] == ["--label", "d", "--cells", "c", "--units", "u1", "u2"]
 
 
+def test_a_plan_can_have_every_cell_stop_after_a_unit_it_gave_up(tmp_path):
+    for name in ("lanes.main.json", "lanes.test.json"):                  # both plans of the repository ask for it
+        plan = lanes.load_plan(PILOT / name, foreign_jobs=False)
+        for entry in (entry for steps in plan["lanes"].values() for step in steps for entry in step):
+            assert lanes.command(entry, "new", None)[-1] == "--stop-on-error"
+            assert lanes.command(entry, "resume", "pilot-x-20261212T110000Z")[-1] == "--stop-on-error"
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps({"cells_file": "cells.json", "lanes": {"a": [[{"label": "p", "cells": ["pilot-s4-pg"]}]]}}), encoding="utf-8")
+    assert "--stop-on-error" not in lanes.command(lanes.load_plan(path)["lanes"]["a"][0][0], "new", None)
+
+
 FAKE_DRIVER = r"""
 import json, pathlib, sys, time
 out, log, fail = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3].split(",")
@@ -109,3 +120,11 @@ def test_an_error_stops_the_lane_and_the_pass_goes_on_the_next_time(tmp_path, mo
     assert code == 1 and "start four" not in log and done == ["one", "three"]      # the step's other pass ran to its end
     code, log, done = run(tmp_path, monkeypatch)
     assert code == 0 and log[-2:] == ["resume two", "start four"] and done == ["four", "one", "three", "two"]
+
+
+def test_a_pass_whose_driver_says_a_cell_is_not_through_is_not_marked_done(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "FAKE_DRIVER", FAKE_DRIVER.replace("sys.exit(3 if", "sys.exit(2 if"))
+    code, log, done = run(tmp_path, monkeypatch, fail="one")             # drive.py ends with 2 when a cell stopped
+    assert code == 1 and log == ["start one"] and done == []
+    code, log, done = run(tmp_path, monkeypatch, fail="one")             # taken up again while the cause is still there
+    assert code == 1 and log == ["start one", "resume one"] and done == []

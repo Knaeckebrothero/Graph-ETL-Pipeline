@@ -1,6 +1,7 @@
 {
  "about": "The passes that count, by lane (experiments/harness/lane/lanes.py; MAIN-RUN.md). A lane is what one backend carries at a time; its steps run in order, the passes of a step side by side. Every pass takes the 476 units in their fixed order. deepseek: A0's three rounds, then Thesis B's log-only cells on the same model. gemma: the anchor, replication by replication. api: Thesis B's GPT-6.2 Sol cells, the third replication together with its MiniMax M4 cells. Thesis B's job files are read from its checkout.",
  "cells_file": "cells.main.json",
+ "stop_on_error": true,
  "lanes": {
   "deepseek": [
    [{"label": "a0-r1", "units": "main", "cells": ["pilot-a0-s4-pg-r1", "pilot-a0-s3-pg-r1", "pilot-a0-s1-pg-r1", "pilot-a0-s2-pg-r1", "pilot-a0-s4-rdf-r1", "pilot-a0-s3-rdf-r1", "pilot-a0-s1-rdf-r1", "pilot-a0-s2-rdf-r1"]}],

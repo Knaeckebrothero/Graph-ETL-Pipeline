@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cell_loop import CellStopped, crash_of, jobs_left_running, run_units, state_of  # noqa: E402
+from cell_loop import CellStopped, crash_of, jobs_left_running, run_units, state_of, units_left  # noqa: E402
 
 UNITS = [{"unit_id": name} for name in ("u1", "u2", "u3")]
 
@@ -184,3 +184,23 @@ def test_a_crashed_unit_is_not_run_again_once_the_pass_is_asked_to_stop():
     assert {"event": "stopped", "before_unit": "u1", "attempt": 2} in cell.notes
     finished, last = state_of([dict(note, cell="c") for note in cell.notes], "c")
     assert finished == set() and last["file"] == "000003-restore"
+
+
+def test_a_pass_is_through_only_when_every_unit_of_every_cell_has_an_end():
+    ids = [unit["unit_id"] for unit in UNITS]
+    whole = Cell({("u2", 1): {"status": "failed"}, ("u2", 2): {"status": "failed"}})
+    whole.run()                                                          # u2 is given up, the cell goes on: every unit has an end
+    assert units_left(whole.notes, ["c"], ids) == {}
+    stopped = Cell({("u2", 1): {"status": "failed"}, ("u2", 2): {"status": "failed"}})
+    with pytest.raises(CellStopped):
+        stopped.run(stop_on_error=True)                                  # as when a backend is down: one unit given up, then the cell waits
+    assert stopped.outcomes()[-1] == ("u2", 2, "abandoned: crashed twice") and stopped.graph == ["u1#1"]
+    assert units_left(stopped.notes, ["c"], ids) == {"c": 1}             # u3 has no end: the pass is not through
+    assert units_left(stopped.notes, ["c", "never-ran"], ids) == {"c": 1, "never-ran": 3}
+    finished, last = state_of(stopped.notes, "c")                        # and it goes on behind the unit it gave up
+    again = Cell()
+    again.graph, again.snapshots = list(stopped.graph), dict(stopped.snapshots)
+    again.run(finished=finished, last=last, stop_on_error=True)
+    assert [note["unit_id"] for note in again.notes if "outcome" in note] == ["u3"]
+    assert units_left(stopped.notes + again.notes, ["c"], ids) == {}
+
