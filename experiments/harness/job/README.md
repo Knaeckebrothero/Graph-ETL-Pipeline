@@ -18,9 +18,11 @@ python3 -m pytest experiments/harness/job -q
 | Model | `DeepSeek-V4.1-Flash` on the station, temperature 0.2, top-p 1.0, reasoning effort high, several tool calls per reply | 11 to 22 November; parallel calls 3 December |
 | Switches | memory, verification, curator, scholar, delegation, auxiliary off; autonomy full; `sudo` blocked | proof of concept and pilot |
 | SRW's limits | 200 tool calls, 250 model calls, 3 plain replies in a row | 24 November |
-| Driver | deadline 3,600 s per unit, stop at 40 million tokens, report above 12 million | 23 and 24 November |
+| Driver | deadline 900 s per unit (3,600 s until 10 December), stop at 40 million tokens, report above 12 million | 23 and 24 November; deadline 10 December |
 
 The limits are no longer options of the driver: a pass runs one hashed job, and a different limit is a different file (a new `version`).
+
+**The anchor's job file** (`anchor-gemma-4.json`, 11 December 2026): `construction.json` with only the model and what Gemma 4 needs changed; its `note` says what and why. The passes of the anchor run with it (`deploy/pilot/lanes.main.json`).
 
 **Test files of other models** (`test-<model>.json`, 8 December 2026): `construction.json` with only the model and what that model needs changed, for timing passes (`drive.py --job test-gemma-4-moe.json ...`). Nothing in them is decided; each file's `note` says what differs and why. A pass records the file it ran in `pass.json`, and `--resume` takes that file again.
 

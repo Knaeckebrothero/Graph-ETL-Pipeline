@@ -397,17 +397,20 @@ def main() -> int:
     parser.add_argument("--resume", metavar="RUN_ID", help="go on with an interrupted pass: cells, units and limits "
                         "come from its pass.json")
     parser.add_argument("--units", nargs="+", default=["pilot"], help="'main' (the 476 units of a main-run cell in their fixed order), 'pilot' (units.txt), 'dev5', or unit ids")
-    parser.add_argument("--job", help="a job file in experiments/harness/job/ other than construction.json, e.g. a test of "
-                        "another model; --resume takes the file of the pass that goes on")
+    parser.add_argument("--job", help="a job file other than construction.json: a name in experiments/harness/job/ (a test or "
+                        "an anchor), or a path (a job file of Thesis B). --resume finds a file of that folder itself; "
+                        "a file given by path has to be given again")
     parser.add_argument("--token-check-seconds", type=int, default=30, help="how often the driver adds up a running job's tokens")
     parser.add_argument("--stop-on-error", action="store_true", help="a cell stops after a unit that crashed twice")
     args = parser.parse_args()
-    if args.resume:
+    if args.job:
+        # with --resume as well: a job file outside experiments/harness/job/ has to be named again. That it is
+        # the file of the pass that goes on is checked below (name and hash against pass.json).
+        use_job(Path(args.job) if "/" in args.job else jobdef.HERE / args.job)
+    elif args.resume:
         named = (json.loads((OUT / args.resume / "pass.json").read_text(encoding="utf-8")).get("job") or {}).get("file") or {}
         if named:
             use_job(jobdef.HERE / next(iter(named)))
-    elif args.job:
-        use_job(Path(args.job) if "/" in args.job else jobdef.HERE / args.job)
     # The limits are the job file's (experiments/harness/job/construction.json), not options: a pass runs
     # one hashed job. deadline: seconds per unit before the driver cancels the job; token stop: the driver
     # stops a job above this many tokens, input plus output (0: no stop); token report: it reports one above.
