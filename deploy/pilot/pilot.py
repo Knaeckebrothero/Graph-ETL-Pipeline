@@ -461,7 +461,9 @@ def call(url: str, method: str = "GET", body: dict | None = None, headers: dict 
         return 0, {"status": "unreachable", "message": str(error)}
 
 
-def wait_ready(config: dict, timeout: float = 420) -> None:
+def wait_ready(config: dict, timeout: float | None = None) -> None:
+    # every store has to be up before the tool answers: seven minutes, or 15 s per cell where that is more
+    timeout = timeout or max(420, 15 * len(config["cells"]))
     url, wanted = f"http://{local(config)}:{config['tool_port']}/health", sorted(cell["id"] for cell in config["cells"])
     deadline, last = time.monotonic() + timeout, None
     while time.monotonic() < deadline:
@@ -615,10 +617,20 @@ def start(no_build: bool = False, host: str | None = None, arm: str | None = Non
     return config
 
 
+def refuse_if_protected(config: dict, what: str) -> None:
+    """A cells file marked "protected" holds graphs that count. What empties or writes into every cell of
+    the file (reset, stop --delete-data, smoke) is refused for it, unless PILOT_ALLOW_PROTECTED=1 is set."""
+    if config.get("protected") and os.environ.get("PILOT_ALLOW_PROTECTED") != "1":
+        raise SystemExit(f"{what}: {os.environ.get('PILOT_CELLS', 'cells.json')} is marked protected (its graphs count); "
+                         "nothing was done. Set PILOT_ALLOW_PROTECTED=1 to do it all the same")
+
+
 def stop(delete_data: bool = False) -> None:
     if not (RUN / "compose.yml").is_file():
         raise SystemExit("nothing was started from here (no run/compose.yml)")
     config = load_config()
+    if delete_data:
+        refuse_if_protected(config, "stop --delete-data")
     busy = open_units(config)
     if busy:
         print(f"note: a unit is still open in {', '.join(busy)}")
@@ -637,6 +649,7 @@ def stop(delete_data: bool = False) -> None:
 
 def reset(name: str | None = None, force: bool = False) -> None:
     config = load_config()
+    refuse_if_protected(config, "reset")
     busy = open_units(config)
     if busy and not force:
         raise SystemExit(f"a unit is open in {', '.join(busy)}: close it (or let its job end) first; --force resets anyway")
@@ -772,6 +785,7 @@ def mcp_call(url: str, key: str, method: str, params: dict | None = None) -> dic
 
 
 def smoke(down: bool = False, arm: str | None = None) -> int:
+    refuse_if_protected(load_config(arm), "smoke")      # the smoke test writes into every cell
     config = start(arm=arm)
     keys, host = read_env(RUN / "keys.env"), local(config)
     base, failures = f"http://{host}:{config['tool_port']}", []
