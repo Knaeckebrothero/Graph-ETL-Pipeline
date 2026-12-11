@@ -18,7 +18,7 @@ python3 -m pytest experiments/harness/job -q
 | Model | `DeepSeek-V4.1-Flash` on the station, temperature 0.2, top-p 1.0, reasoning effort high, several tool calls per reply | 11 to 22 November; parallel calls 3 December |
 | Switches | memory, verification, curator, scholar, delegation, auxiliary off; autonomy full; `sudo` blocked | proof of concept and pilot |
 | SRW's limits | 200 tool calls, 250 model calls, 3 plain replies in a row | 24 November |
-| Driver | deadline 900 s per unit (3,600 s until 10 December), stop at 40 million tokens, report above 12 million | 23 and 24 November; deadline 10 December |
+| Driver | deadline 3,600 s per unit, stop at 40 million tokens, report above 12 million | 23 and 24 November; the deadline was 900 s on 10 and 11 December, then 3,600 s again |
 
 The limits are no longer options of the driver: a pass runs one hashed job, and a different limit is a different file (a new `version`).
 

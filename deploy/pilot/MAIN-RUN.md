@@ -96,7 +96,7 @@ Where "status" says default, the value is what the code or the configuration hol
 | Model calls per unit | 250 | same file, `limits` | from the pilot |
 | Plain replies in a row before a unit ends | 3 | same file, `limits` | from the pilot |
 | Tokens per unit: stop, report | 40 million, 12 million | same file, `driver` | from the pilot |
-| Time per unit before the driver cancels the job | 900 s (15 minutes) | same file, `driver` | decided (10 December; 3,600 s before). A unit that runs into it counts as crashed: it is run once more and given up after the second time |
+| Time per unit before the driver cancels the job | 3,600 s (60 minutes) | same file, `driver` | decided (11 December; it was 900 s on 10 and 11 December and 3,600 s before, and nothing that counts ran with 900 s). The same in the anchor's and in Thesis B's job files. A unit that runs into it counts as crashed: it is run once more and given up after the second time |
 | Output cap per model call | not set by the job; SRW's setting for the model applies (the pilot sent 65,536) | SRW on the server | **open: read the value on the server** |
 | Corrections of one write named to the agent | 2 | `drive.py`, slot `max_self_corrections` | decided (write protocol of 15 November) |
 | Rows of a query shown to the agent | 200 | the tool's default `max_rows`; slot `max_rows_shown` | default |
