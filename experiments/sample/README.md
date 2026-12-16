@@ -16,6 +16,9 @@ Every choice in `sample_rules.yaml` is decided; a later change is a logged devia
 | `frozen/development-pilot.csv` | The manifest rows of the frozen development and pilot units. Tracked. |
 | `frozen/manifest.csv` | The frozen full manifest: every unit with its bucket, design stratum and inclusion probability. Tracked. |
 | `out/manifest_full_draft.csv` | The draw's full output, with the unit files and chunk rules. Not tracked. |
+| `run_order.py`, `frozen/run_order.csv` | The order in which every cell goes through its units (section below). |
+| `draw_blind_subset.py`, `frozen/blind_subset.csv` | The 24 held-out units that are coded by hand before any draft of their statements exists (section below). |
+| `design/sizing_units.csv` | The 23 units whose statements were drafted for the sizing of the sample; the author has read those drafts, so they are left out of the blind subset. |
 
 ```bash
 .venv/bin/python experiments/sample/cut_units.py           # cut and select
@@ -99,6 +102,19 @@ Every cell of the main run goes through the same 476 units in the same order: th
 - **The file:** [`frozen/run_order.csv`](frozen/run_order.csv), written by [`run_order.py`](run_order.py). Columns: position, unit id, source, stratum, bucket, the order key, and the hash of the manifest it was made from.
 - **Check:** `python experiments/sample/run_order.py --check` fails if the file is not the order of the manifest on disk.
 - The pilot units and the units not selected are in no cell.
+
+## The units coded by hand first (13 December 2026)
+
+The comparison of a drafted answer key with a hand-coded one (decision on a language model as judge, amended 10 December 2026) counts only on units the author codes first, without having seen a draft of them. 24 held-out units are set apart for it. Their statements are drafted only after the hand coding is done.
+
+- **Pool:** the 408 held-out units without the 13 of them whose statements were drafted for the sizing of the sample (`design/sizing_units.csv`): 395.
+- **A fixed number per modality stratum:** free text 12, tabular-categorical 4, numeric tabular 4, catalogue 4. Every stratum has a floor of four. The eight further units go to free text, the largest stratum and the one whose statements vary most. The comparison counts statements, and a unit of a table stratum holds about three times as many as a free-text unit.
+- **Order:** within a stratum the units are taken in the order of `frozen/run_order.csv`. Nobody picks a number.
+- **Spread over the sources:** a source gives at most two units in free text and at most one in the two table strata; a unit whose source has reached that number is passed over (18 tabular-categorical and 7 numeric tabular units were; none in free text). The catalogue stratum has one source.
+- **The file:** [`frozen/blind_subset.csv`](frozen/blind_subset.csv), SHA-256 `8c29faabfd4d5867f97f2a6781dccdb1008a93323f53860d140328d7cfb8d004`, written by [`draw_blind_subset.py`](draw_blind_subset.py). The draw is made once: the script refuses to replace a file that differs from what the rule gives. `--check` draws again and compares.
+- **What came out:** free text from nine sources (Berlin 3 units, Munich 4, Frankfurt 3, federal law 2); tabular-categorical from the campus workbook, the FES A-to-Z list, the federal code list and the facility map; numeric tabular from two Munich fee statutes, the Berlin fee statute and the Munich site lists; four catalogue products.
+- **Column `earlier_note`:** three units (two federal sections, one unit of the federal code list) have a one-line note in `design/federal_screen.csv` on why they are in the sample. That note is no draft of statements; the column records that it exists.
+- The subset is not a miniature of the sample. Results on it are reported per stratum, not pooled.
 
 ## Draft 0.6 (7 December 2026)
 

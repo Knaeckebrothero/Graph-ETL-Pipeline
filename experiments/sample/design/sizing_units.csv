@@ -1,0 +1,24 @@
+unit_id,source_id,locator,stratum,group
+uc7266071d3e8,muenchen-sperrmuellgebuehren-278,section 3 paragraph 1,numeric tabular,numeric: fee tables
+u0fdadc57ffaa,muenchen-gebuehrensatzung-272,section 3 paragraph 4,numeric tabular,numeric: fee tables
+u6678277ee324,muenchen-od-container,rows 541-560,numeric tabular,numeric: site lists
+ue18c49431ca7,muenchen-od-container,rows 221-240,numeric tabular,numeric: site lists
+u9443c6588e40,recyclingzentrum-abfall-abc,rows 181-200,tabular-categorical,table rows: Frankfurt
+ue00478b134cb,recyclingzentrum-abfall-abc,rows 21-40,tabular-categorical,table rows: Frankfurt
+u6e0a971afa68,avv-workbook,rows 1241-1260,tabular-categorical,table rows: campus
+u7b346cf958ae,group3-abfall-abc-csv,rows 561-580,tabular-categorical,table rows: campus
+u5e2a81f1c6e8,bund-avv,Anlage rows 81-100,tabular-categorical,table rows: federal
+u12c5ef54a661,bund-avv,Anlage rows 701-720,tabular-categorical,table rows: federal
+u9c864d260bf7,open-beauty-facts,entry 32196 (barcode 8017596057662),catalogue,catalogue
+ud6fa158d04e4,open-beauty-facts,entry 10853 (barcode 3433422404533),catalogue,catalogue
+u6c6838480535,open-beauty-facts,entry 7412 (barcode 3182611233033),catalogue,catalogue
+u16e8aaa7dfaf,open-beauty-facts,entry 34821 (barcode 8710447319369),catalogue,catalogue
+ud70878c7db9d,frankfurt-abfallsatzung,section 9a,free text,free text: Frankfurt statutes
+udfc72754c402,frankfurt-abfallsatzung,section 19,free text,free text: Frankfurt statutes
+ub8541e7f7dd7,frankfurt-zero-waste-city,page 48,free text,free text: Frankfurt report
+u9a7d72ae1c16,muenchen-gartenabfallgebuehren-276,preamble,free text,free text: Munich
+u5b7126c880fa,muenchen-hausmuellentsorgungssatzung-271,section 1,free text,free text: Munich
+uf8d25bb46d8a,berlin-abfallwirtschaftssatzung-2025,section 20,free text,free text: Berlin
+u989b7356f2df,berlin-abfallgebuehrensatzung-2025,section 6,free text,free text: Berlin
+udade73e0c819,bund-battdg,§ 35,free text,free text: federal
+u7c87b61a6f6d,bund-battdg,§ 13,free text,free text: federal
