@@ -36,6 +36,7 @@ sources/       source files, the manifest and the candidate catalogue
 schemas/       curated schema versions (v4.0 spec and Cypher, v5.0 Cypher)
 src/           Python code: Neo4j access, importers (etl/), LLM extraction (llm_etl/), barcode lookup
 questions/     competency questions and their seeds
+benchmark/     the reference benchmark: the codebook for the answer key (statements and questions)
 experiments/   run configurations and results (shared by both theses)
 analysis/      each thesis's own analysis
 deploy/        graph backends and chatbot deployment, locally and on the university server
