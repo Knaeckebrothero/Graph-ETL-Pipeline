@@ -1,0 +1,26 @@
+{
+ "about": "The test pass of the anchor GLM-5.3-Flash before its first replication: five development units in each of the eight test cells of cells.glm-test.json. Nothing in it counts. Run it with --tag.",
+ "cells_file": "cells.glm-test.json",
+ "stop_on_error": true,
+ "lanes": {
+  "glm": [
+   [
+    {
+     "label": "glm-check",
+     "units": "dev5",
+     "job": "anchor-glm-5.3-flash.json",
+     "cells": [
+      "pilot-glmtest-s4-pg",
+      "pilot-glmtest-s3-pg",
+      "pilot-glmtest-s1-pg",
+      "pilot-glmtest-s2-pg",
+      "pilot-glmtest-s4-rdf",
+      "pilot-glmtest-s3-rdf",
+      "pilot-glmtest-s1-rdf",
+      "pilot-glmtest-s2-rdf"
+     ]
+    }
+   ]
+  ]
+ }
+}

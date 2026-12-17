@@ -23,10 +23,12 @@ LANE = Path(__file__).resolve().parent
 HARNESS_REPO = LANE.parents[2]                       # Graph-ETL-Pipeline-schema-treatments
 MAIN_REPO = HARNESS_REPO.parent / "Graph-ETL-Pipeline"
 PILOT = HARNESS_REPO / "deploy/pilot"
-PILOT_RUN = PILOT / "run"
 # Which cells: deploy/pilot/cells.json, or another file of that folder named in PILOT_CELLS
 # (cells.main.json for the main run). The bundle (deploy/pilot/pilot.py) reads the same variable.
 CELLS_JSON = PILOT / os.environ.get("PILOT_CELLS", "cells.json")
+# A cells file that names a bundle of its own has its own folder, as in pilot.py (use_bundle).
+BUNDLE = json.loads(CELLS_JSON.read_text(encoding="utf-8")).get("bundle")
+PILOT_RUN = PILOT / (f"run-{BUNDLE}" if BUNDLE else "run")
 UNITS_TXT = HARNESS_REPO / "experiments/harness/pilot/units.txt"
 UNITS_DIR = MAIN_REPO / "experiments/sample/out/units"
 UNITS_CSV = MAIN_REPO / "experiments/sample/frozen/development-pilot.csv"

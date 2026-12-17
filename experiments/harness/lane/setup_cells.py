@@ -75,7 +75,7 @@ def ensure_project(client: SrwClient, members: list[tuple[str, str]]) -> dict:
     return out
 
 
-def ensure_cell(client: SrwClient, project: dict, cell: dict, host: str) -> dict:
+def ensure_cell(client: SrwClient, project: dict, cell: dict, host: str, tool_port: int) -> dict:
     target = SETUP / f"{cell['id']}.json"
     if target.exists():
         return json.loads(target.read_text(encoding="utf-8"))
@@ -89,7 +89,7 @@ def ensure_cell(client: SrwClient, project: dict, cell: dict, host: str) -> dict
     env = ok(*client.call("POST", "/datasources", {
         "name": f"{cell['id']}-run-query-env", "tool_name": "run-query-env", "type": "credentials",
         "description": "",
-        "credentials": {"env_vars": {"RUN_QUERY_URL": f"http://{host}:28080/cells/{cell['id']}/tool", "RUN_QUERY_KEY": key}},
+        "credentials": {"env_vars": {"RUN_QUERY_URL": f"http://{host}:{tool_port}/cells/{cell['id']}/tool", "RUN_QUERY_KEY": key}},
     }), f"{cell['id']}: connector run-query-env not created")
     for datasource in (mcp, env):           # linked, so that both members see them in the project
         ok(*client.call("POST", f"/projects/{project['project_id']}/datasources/{datasource['id']}"),
@@ -116,7 +116,7 @@ def main() -> int:
     config = json.loads(CELLS_JSON.read_text(encoding="utf-8"))
     cells = [cell for cell in config["cells"] if cell.get("enabled") and (not args.cells or cell["id"] in args.cells)]
     for cell in cells:
-        print(json.dumps(ensure_cell(client, project, cell, args.host)))
+        print(json.dumps(ensure_cell(client, project, cell, args.host, config["tool_port"])))
     return 0
 
 

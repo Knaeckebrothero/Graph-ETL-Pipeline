@@ -1,0 +1,60 @@
+{
+ "about": "The passes of the anchor GLM-5.3-Flash, replication by replication, on the bundle of cells.glm.json. One lane, 8 cells at a time. It runs beside the lanes of lanes.main-2.json, which belong to another bundle.",
+ "cells_file": "cells.glm.json",
+ "stop_on_error": true,
+ "lanes": {
+  "glm": [
+   [
+    {
+     "label": "glm-r1",
+     "units": "main",
+     "job": "anchor-glm-5.3-flash.json",
+     "cells": [
+      "pilot-glm-s4-pg-r1",
+      "pilot-glm-s3-pg-r1",
+      "pilot-glm-s1-pg-r1",
+      "pilot-glm-s2-pg-r1",
+      "pilot-glm-s4-rdf-r1",
+      "pilot-glm-s3-rdf-r1",
+      "pilot-glm-s1-rdf-r1",
+      "pilot-glm-s2-rdf-r1"
+     ]
+    }
+   ],
+   [
+    {
+     "label": "glm-r2",
+     "units": "main",
+     "job": "anchor-glm-5.3-flash.json",
+     "cells": [
+      "pilot-glm-s4-pg-r2",
+      "pilot-glm-s3-pg-r2",
+      "pilot-glm-s1-pg-r2",
+      "pilot-glm-s2-pg-r2",
+      "pilot-glm-s4-rdf-r2",
+      "pilot-glm-s3-rdf-r2",
+      "pilot-glm-s1-rdf-r2",
+      "pilot-glm-s2-rdf-r2"
+     ]
+    }
+   ],
+   [
+    {
+     "label": "glm-r3",
+     "units": "main",
+     "job": "anchor-glm-5.3-flash.json",
+     "cells": [
+      "pilot-glm-s4-pg-r3",
+      "pilot-glm-s3-pg-r3",
+      "pilot-glm-s1-pg-r3",
+      "pilot-glm-s2-pg-r3",
+      "pilot-glm-s4-rdf-r3",
+      "pilot-glm-s3-rdf-r3",
+      "pilot-glm-s1-rdf-r3",
+      "pilot-glm-s2-rdf-r3"
+     ]
+    }
+   ]
+  ]
+ }
+}

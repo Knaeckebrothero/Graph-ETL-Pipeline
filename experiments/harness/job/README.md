@@ -24,6 +24,8 @@ The limits are no longer options of the driver: a pass runs one hashed job, and 
 
 **The anchor's job file** (`anchor-gemma-4.json`, 11 December 2026): `construction.json` with only the model and what Gemma 4 needs changed; its `note` says what and why. The passes of the anchor run with it (`deploy/pilot/lanes.main.json`).
 
+**The second anchor's job file** (`anchor-glm-5.3-flash.json`, 17 December 2026): `construction.json` with the model GLM-5.3-Flash in NVIDIA's 4-bit version and A0's values, the output cap named because the framework's value for this model is another one. The passes are in `deploy/pilot/lanes.glm.json`.
+
 **Test files of other models** (`test-<model>.json`, 8 December 2026): `construction.json` with only the model and what that model needs changed, for timing passes (`drive.py --job test-gemma-4-moe.json ...`). Nothing in them is decided; each file's `note` says what differs and why. A pass records the file it ran in `pass.json`, and `--resume` takes that file again.
 
 ## Slots

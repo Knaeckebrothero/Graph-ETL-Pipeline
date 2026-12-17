@@ -35,6 +35,18 @@ def test_the_rehearsal_runs_24_test_cells_and_takes_a_tag():
     assert [entry["label"] for entry in plan["lanes"]["api"][0]] == ["check-gpt-x1", "check-m4-x1"]
 
 
+def test_the_glm_plan_goes_replication_by_replication():
+    plan = lanes.load_plan(PILOT / "lanes.glm.json")
+    counted = [cell["id"] for cell in json.loads((PILOT / "cells.glm.json").read_text(encoding="utf-8"))["cells"]]
+    assert cells_of(plan) == counted and len(counted) == 24
+    for number, step in enumerate(plan["lanes"]["glm"], 1):
+        (entry,) = step
+        assert entry["label"] == f"glm-r{number}" and len(entry["cells"]) == 8 and entry["units"] == "main"
+        assert all(cell.endswith(f"-r{number}") for cell in entry["cells"])
+    (check,), = lanes.load_plan(PILOT / "lanes.glm-test.json")["lanes"]["glm"]
+    assert check["units"] == "dev5" and not set(check["cells"]) & set(counted)
+
+
 def plan_file(tmp_path: Path, lanes_: dict) -> Path:
     path = tmp_path / "plan.json"
     path.write_text(json.dumps({"cells_file": "cells.json", "lanes": lanes_}), encoding="utf-8")

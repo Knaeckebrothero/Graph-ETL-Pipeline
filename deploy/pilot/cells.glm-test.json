@@ -1,0 +1,27 @@
+{
+  "bundle": "glm",
+  "neo4j_image": "docker.io/library/neo4j:5.26.21-community",
+  "python_image": "docker.io/library/python:3.12-slim",
+  "neo4j_heap": "1G",
+  "neo4j_pagecache": "512M",
+  "fuseki_image": "localhost/fuseki:6.2.0",
+  "fuseki_context": "../local/fuseki",
+  "jena_version": "6.2.0",
+  "fuseki_heap": "1g",
+  "validator_checkout": "../Graph-ETL-Pipeline-thesis-b",
+  "checker": "validator.checker:checker",
+  "warn_deleted": 25,
+  "bind": "0.0.0.0",
+  "tool_port": 28180,
+  "about": "Test cells of the GLM bundle: nothing in them counts. One per schema and database type, for the test pass before the first replication (lanes.glm-test.json).",
+  "cells": [
+    {"id": "pilot-glmtest-s4-pg", "arm": "pg", "realisation": "S4-curated/pg", "replication": 1, "mcp_port": 28601, "enabled": true},
+    {"id": "pilot-glmtest-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "replication": 1, "mcp_port": 28602, "enabled": true},
+    {"id": "pilot-glmtest-s1-pg", "arm": "pg", "realisation": "S1-raw-triples/pg", "replication": 1, "mcp_port": 28603, "enabled": true},
+    {"id": "pilot-glmtest-s2-pg", "arm": "pg", "realisation": "S2-induced/pg", "replication": 1, "mcp_port": 28604, "enabled": true},
+    {"id": "pilot-glmtest-s4-rdf", "arm": "rdf", "realisation": "S4-curated/rdf", "replication": 1, "mcp_port": 28611, "enabled": true},
+    {"id": "pilot-glmtest-s3-rdf", "arm": "rdf", "realisation": "S3-flat/rdf", "replication": 1, "mcp_port": 28612, "enabled": true},
+    {"id": "pilot-glmtest-s1-rdf", "arm": "rdf", "realisation": "S1-raw-triples/rdf", "replication": 1, "mcp_port": 28613, "enabled": true},
+    {"id": "pilot-glmtest-s2-rdf", "arm": "rdf", "realisation": "S2-induced/rdf", "replication": 1, "mcp_port": 28614, "enabled": true}
+  ]
+}

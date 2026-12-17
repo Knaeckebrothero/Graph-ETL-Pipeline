@@ -32,6 +32,13 @@ def test_the_decided_settings():
     assert body["workspace"]["template"]["ref"]["name"] == "thesis-workspace"
 
 
+def test_the_job_of_the_anchor_glm_differs_from_the_main_one_in_the_model_only():
+    main, glm = job.load()[0], job.load(job.HERE / "anchor-glm-5.3-flash.json")[0]
+    asked, wanted = glm["body"]["config_override"].pop("llm"), main["body"]["config_override"].pop("llm")
+    assert glm == main
+    assert asked == {**wanted, "model": "GLM-5.3-Flash-NVFP4", "max_output_tokens": 65536}
+
+
 def test_fill_puts_any_json_value_in_a_slot_and_leaves_the_file_unchanged():
     definition, _ = job.load()
     values = {name: f"<{name}>" for name in SLOTS} | {"expert": {"runtime": {"adapter": "srw/v1"}}, "experiment": {"run_id": "r"}}
