@@ -56,6 +56,16 @@ python3 experiments/harness/lane/lanes.py deploy/pilot/lanes.glm.json glm       
 
 `run-glm/` needs `srw.env` and `setup/project.json` of the first bundle (the same account, the same SRW project), and the connectors of its cells (`setup_cells.py` with the cells file set).
 
+**The kernel's limit on keys per user: start this bundle without keyrings.** Podman gives every container a kernel keyring, and the server allows an ordinary user 200 keys (`kernel.keys.maxkeys`). The main bundle has 153 containers and this one 49. On 17 December 2026 the first start of the 24 cells stopped halfway with `crun: join keyctl ...: Disk quota exceeded`, which is this limit and not the disk. While all keys are taken, a container of the main bundle that ends cannot start again either. Nothing in the bundle uses the keyring, so it is left out at the start:
+
+```bash
+printf '[containers]\nkeyring = false\n' > deploy/pilot/run-glm/containers.no-keyring.conf
+export CONTAINERS_CONF_OVERRIDE=$PWD/deploy/pilot/run-glm/containers.no-keyring.conf      # then start.sh or smoke.sh
+grep " $(id -u):" /proc/key-users                                                         # keys in use, of 200
+```
+
+The variable is needed at every start of this bundle, and for any further bundle beside these two (count two containers per cell and one for the tool). After the start of 17 December 159 keys were in use.
+
 **Do not use `stop.sh --delete-data` on the server with a script from before 17 December 2026,** also not for test cells: it called `podman-compose down -v`, which deletes every volume of the project `pilot`, the graphs of the cells that count included. Since then it deletes the volumes of the chosen cells file only.
 
 ## The units and their order
