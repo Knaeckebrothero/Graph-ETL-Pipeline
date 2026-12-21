@@ -1,0 +1,351 @@
+unit_id,source_id,locator,stratum,decision,reason
+u73367572b567,bund-avv,§ 2,free text,out,Whoever must name waste under other rules uses the six-digit codes; no duty for households.
+u044292e288b1,bund-avv,Anlage rows 181-200,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u12c5ef54a661,bund-avv,Anlage rows 701-720,tabular-categorical,in,"13 of 20 rows in household or campus groups: lab chemicals, gas cylinders 7; batteries 6."
+u1301db6d6f38,bund-avv,Anlage rows 801-820,tabular-categorical,in,8 of 20 rows in household or campus groups: health care 8.
+u1c1aba2a8ec0,bund-avv,Anlage rows 301-320,tabular-categorical,in,15 of 20 rows in household or campus groups: paints and varnish 11; inks and toner 4.
+u209ce2687045,bund-avv,Anlage rows 541-560,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u29b43ac87bed,bund-avv,Anlage rows 201-220,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u3685bd5e1de8,bund-avv,Anlage rows 881-900,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u37217ca1ac71,bund-avv,Anlage rows 221-240,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u37d0a3d76075,bund-avv,Anlage rows 501-520,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u3e380fc20a36,bund-avv,Anlage rows 341-360,tabular-categorical,in,14 of 20 rows in household or campus groups: photo chemicals 14.
+u4027a724f032,bund-avv,Anlage rows 61-80,tabular-categorical,out,1 code of wood chips and offcuts (03 01 05); that group was not added (Q7: metal shavings only).
+u4e22d170cd84,bund-avv,Anlage rows 961-973,tabular-categorical,in,13 of 13 rows in household or campus groups: municipal waste 13.
+u5362d783cbb1,bund-avv,Anlage rows 941-960,tabular-categorical,in,20 of 20 rows in household or campus groups: municipal waste 20.
+u546331649793,bund-avv,Anlage rows 901-920,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u56d9535c0cdd,bund-avv,Anlage rows 481-500,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u5e2a81f1c6e8,bund-avv,Anlage rows 81-100,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u5e9fd3eb9a2c,bund-avv,Anlage rows 761-780,tabular-categorical,in,20 of 20 rows in household or campus groups: construction and demolition 20.
+u72356ac3b67d,bund-avv,Anlage rows 921-940,tabular-categorical,in,11 of 20 rows in household or campus groups: municipal waste 11.
+u76437d3fb661,bund-avv,Anlage rows 41-60,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u7aeb210e2097,bund-avv,Anlage rows 561-580,tabular-categorical,in,"2 codes of metal shavings and machining emulsions (12 01), named in the campus's own lab list; group added by the answer to Q7."
+u7be5bff23948,bund-avv,Anlage rows 521-540,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u7c3c4f1ac0b7,bund-avv,Anlage rows 421-440,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u7d6b307a3269,bund-avv,Anlage rows 781-800,tabular-categorical,in,19 of 20 rows in household or campus groups: construction and demolition 17; health care 2.
+u83c74895a8db,bund-avv,Anlage rows 441-460,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u8590ea660199,bund-avv,Anlage rows 841-860,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u85b0b9df22f3,bund-avv,Anlage rows 101-120,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u9cc15794e4e1,bund-avv,Anlage rows 821-840,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ua1b349bf2781,bund-avv,Anlage rows 641-660,tabular-categorical,in,14 of 20 rows in household or campus groups: packaging 8; solvents 6.
+ua28396ffbf06,bund-avv,Anlage rows 461-480,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ub03d6829b4fc,bund-avv,Anlage rows 141-160,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ub0b7f8e5322d,bund-avv,Anlage rows 581-600,tabular-categorical,in,"19 codes of metal shavings and machining emulsions (12 01), named in the campus's own lab list; group added by the answer to Q7."
+ub48f2c24bf1a,bund-avv,Anlage rows 361-380,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ub610c78673ae,bund-avv,Anlage rows 661-680,tabular-categorical,in,"6 of 20 rows in household or campus groups: packaging 3; absorbents, wipes 3."
+ub7d3130c60f0,bund-avv,Anlage rows 681-700,tabular-categorical,in,9 of 20 rows in household or campus groups: equipment 9.
+uc190eccdb22a,bund-avv,Anlage rows 261-280,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+uc9eb00d0a9b6,bund-avv,Anlage rows 621-640,tabular-categorical,in,4 of 20 rows in household or campus groups: fuels 4.
+ud236eeb73acd,bund-avv,Anlage rows 741-760,tabular-categorical,in,10 of 20 rows in household or campus groups: construction and demolition 10.
+ud4fd3359cf96,bund-avv,Anlage rows 1-20,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+udc4e7b3e010c,bund-avv,Anlage rows 381-400,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ue3a2ef29eebf,bund-avv,Anlage rows 321-340,tabular-categorical,in,8 of 20 rows in household or campus groups: inks and toner 8.
+ue8399418919f,bund-avv,Anlage rows 281-300,tabular-categorical,in,"1 code in a household or campus group (08 01 11*, paint waste with solvents) plus its group heading; gives at most one statement."
+uee675eef085d,bund-avv,Anlage rows 861-880,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ueea6d8affea2,bund-avv,Anlage rows 21-40,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+ueec5ad2d7e39,bund-avv,Anlage rows 121-140,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+uf1c9763b07fc,bund-avv,Anlage rows 401-420,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+uf96a3bf2711b,bund-avv,Anlage rows 601-620,tabular-categorical,in,6 of 20 rows in household or campus groups: engine and gear oils 6.
+ufde8d4619357,bund-avv,Anlage rows 161-180,tabular-categorical,out,None of its 20 rows is in a household or campus group.
+u00b1efb9b93e,bund-battdg,§ 7,free text,out,Producers join a producer responsibility organisation and report amounts.
+u029a67988f1f,bund-battdg,§ 56,free text,out,Economic operators' duty to inform the BAFA on supply-chain due diligence; nothing on waste holders.
+u04be36aa3c89,bund-battdg,§ 54,free text,out,Federal office supervises due diligence duties ex officio and reports yearly; authority work only.
+u05c3efd58732,bund-battdg,§ 9,free text,out,Insolvency-proof security of producer organisations; producer financing and guarantees.
+u0dbdc527e41c,bund-battdg,§ 36,free text,out,"Membership and appointment of the waste battery commission; a stakeholder body, nothing for households."
+u1073776a0fe1,bund-battdg,Inhaltsübersicht rows 21-40,free text,out,"Table of contents: checked, holds only section titles (incl. title of § 24 Informationspflichten der Händler), no rule text."
+u123cae5a0f06,bund-battdg,§ 55,free text,out,Customs data transfer to the BAFA; data exchange between authorities.
+u138958255954,bund-battdg,§ 63,free text,out,Authorises editorial updates of EU references; no substantive rule.
+u148337dc2203,bund-battdg,§ 3,free text,out,"Additional definitions: producer, fulfilment provider, participation amount, expert, reporting year; none used by a household rule."
+u191b80b64b76,bund-battdg,§ 59,free text,out,"Authorises ordinances on carbon footprint, labelling, end-of-waste etc.; no rule for households itself."
+u200394198914,bund-battdg,§ 18,free text,in,"Retailers must take back starter, industrial and EV batteries from end users free of charge in or near the shop."
+u207d259db2a9,bund-battdg,§ 61,free text,out,Competent authority for administrative fines; fines are out.
+u20a145b0d688,bund-battdg,§ 2,free text,out,Scope: refers to the EU Battery Regulation and the KrWG; no rule of its own.
+u2396eb1c750b,bund-battdg,§ 23,free text,out,Treatment of battery production waste and disposal of recycling residues; plant-level rules.
+u29c35bcc8858,bund-battdg,§ 16,free text,out,"Voluntary collection points must pass batteries on to producer organisations; nothing for households, and nothing shows the campus runs one."
+u29c7f71b0876,bund-battdg,§ 22,free text,out,"Retailers, authorities and plants report collected batteries for allocation to producer organisations; back-end logistics only."
+u2b5443ae9649,bund-battdg,§ 48,free text,out,"Instructions and declarations must be in German and retailers check this; product information, not a waste rule."
+u36755754c234,bund-battdg,§ 49,free text,out,Market surveillance reporting channel; authorities among themselves.
+u369d95e12436,bund-battdg,§ 60,free text,out,"Fines catalogue; cites take-back, deposit and sign duties but only sets penalties."
+u38acc436e2a4,bund-battdg,§ 62,free text,out,Confiscation after administrative offences; fines are out.
+u3c2f1be93b6d,bund-battdg,Inhaltsübersicht rows 1-20,free text,out,"Table of contents, rows 1 to 20: titles only."
+u3e25e93bed04,bund-battdg,§ 11,free text,out,"Producer organisations collect from collection points, retailers and authorities and publish data; nothing owed to end users directly."
+u41cbe8dc6129,bund-battdg,§ 26,free text,out,Annual reporting of producer organisations to the Umweltbundesamt; producer reporting only.
+u458b736e5065,bund-battdg,§ 40,free text,out,Obliged parties may delegate to third parties; foreign producers need an authorised representative. No duty towards households.
+u4e8987ace977,bund-battdg,§ 25,free text,in,Producer organisations must tell end users about their duty to return batteries and where the collection points are.
+u54e5e9df3637,bund-battdg,§ 10,free text,out,Producer organisations' fee modulation and reporting to the Umweltbundesamt; producer financing only.
+u596150adb903,bund-battdg,§ 45,free text,out,Accreditation of conformity assessment bodies; nothing on waste holders.
+u5aaa288bbf35,bund-battdg,§ 34,free text,out,Automated issuing of administrative acts; authority procedure only.
+u5ca33c8fccae,bund-battdg,§ 12,free text,out,Fallback collection duty and compensation between producer organisations after a withdrawn approval; nothing towards households.
+u5d0c33119788,bund-battdg,§ 37,free text,out,Authority may entrust the ElektroG joint body with its tasks and fees; administrative delegation only.
+u62cdd7068e02,bund-battdg,§ 38,free text,out,Supervision of the entrusted body by the authority; authority organisation only.
+u63227c309f62,bund-battdg,§ 46,free text,out,Notification procedure for conformity assessment bodies; authority procedure only.
+u635beb10a579,bund-battdg,§ 8,free text,out,"Approval conditions for producer organisations (nationwide collection, finances, reporting); permit procedure, no duty owed to households."
+u651b63b9e6c5,bund-battdg,§ 33,free text,out,"Revocation of producer registration and organisation approval, access to deposited security; producers and authority only."
+u67bba268e276,bund-battdg,§ 50,free text,out,Market surveillance measures and reporting to the EU; authorities among themselves.
+u7a2cd4a7e294,bund-battdg,§ 43,free text,out,States must set up a notifying authority; authority organisation only.
+u7c87b61a6f6d,bund-battdg,§ 13,free text,out,Collection quotas of producer organisations and how they are calculated; quotas are out.
+u7eb3108732d2,bund-battdg,§ 47,free text,out,Appeal procedure of notified bodies for economic operators; nothing on waste.
+u8f5df65ca0c3,bund-battdg,§ 57,free text,out,BAFA inspection rights at economic operators; enforcement only.
+u942e51089c7f,bund-battdg,§ 21,free text,out,"Treatment plants and remanufacturers must hand starter, industrial and EV batteries to producer organisations; plants only."
+u949938b19550,bund-battdg,§ 58,free text,out,Amount of coercive fines of the BAFA; enforcement only.
+u99a0d7d4fcba,bund-battdg,§ 27,free text,out,Annual reporting of selected waste managers to the Umweltbundesamt; nothing towards households.
+u9d5276897b76,bund-battdg,§ 4,free text,in,Retailers may sell batteries only if end users can return their old batteries to them.
+u9dd06f404572,bund-battdg,§ 28,free text,out,"Public waste authority reports battery masses to the Umweltbundesamt; authority-to-authority reporting, no duty towards households."
+ua5d23f2147bb,bund-battdg,§ 17,free text,out,Appliance and vehicle treatment plants must hand portable and LMT batteries to producer organisations; plants only.
+ua64e3258563e,bund-battdg,§ 29,free text,out,Reporting of treatment and recycling plants to the Umweltbundesamt; plants only.
+ua9d0ea9946a5,bund-battdg,§ 1,free text,out,"Purpose clause only, no household or take-back rule. Doubt: Munich cites the old BattG as a whole (point 4); read as bringing in no single section."
+ub4508c65c1c9,bund-battdg,Inhaltsübersicht rows 41-60,free text,out,"Table of contents: checked, holds only section titles, no rule text."
+ub4a59d43cc25,bund-battdg,§ 31,free text,out,"Authority registers producers, approves producer organisations, sets compensation rates; producers and authority only."
+ub67b2749cc9c,bund-battdg,§ 19,free text,in,Retailers charge a 7.50 euro deposit on starter batteries when no old one is returned and refund it on return.
+ub9a16b9a212c,bund-battdg,§ 6,free text,in,End users must bring waste batteries to separate collection and use the return channels named per battery type.
+uc3e47311f333,bund-battdg,Inhaltsübersicht rows 61-63,free text,out,"Table of contents: checked, holds only titles (incl. title of § 64 Übergangsvorschriften), no rule text."
+uc7a219951236,bund-battdg,§ 44,free text,out,Notifying authority notifies conformity assessment bodies and shares information; authority procedure only.
+uca52c035f141,bund-battdg,§ 64,free text,out,"Mostly producer registrations; its one household-facing sentence (Abs. 13) is a start date that has passed, and § 15 states the rule."
+ucaaf168a6a1f,bund-battdg,§ 14,free text,in,Retailers must take back portable and LMT waste batteries from end users free of charge in or near the shop.
+ucd2a107206c3,bund-battdg,§ 53,free text,out,Federal office enforces supply-chain due diligence duties of economic operators; enforcement powers only.
+ud07ee1f7a810,bund-battdg,§ 51,free text,out,Market surveillance reporting channel; authorities among themselves.
+ud58168ce3331,bund-battdg,§ 42,free text,out,Roles of federal agencies in EU substance restriction procedures; authorities among themselves.
+udade73e0c819,bund-battdg,§ 35,free text,out,Sets up an advisory commission and its procedure; commissions are out.
+ue3feec14369d,bund-battdg,§ 24,free text,in,Retailers must post signs telling customers that waste batteries can be returned free in the shop and must be returned.
+ue7efb902cd18,bund-battdg,§ 41,free text,out,Authority orders against producer organisations; KrWG supervision rules apply. Enforcement only.
+ue97a7e3a1636,bund-battdg,§ 30,free text,out,Names the Umweltbundesamt as competent authority; authority organisation only.
+ued7d1da7d238,bund-battdg,§ 39,free text,out,End of the entrustment; authority organisation only.
+ueda4383c3456,bund-battdg,§ 5,free text,out,Producer registration and the electronic procedure; producer duty only.
+uef6878ce0b6c,bund-battdg,§ 32,free text,out,"Authority receives notifications, computes obligation balances, assigns pick-ups to producer organisations; no rule towards households."
+uf12103f2e59c,bund-battdg,§ 15,free text,in,Public waste authorities must accept portable and e-bike batteries from private households free of charge.
+uf27eddef0cf4,bund-battdg,§ 52,free text,out,Names the BAFA as competent authority for due diligence; authority organisation only.
+ufefd6adbc37d,bund-battdg,§ 20,free text,in,Public waste authorities may take back starter and industrial batteries; the federal basis for a recycling yard accepting a car battery.
+u004bb83eb485,bund-elektrog,§ 8,free text,out,Producers without a German establishment must appoint an authorised representative; producer obligations only.
+u01455d32b840,bund-elektrog,§ 38,free text,out,"Authority passes data to the Gemeinsame Stelle, receives notifications, orders pick-ups by producers; authorities and producers only."
+u07006d772457,bund-elektrog,§ 20,free text,out,"First treatment, state of the art, export for treatment; plant-level rules only."
+u08917863b568,bund-elektrog,§ 42,free text,out,End of the entrustment; authority organisation only.
+u08f1477beed7,bund-elektrog,§ 39,free text,out,Information exchange with state authorities and other member states; authorities among themselves.
+u10c7dc8e59f8,bund-elektrog,§ 25,free text,out,"Public waste authority notifies its handover points and opting to the federal authority; authorities among themselves, plants."
+u12ad77d02817,bund-elektrog,§ 19,free text,in,"Producers must offer take-back for non-household appliances; such users, e.g. the campus with lab equipment, may return them or must have them treated."
+u12c85b0e13e8,bund-elektrog,§ 4,free text,in,"Producers must tell end users the battery type and how to remove it safely, which end users need before handing in an appliance (§ 10)."
+u1890fb42d61a,bund-elektrog,§ 45,free text,out,"Administrative fines list; Nr. 13a/13b only refer to take-back and household information duties in §§ 17, 18. Fines are out."
+u1a7ce3a9adc1,bund-elektrog,Anlage 1,free text,in,List of appliances per category; Munich's bulky-waste statute defines old appliances as those of Anlage 1 to the ElektroG.
+u208f4763f296,bund-elektrog,§ 10,free text,in,End users must hand old appliances to separate collection and remove loose batteries and lamps first.
+u2142d4903ae0,bund-elektrog,§ 2,free text,in,"Which appliances the take-back rules cover: six categories, exclusions such as incandescent bulbs, electric two-wheelers without type approval included."
+u233e1bc3c7fd,bund-elektrog,§ 13,free text,in,"Public waste authority must run collection points for household appliances, free of charge, may collect at the door; Frankfurt, Berlin and Munich statutes refer to them."
+u23a307aa01da,bund-elektrog,§ 7,free text,out,"Producer financing guarantee; Abs. 4 bars producers from showing disposal costs to the end customer, a pricing rule, not a waste rule."
+u25087f5c8bf9,bund-elektrog,§ 18,free text,in,"Public waste authority, retailers and producers must inform private households about separation duties and return options."
+u279574ef50ae,bund-elektrog,§ 17,free text,in,Large retailers and online sellers must take back old appliances from end users free of charge (1:1 and small devices 0:1).
+u30719ed811f6,bund-elektrog,§ 34,free text,out,Refund of the public waste authority's costs for orphan appliances and recourse against former producers; financing only.
+u315d7d4d01e9,bund-elektrog,Inhaltsübersicht rows 41-59,free text,out,"Table of contents: checked, holds only titles (incl. titles of § 46 and Anlage 1), no rule text."
+u32f5629da37f,bund-elektrog,Inhaltsübersicht rows 21-40,free text,out,"Table of contents: checked, holds only section titles (incl. title of § 18a), no rule text."
+u3e64beda5cf5,bund-elektrog,§ 28,free text,out,"Producer information to re-use and treatment facilities, not end users; out."
+u4279e1d25fb7,bund-elektrog,§ 11,free text,out,Authorises an ordinance on separate collection for re-use and certification; no rule itself.
+u44913b6d0feb,bund-elektrog,Anlage 2,free text,out,List of producer registration data.
+u49a9161bfe22,bund-elektrog,§ 31,free text,in,Mostly the common body's calculations; Abs. 1 obliges it to inform end users about separation and return options.
+u49e60dddf1e5,bund-elektrog,§ 23,free text,out,"Cross-border shipment of used appliances and its supervision; export rules, out."
+u4d52d24d81a1,bund-elektrog,§ 36,free text,out,Names the Umweltbundesamt as competent authority; authority organisation only.
+u51a26c2cd778,bund-elektrog,§ 18a,free text,in,Collection points must bear the symbol; take-back retailers must display it and point out separate disposal at the point of sale.
+u5843bc1a5e0a,bund-elektrog,Anlage 4,free text,out,Technical requirements for storage and treatment sites; plants only.
+u59b312d9bbb4,bund-elektrog,§ 16,free text,in,Mostly producers collecting from the authority; Abs. 5 lets producers run free take-back schemes for household appliances.
+u59eb9a24f4cb,bund-elektrog,Anlage 3a,free text,out,Colours and layout of the take-back logo only; the household rule that uses it is § 18a.
+u5b82f82daac0,bund-elektrog,§ 43,free text,out,Obliged parties using third parties: KrWG § 22 applies; no duty towards households.
+u5c9a1b743942,bund-elektrog,§ 22,free text,out,Recovery quotas and records of treatment plants.
+u607abca31720,bund-elektrog,§ 7a,free text,out,Producer submits a take-back concept for non-household devices to the authority; end-user access only mentioned inside a producer filing duty.
+u62f9b73f7f37,bund-elektrog,§ 46,free text,in,Retailers of e-cigarettes must take them back (points by 30 June 2026); those that stopped selling them by then need not. Dated.
+u6c4e3b5a7c06,bund-elektrog,§ 14,free text,in,"Authority sorts household appliances into six groups at its hand-over points, battery-powered ones apart; Munich and Berlin cite § 14 Abs. 1."
+u77078761e7ce,bund-elektrog,§ 17a,free text,in,"Certified treatment plants may take back old appliances; if they do, end users deliver free of charge."
+u7836cdb6938f,bund-elektrog,Anlage 6,free text,out,"Evidence duties of a holder shipping used appliances across borders; export rules, out."
+u81232004c61a,bund-elektrog,§ 30,free text,out,Treatment plants report quantities to the common body; plant reporting only.
+u8309baeaacb2,bund-elektrog,§ 5,free text,out,Producers must set up the common body; otherwise each reimburses the public waste authority's costs. Producer organisation and financing.
+u86c12ee1c02d,bund-elektrog,§ 44,free text,out,"No objection procedure, no suspensive effect against pick-up orders; procedure only."
+u871d977cd3d4,bund-elektrog,Anlage 5,free text,out,Treatment concept contents for certified first-treatment plants.
+u87828c0c6d75,bund-elektrog,§ 15,free text,out,Producers set up and cover the containers at the authority's hand-over points; producer and authority logistics.
+u9c7410b944ff,bund-elektrog,§ 3,free text,in,"Defines old appliances from private households (incl. dual-use devices), retailer and public waste authority; Frankfurt's and Munich's statutes restate these definitions."
+ua6261284e2fb,bund-elektrog,§ 24,free text,out,"Authorises ordinances on checks, treatment and shipment requirements; nothing binding households or the campus."
+ua8de2d856dce,bund-elektrog,§ 41,free text,out,Supervision of the entrusted body; authority organisation only.
+ua9418b6e67d9,bund-elektrog,§ 27,free text,out,Producer reporting of quantities to the Gemeinsame Stelle; producer reporting only.
+uaa63f5dfa4a8,bund-elektrog,§ 35,free text,out,"Statutes, organisation and advisory board of the producers' common body."
+uac164868fb7f,bund-elektrog,§ 33,free text,out,"Powers of the producers' clearing house (device types, data formats, cost refunds); producers and authority only."
+ub17afae9db07,bund-elektrog,§ 38a,free text,out,Automated issuing of administrative acts; authority procedure only.
+ub2d36dced641,bund-elektrog,§ 19a,free text,in,"Producers must tell non-household end users, e.g. the campus, how to separate and return old appliances."
+ubafa016ec21c,bund-elektrog,§ 32,free text,out,Common body reports data to the Federal Environment Agency and other authorities; data exchange only.
+ucccd02572e9e,bund-elektrog,Anlage 5a,free text,out,Operating log of first treatment plants; plants only.
+ucfff3b226547,bund-elektrog,§ 1,free text,out,"Purpose clause only, no household or take-back rule. Doubt: Frankfurt and Berlin cite the ElektroG as a whole (point 4); read as bringing in no single section."
+ud463f48d9bcf,bund-elektrog,§ 12,free text,in,"Only the authority, retailers, producers and certified plants may collect household appliances; tells households whom they may hand them to."
+udd7e64dfb9c6,bund-elektrog,§ 29,free text,out,"Retailers report take-back quantities to the Gemeinsame Stelle; reporting, not a duty towards end users."
+uddf95fbaa63d,bund-elektrog,§ 26,free text,out,"Public waste authority reports quantities to the Gemeinsame Stelle; reporting between authorities, no duty towards households."
+udfb15f74287b,bund-elektrog,§ 40,free text,out,Entrustment of the Gemeinsame Stelle with authority tasks and fees; authority organisation only.
+ue3fa9ce2bf43,bund-elektrog,§ 37,free text,out,"Authority registers producers and representatives, revokes registrations, approves financing systems."
+uea2940abd8ae,bund-elektrog,§ 21,free text,out,Certification of first treatment plants; plants only.
+uf0bbb2cf78c2,bund-elektrog,Inhaltsübersicht rows 1-20,free text,out,"Table of contents, titles only."
+uf123a9f85be2,bund-elektrog,§ 9,free text,out,"Producers mark appliances with their name, date and the bin symbol; producer duty."
+uf1c0e545c005,bund-elektrog,§ 6,free text,out,"Producer registration; ban on retailers selling unregistered producers' goods is market law, not a waste rule towards households."
+uf76e1bcaf3bb,bund-elektrog,Anlage 3,free text,in,"Defines the crossed-out wheeled bin symbol whose meaning the authority and retailers must explain to households (§§ 18, 18a)."
+uff94765ddf64,bund-elektrog,§ 17b,free text,out,Cooperation agreement between authority and treatment plants on reuse; nothing towards households.
+u006547c2f043,bund-krwg,Inhaltsübersicht rows 81-84,free text,out,"Table of contents, titles only."
+u01656371c59b,bund-krwg,§ 58,free text,out,Companies report who carries operator duties.
+u01cf7a81c437,bund-krwg,§ 68,free text,out,Consultation of stakeholders on ordinances.
+u04624262de6e,bund-krwg,§ 6,free text,in,Five-step waste hierarchy; inside Berlin's cited range '§§ 6 bis 10' (the holder's duty to recover or dispose properly).
+u06d76c7315f7,bund-krwg,§ 70,free text,out,Confiscation of objects after fines.
+u08be5f219ddf,bund-krwg,Inhaltsübersicht rows 41-60,free text,out,"Table of contents, titles only."
+u0c87bed9e877,bund-krwg,§ 35,free text,out,Permits for waste plants and landfills.
+u0e5c069b56c5,bund-krwg,§ 42,free text,out,"Repealed, no text."
+u0f7b9e1a2a62,bund-krwg,§ 5,free text,out,End-of-waste criteria for recovered materials; industry and ordinances.
+u108c321ec136,bund-krwg,§ 9,free text,in,General duty to collect waste for recovery separately; cited by Berlin (§§ 6 to 10).
+u12beab10c165,bund-krwg,§ 54,free text,out,"Permit for hazardous-waste collectors, carriers, dealers and brokers."
+u152d264a782a,bund-krwg,§ 69,free text,out,"Fines catalogue. Munich's statutes only say other fine rules 'remain unaffected': a mention, not a legal basis."
+u161319220eef,bund-krwg,Inhaltsübersicht rows 1-20,free text,out,"Table of contents, titles only."
+u17dcf48301c0,bund-krwg,§ 35a,free text,out,Project managers in landfill approval procedures.
+u18dad7e7c307,bund-krwg,§ 15,free text,in,"Holders must dispose of non-recovered waste harmlessly, separately where needed; cited by Frankfurt (Abs. 2) and Berlin."
+u234675a70f9f,bund-krwg,§ 31,free text,out,Procedure for Länder waste plans.
+u2458be1393da,bund-krwg,§ 30,free text,out,Content of the Länder waste management plans; planning among authorities.
+u27c636b9757b,bund-krwg,§ 41,free text,out,Landfill emission declarations.
+u27ef6b056763,bund-krwg,§ 43c,free text,out,Liability of landfill operators for health damage.
+u2d48b4fa9230,bund-krwg,Anlage 3,free text,out,Criteria for the state of the art at plants.
+u2d9ddada0ba7,bund-krwg,§ 7,free text,in,"Producers and holders must recover their waste, recovery before disposal; cited by Berlin (§§ 6 to 10)."
+u2e0bcd5771d6,bund-krwg,§ 19,free text,in,"Owners and occupiers must tolerate bins and entry for collection and separation checks; cited by Berlin, Frankfurt."
+u3803ccfb9b04,bund-krwg,Anlage 2,free text,out,List of recovery operations R 1 to R 13 and incinerator efficiency formula.
+u398478468a24,bund-krwg,§ 9a,free text,in,"Bans mixing hazardous waste with other waste, binding any holder; inside Berlin's cited range §§ 6 to 10."
+u3e7322f6fe16,bund-krwg,§ 23,free text,out,Programme norm on producer responsibility; duties arise only through ordinances under §§ 24 and 25.
+u3f1f2779740f,bund-krwg,Anlage 1,free text,out,List of disposal operations D 1 to D 15 for classification; no household rule.
+u42dd3c9771f7,bund-krwg,§ 17,free text,in,"Households must hand their waste to the public waste authority, with take-back exceptions; cited by Berlin, Munich."
+u44064ccf22ce,bund-krwg,§ 18,free text,out,Notification procedure for charitable and commercial collections; collectors and authorities only.
+u4a3a77293ed7,bund-krwg,§ 71,free text,out,Länder may not deviate from procedural rules.
+u54c39b9902bd,bund-krwg,§ 72,free text,out,"Transitional rules for old duty transfers, plans and transport permits."
+u57a23674722b,bund-krwg,§ 61,free text,out,Relief for EMAS-audited company sites.
+u58004de5fddd,bund-krwg,§ 10,free text,in,"Ordinance power on separate collection, hand-over, Wertstofftonne; no direct rule; cited by Berlin (§§ 6 to 10)."
+u5a4466c4dd1e,bund-krwg,§ 26a,free text,in,"Whoever returns hazardous waste to a producer's or retailer's take-back, e.g. campus labs, needs no disposal proof until the take-back is done."
+u5a594f5826e5,bund-krwg,§ 56,free text,out,Certification of specialist waste firms; no household or campus rule.
+u5abfd482e511,bund-krwg,Anlage 4,free text,out,Examples of prevention measures for the prevention programme; no rule for households or campus.
+u5b4e7d92a982,bund-krwg,§ 53,free text,out,"Notification duty of waste collectors, carriers, dealers and brokers."
+u5d49ec394149,bund-krwg,§ 45,free text,out,Green procurement duty of federal bodies; a Land university like Frankfurt UAS is not covered.
+u616acba7ad04,bund-krwg,§ 24,free text,out,"Ordinance power on bans, labels and shop notices; binds no one until an ordinance does."
+u6fb02c449f8d,bund-krwg,§ 51,free text,out,"The authority may order registers or proofs in single cases (households excepted); an authority power, no duty of its own."
+u7071989fe809,bund-krwg,§ 26,free text,out,Notification and recognition of producers' voluntary take-back; no duty towards households.
+u7363b3b503f5,bund-krwg,§ 64,free text,out,Electronic form allowed where written form is required.
+u7503200fabfd,bund-krwg,§ 47a,free text,out,Supervision of landfills under the Industrial Emissions Directive.
+u75f758164dec,bund-krwg,§ 12,free text,out,Quality labels for firms treating biowaste and sewage sludge.
+u764bece0e25c,bund-krwg,§ 38,free text,out,Landfill approval procedure.
+u7722c78a6752,bund-krwg,§ 37,free text,out,Early start of landfill construction.
+u78dedc1f09fb,bund-krwg,§ 62,free text,out,General power of the authority to issue orders.
+u8cac9a4812e3,bund-krwg,§ 66,free text,out,Enforcement for military waste.
+u900de47bb171,bund-krwg,§ 28,free text,in,"Waste may be disposed of only in licensed facilities (no dumping or burning unless a Land ordinance allows it); binds every holder, households included."
+u92bc94088daa,bund-krwg,§ 3,free text,in,"Defines waste, holder, producer, biowaste, municipal waste used by household rules; cited by Frankfurt, Berlin, Munich."
+u931cb0c200ff,bund-krwg,§ 48,free text,in,Ordinance power to name waste and classify hazardous waste; Satz 2 cited by Frankfurt.
+u9563edb24a90,bund-krwg,Inhaltsübersicht rows 61-80,free text,out,"Table of contents, titles only."
+u990af58ffc0d,bund-krwg,§ 8,free text,in,"Ranks recovery options, holder chooses among equal ones; cited by Berlin (§§ 6 to 10)."
+u997170226c23,bund-krwg,§ 32,free text,out,Public participation in waste plans; no waste rule for households.
+u9a2c0cb2b27a,bund-krwg,§ 65,free text,out,Ordinance power to implement EU law.
+u9c7fe2dab115,bund-krwg,§ 43a,free text,out,Landfill emission and performance limits under the Industrial Emissions Directive.
+u9d31f0e1d50f,bund-krwg,§ 11,free text,out,"Ordinance power on biowaste and sewage sludge; the bio-bin duty itself is § 20 and the definition § 3, both in."
+ua9172b82dd3b,bund-krwg,§ 47,free text,in,"Producers and holders of waste, so the campus and households, must give the waste authority information on request."
+ua93f019d8874,bund-krwg,§ 49,free text,in,"Producers and holders of hazardous waste, e.g. campus labs, must keep a register; households are exempt."
+uad4d9d79fabf,bund-krwg,§ 43,free text,out,"Ordinance power on landfill siting, operation and monitoring."
+uafc6ee4fc3fb,bund-krwg,§ 39,free text,out,Conditions for old landfills.
+ub5d311be3ab6,bund-krwg,§ 46,free text,in,"Public waste authority must inform and advise on prevention, separate collection, take-back, bulky waste; cited by Berlin."
+ub69dc6b83388,bund-krwg,§ 1,free text,out,Purpose clause; no rule.
+ub9ac5ed86321,bund-krwg,§ 44,free text,out,Landfill charges; household waste fees only referred to Land law.
+ubc2db7fe5ba8,bund-krwg,§ 27,free text,out,Producers and distributors taking waste back bear holder duties; nothing for households.
+ubca92a3ede76,bund-krwg,§ 59,free text,out,Plant operators and take-back holders appoint waste officers where an ordinance requires.
+ubf82145effa7,bund-krwg,Anlage 5,free text,out,"Examples of economic incentives for authorities (e.g. pay-as-you-throw); binds no one. Berlin's range cites § 6, not its annex."
+ubfe7119e4116,bund-krwg,§ 25,free text,out,Ordinance power for take-back and return duties and deposits; binds no one until an ordinance does.
+uc06e0474ec9a,bund-krwg,§ 57,free text,out,Ordinance power on certified waste firms and their auditors.
+uc1a580fde360,bund-krwg,§ 43b,free text,out,Derogations from landfill emission and performance limits.
+uc38e6a9d9262,bund-krwg,§ 20,free text,in,"Public waste authority must collect biowaste, plastics, paper, glass, textiles (from 1 Jan 2025), bulky and hazardous household waste separately; cited by Berlin and Munich."
+uc624c56a544a,bund-krwg,Anlage 6,free text,out,Cost-benefit criteria for landfill emission derogations.
+uc783c356f9a2,bund-krwg,§ 34,free text,out,Landowners must tolerate landfill site surveys; not a rule on handling waste.
+uc8c261a61925,bund-krwg,§ 67,free text,out,Parliament's role in ordinances.
+uca29b718b36d,bund-krwg,§ 40,free text,out,Landfill closure and aftercare.
+ud45a10bc5f5c,bund-krwg,§ 55,free text,out,Warning plates on waste vehicles.
+udb0457603170,bund-krwg,§ 4,free text,out,When production residues count as by-products; industry only.
+ue4169892d85c,bund-krwg,Inhaltsübersicht rows 21-40,free text,out,"Table of contents, titles only."
+ue560e975695a,bund-krwg,§ 36,free text,out,Conditions for landfill approval.
+ue617bdb97cf7,bund-krwg,§ 22,free text,in,"Whoever must recover or dispose of waste, e.g. the campus, may hire a firm but stays responsible."
+ue675f98f36e9,bund-krwg,§ 16,free text,in,Ordinance power on separate collection and hand-over of waste for disposal; cited by Berlin.
+ue919d1f52f23,bund-krwg,§ 63,free text,out,Saving clause on secrecy and data protection.
+ue9a0ae0e5660,bund-krwg,§ 14,free text,out,National recycling quotas for municipal and construction waste; no duty on households.
+uf01629e1f3ff,bund-krwg,§ 7a,free text,out,"Inside Berlin's cited range '§§ 6 bis 10', but about materials that have stopped being waste; nothing for households or the campus."
+uf139b7c62c81,bund-krwg,§ 60,free text,out,Tasks of company waste officers.
+uf42d2e4b529b,bund-krwg,§ 33,free text,out,Federal and Länder prevention programmes; households named only as target of food-waste measures.
+uf7d5b52b137f,bund-krwg,§ 50,free text,in,"Producers and holders of hazardous waste, e.g. campus labs, must prove proper disposal; households are exempt."
+uf8b2ef748a92,bund-krwg,§ 2,free text,in,"Scope and exclusions (e.g. animal by-products, waste water); Abs. 2 cited by Berlin, Frankfurt and Munich."
+ufa0624e9efb1,bund-krwg,§ 21,free text,out,"Public waste authority drafts waste concepts and balances; a planning duty, nothing owed to households."
+ufcaf78f4067f,bund-krwg,§ 13,free text,out,Refers plant operators' waste duties to the Federal Immission Control Act.
+ufe0ddabefba1,bund-krwg,§ 52,free text,out,Ordinance power on form and procedure of registers and proofs.
+ufef72d148461,bund-krwg,§ 29,free text,out,Authority powers over shared use and transfer of disposal plants.
+u0062cee4fdab,bund-verpackdg,§ 63,free text,out,Notification of non-conformity to the Commission.
+u06875a90aa9b,bund-verpackdg,§ 32,free text,out,Tendering of collection services by systems.
+u16fe621daf1d,bund-verpackdg,§ 60,free text,in,Takeaway vendors must take back the reusable containers they supplied and signpost the reusable offer.
+u1999baf03c05,bund-verpackdg,§ 5,free text,out,Producers' delegation to third parties and authorised representatives.
+u1c70a3ed66a6,bund-verpackdg,§ 47,free text,in,Retailers must signpost EINWEG and MEHRWEG drinks packaging for end users at the point of sale.
+u1d497aa597b7,bund-verpackdg,§ 7,free text,out,"Producers' duty to join a system, fee refunds, bans for system-incompatible packaging."
+u23117c68a717,bund-verpackdg,§ 51,free text,out,Financing of the central register by other organisations and producers.
+u2347917086e9,bund-verpackdg,§ 26a,free text,out,Ordinance powers for eco-modulated fees.
+u2fb1ee8493bb,bund-verpackdg,§ 56,free text,out,Register of experts and auditors.
+u3d4a1da3eaaf,bund-verpackdg,§ 29,free text,in,"Public waste authority fixes how household packaging is collected (bin type, size, emptying); points as in the calibration example."
+u3d6c2a255e85,bund-verpackdg,§ 35,free text,out,Arbitration on collection tenders.
+u4240434f7c6f,bund-verpackdg,§ 10,free text,out,Producers' annual completeness declaration; 'private Haushaltungen' appears only inside a producer reporting item.
+u44ed3a3a3258,bund-verpackdg,§ 33,free text,out,Tender procedure for collection contracts; joint paper-bin tender appears only as procedure.
+u451b2b6d93c0,bund-verpackdg,§ 21,free text,out,Financial capacity of systems.
+u48aa2018ddb8,bund-verpackdg,Inhaltsübersicht rows 1-20,free text,out,Table of contents; holds only section titles.
+u4e6bab80a430,bund-verpackdg,§ 27,free text,out,Systems' written agreement with the authority and its enforcement; the household content sits in §§ 28 and 29.
+u4f72ec05780a,bund-verpackdg,Anlage 2 rows 1-20,free text,out,Material code table for producer labelling; no household rule uses it (as calibration).
+u583018f7a31f,bund-verpackdg,§ 13,free text,out,"Sales bans for unregistered or non-participating producers, distributors and fulfilment providers."
+u592dea0b813c,bund-verpackdg,§ 58,free text,out,Objection procedure against register decisions.
+u5c3bbb040e70,bund-verpackdg,§ 48,free text,out,Foundation and statutes of the central packaging register.
+u5cff3ca5256b,bund-verpackdg,Anlage 2 rows 21-40,free text,out,Material code table for producer labelling; no household rule uses it (calibration example).
+u5e6602bdc32b,bund-verpackdg,§ 15,free text,out,Inventory and return system for heavy-metal plastic crates and pallets; industrial packaging only.
+u61c3f67f3e19,bund-verpackdg,§ 42,free text,out,Recycling quotas and recovery requirements for systems and producers.
+u63765897007f,bund-verpackdg,§ 67,free text,out,Confiscation after administrative offences.
+u68273dcd6191,bund-verpackdg,§ 61,free text,out,"Small shops may fill customers' own containers and must put up a sign saying so; about what is offered, not about waste."
+u69b162e152c8,bund-verpackdg,§ 3,free text,in,"Defines systems, system-bound packaging and comparable sources (incl. educational institutions such as the campus); old VerpackG § 3 Abs. 16 (System) is now Abs. 8."
+u6c710777d8d1,bund-verpackdg,Anlage 2 rows 101-105,free text,out,Material code table for producer labelling; no household rule uses it (as calibration).
+u6e1a066d2edf,bund-verpackdg,§ 2,free text,out,Relation to other laws (KrWG applies subsidiarily); no household rule of its own.
+u6ea1a0dc318a,bund-verpackdg,§ 9,free text,out,Producers' data reports to the central packaging register.
+u6f1982676022,bund-verpackdg,§ 46,free text,in,Retailers must take back single-use deposit drinks containers free of charge and refund the deposit (at least 0.25 euro).
+u741d39ccf4df,bund-verpackdg,§ 59,free text,out,Systems and producers must fund packaging prevention measures; no household waste rule.
+u748fcbfaf416,bund-verpackdg,§ 43,free text,out,Systems' mass-flow documentation.
+u74933c17e11d,bund-verpackdg,§ 37,free text,out,Applicability of competition and procurement law to tenders.
+u74f1287f463d,bund-verpackdg,§ 41,free text,out,"Producer organisations collect non-system packaging only at business sites, not at households or comparable sources such as the campus."
+u7603fbb67cc2,bund-verpackdg,§ 44,free text,out,Target share of reusable drinks packaging and ministry monitoring; no duty on households or retailers.
+u773e7ba10288,bund-verpackdg,§ 53,free text,out,Overhead costs of the central register.
+u784eac9e0414,bund-verpackdg,§ 14,free text,out,Heavy-metal exemption for plastic crates and pallets; industrial product rule.
+u7a5b5ba77dea,bund-verpackdg,§ 49,free text,out,Organs and composition of the central packaging register foundation.
+u7b05a9189838,bund-verpackdg,Anlage 2 rows 61-80,free text,out,Material code table for producer labelling; no household rule uses it (as calibration).
+u7e52dd3bc433,bund-verpackdg,§ 6,free text,out,Producer registration with the central packaging register; deposit packaging appears only as a registration category.
+u8034140ad3e6,bund-verpackdg,§ 66,free text,out,Fines catalogue; out by criterion although it references take-back and deposit duties.
+u80fc1e56e067,bund-verpackdg,§ 4,free text,out,"Optional material codes on packaging per Anlage 2; producer labelling, no household rule uses them."
+u82a4077cb959,bund-verpackdg,Anlage 1,free text,in,"Lists the hazardous contents (e.g. foam cans, motor oil) whose packaging retailers must take back under § 39."
+u83aa16e7e052,bund-verpackdg,§ 55,free text,out,Automated administrative acts.
+u867d7e2701dc,bund-verpackdg,§ 19,free text,out,Licensing of producers of non-system packaging by the central register.
+u8d2d0930a263,bund-verpackdg,§ 36,free text,out,Electronic tender platform.
+u8f6e50ffaf19,bund-verpackdg,§ 64,free text,out,Market surveillance measures on non-conformity found in other member states.
+u8fed7112b013,bund-verpackdg,§ 8,free text,in,"Producers may instead take back packaging free of charge at comparable sources such as the campus, supplied directly or through distributors."
+u9366ba26d0e7,bund-verpackdg,§ 12,free text,out,"Bans light plastic carrier bags in shops and requires minimal packaging; about what is sold, not about waste."
+u9e1aeb02d414,bund-verpackdg,§ 18,free text,out,Glass producers' heavy-metal monitoring reports to authorities.
+u9f3407475708,bund-verpackdg,§ 24,free text,out,"Joint body of systems: cost sharing, tender and information campaign coordination."
+ua0b6b0612604,bund-verpackdg,§ 62,free text,out,Language of EU conformity declarations.
+ua25834e7e097,bund-verpackdg,§ 25,free text,out,Systems' quantity reports and financial statements to the central register.
+ua34346039b01,bund-verpackdg,Inhaltsübersicht rows 61-70,free text,out,Table of contents; holds only section titles.
+uaa2bf23e07c7,bund-verpackdg,§ 31,free text,out,Joint negotiator and systems' cost share for authority waste advice and container sites.
+uab82d6ce6249,bund-verpackdg,§ 39,free text,in,Producers and retailers must take back non-system and hazardous-content packaging free of charge; retailers must tell consumers in the shop.
+uac82395b04fe,bund-verpackdg,§ 34,free text,out,Award and contract conclusion in collection tenders.
+uac8ab855a687,bund-verpackdg,§ 38,free text,in,Packaging waste from households and comparable sources must go to a collection separate from mixed municipal waste.
+uaf868dc7ac38,bund-verpackdg,§ 30,free text,out,Fee calculation for co-use of collection structures between systems and authority.
+ub4afe0ff15fa,bund-verpackdg,§ 23,free text,out,Withdrawal of licences.
+ub69234e671b4,bund-verpackdg,§ 50,free text,out,Financing of the central register by systems.
+uba7df750ae73,bund-verpackdg,§ 17,free text,out,Exemption from heavy-metal limits for glass packaging; product rule for producers.
+ubd2774cf40f0,bund-verpackdg,§ 11,free text,out,Exempts certain producers from system participation; no rule for households or take-back.
+uc0d15748e4db,bund-verpackdg,§ 28,free text,in,Authority and systems may run a joint recyclables collection for household plastic and metal items; paper bin co-use; no appliances or batteries in it.
+uc2d10f4963ee,bund-verpackdg,Anlage 2 rows 81-100,free text,out,Material code table for producer labelling; no household rule uses it (as calibration).
+uc6aa27ed691c,bund-verpackdg,§ 68,free text,out,Producer transition rules; Abs. 14 only lets older joint recyclables collections continue by agreement; the rule itself is § 28.
+uc8bba98117c5,bund-verpackdg,§ 40,free text,in,Systems must collect household packaging separately and free of charge and inform consumers; successor of VerpackG § 14 cited by Frankfurt.
+ud0ef1a947a38,bund-verpackdg,§ 54,free text,out,"Tasks of the central packaging register (registrations, classifications, market shares); authority work only."
+ud4afceed3d73,bund-verpackdg,§ 1,free text,out,Scope clause only.
+ud5a140677d0e,bund-verpackdg,Inhaltsübersicht rows 41-60,free text,out,Table of contents; holds only section titles.
+ud887abff52e3,bund-verpackdg,§ 65,free text,out,Notification of risks despite conformity.
+ud8fd30efeaa9,bund-verpackdg,§ 45,free text,out,Minimum recycled content for PET bottles; producer rule.
+udcfd6ed5640e,bund-verpackdg,§ 20,free text,out,Licensing of systems by state authorities; collection structures appear only as a licence condition.
+ude7475386be9,bund-verpackdg,Inhaltsübersicht rows 21-40,free text,out,Table of contents; holds only section titles.
+udec832bc4cbc,bund-verpackdg,§ 57,free text,out,Supervision of the central register.
+uded6a3a9d44f,bund-verpackdg,§ 26,free text,out,Eco-modulation of producer fees and reports on it.
+uf0ef29b0fc82,bund-verpackdg,Anlage 2 rows 41-60,free text,out,Material code table for producer labelling; no household rule uses it (as calibration).
+uf7db9be7f1ef,bund-verpackdg,§ 22,free text,out,Licensing of other producer responsibility organisations.
+ufa16c4523c26,bund-verpackdg,§ 52,free text,out,Total levy and calculation period.
+uff6f4e13bf71,bund-verpackdg,§ 16,free text,out,Conformity declaration and annual report for plastic crates and pallets.

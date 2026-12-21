@@ -1,0 +1,43 @@
+unit_id,source_id,locator,kind,what
+u774485f088c1,berlin-abfallgebuehrensatzung-2025,preamble,A preamble,"Berlin AbfGS: published 27.12.2024, decided 20.11.2024"
+u60fce9d0f122,berlin-abfallwirtschaftssatzung-2025,preamble,A preamble,"Berlin AWS: published 27.12.2024, decided 20.11.2024"
+u22670f447554,frankfurt-abfallgebuehrensatzung-2024,preamble,A preamble,Frankfurt AbfGS: 'ab 01.01.2024 geltende' reading version
+u48dd28dd068d,frankfurt-abfallsatzung,preamble,A preamble,"Frankfurt AbfS: adopted 17.06.2004, legal bases with versions"
+u665d1bc62ad7,muenchen-abfallsatzung-270,preamble,A preamble,"Munich 270: 1992, about 20 amendment dates"
+u9a7d72ae1c16,muenchen-gartenabfallgebuehren-276,preamble,A preamble,"Munich 276 (E4, drawn): 2004, 12 amendment dates"
+u7c497d8f8b74,muenchen-gebuehrensatzung-272,preamble,A preamble,"Munich 272: 2004, 19 amendment dates"
+u7f8fac6be722,muenchen-hausmuellentsorgungssatzung-271,preamble,A preamble,"Munich 271: 2001, 19 amendment dates"
+u79bc15e24ca0,muenchen-sperrmuellgebuehren-278,preamble,A preamble,"Munich 278: 2004, 16 amendment dates (last 09.07.2026)"
+ud2e7064d0cbc,muenchen-sperrmuellsatzung-277,preamble,A preamble,"Munich 277: 1992, 26 amendment dates"
+u131834a86683,berlin-abfallgebuehrensatzung-2025,section 19,B in force,Berlin AbfGS § 19: 01.01.2025 (+ administrative fee annex in the same unit)
+ua8ecff42f304,berlin-abfallwirtschaftssatzung-2025,section 31,B in force,Berlin AWS § 31: 01.01.2025; statute of 23.12.2022 repealed
+ue663b6a20a55,frankfurt-abfallgebuehrensatzung-2024,section 10,B in force,Frankfurt AbfGS § 10: 01.01.2005; 2002 statute repealed
+ua0c39a672044,frankfurt-abfallsatzung,section 25,B in force,Frankfurt AbfS § 25: 01.01.2005; 2000 statute repealed
+uf18d6d8ddfd7,muenchen-abfallsatzung-270,section 10,B in force,Munich 270 § 10: day after publication; 1977 statute repealed
+u49b4fba2d4c2,muenchen-gartenabfallgebuehren-276,section 6,B in force,Munich 276 § 6: 01.01.2005
+ub7b5470c8df1,muenchen-gebuehrensatzung-272,section 6,B in force,Munich 272 § 6: 01.01.2005
+u4e1d95a02050,muenchen-hausmuellentsorgungssatzung-271,section 14,B in force,Munich 271 § 14: 01.01.2002
+u33375277daed,muenchen-sperrmuellgebuehren-278,section 6,B in force,Munich 278 § 6: 01.01.2005
+u8e5df4998d71,muenchen-sperrmuellsatzung-277,section 14,B in force,Munich 277 § 14: 01.01.1993
+u8dcea0327302,berlin-abfallwirtschaftssatzung-2025,section 7,C dated rule,Berlin AWS § 7: bins of a type set up only until 31.12.2020
+u1f4f930fd5c8,berlin-abfallwirtschaftssatzung-2025,section 8,C dated rule,Berlin AWS § 8: loading points set up before 1 January 2019
+uaef44447faa9,frankfurt-abfallgebuehrensatzung-2024,section 1,C dated rule,Frankfurt AbfGS § 1: fees calculated for 01.01.2024-31.12.2025; 12 amendment dates
+u033a6b4a5a7b,frankfurt-abfallgebuehrensatzung-2024,section 6 paragraph 1,C dated rule,Frankfurt AbfGS § 6 Abs. 1: Wertstoffhof West 'ab 01.07.2021' (DEVELOPMENT)
+ufdb430371778,frankfurt-abfallsatzung,section 15,C dated rule,Frankfurt AbfS § 15: Wertstoffhof West 'ab 01.07.2021'
+u75bb84662d17,muenchen-hausmuellentsorgungssatzung-271,section 5,C dated rule,Munich 271 § 5: bin exchange completed by 31.12.2015
+u3409196d5cb5,muenchen-hausmuellentsorgungssatzung-271,section 6,C dated rule,Munich 271 § 6: buildings after 12.12.1995 / 01.01.2017 / 01.01.2022
+u3f7656535f19,muenchen-hausmuellentsorgungssatzung-271,section 8,C dated rule,Munich 271 § 8: new buildings after 01.01.2017 need pneumatic systems
+u6f8357895afc,frankfurt-zero-waste-city,page 22,D report,"p. 22: AbfS amended 01.01.2021, compostable plastic bags not in the bio bin"
+ub3fa4d6ef476,frankfurt-zero-waste-city,page 42,D report,"p. 42: green-waste pick-up 'seit 01.01.2021', up to 3 m3 twice a year"
+udd27cf566cf8,frankfurt-zero-waste-city,page 44,D report,p. 44: weekly bio-bin emptying in listed districts since March 2019 (trial)
+uff18c92b1fdc,frankfurt-zero-waste-city,page 46,D report,p. 46: Wertstofflotsen at two Wertstoffhöfe since November 2020
+ua34222172d39,frankfurt-zero-waste-city,page 47,D report,p. 47: EASI pick-up of large appliances since November 2020 (two districts)
+ub8541e7f7dd7,frankfurt-zero-waste-city,page 48,D report,"p. 48 (E3, drawn): mobile e-waste collection since 01.07.2021"
+u33529dff3d13,frankfurt-zero-waste-city,page 49,D report,p. 49: reYOUrs platform since February 2021
+u21b3e8422863,frankfurt-zero-waste-city,page 55,D report,p. 55: #MainBecher deposit cups since 2019
+u2bd02b073b23,frankfurt-zero-waste-city,page 63,D report,p. 63: online repair guide since April 2021
+u6fb738d8357a,frankfurt-zero-waste-city,page 18,D report (law),p. 18: KrWG recycling quotas from 2020/2025/2030/2035
+u59cc882cde50,frankfurt-zero-waste-city,page 56,D report (law),p. 56: KrWG separate textile collection from 2025
+ue9a0ae0e5660,bund-krwg,§ 14,E federal borderline,KrWG § 14: municipal recycling quotas from 2020/2025/2030/2035
+u62f9b73f7f37,bund-elektrog,§ 46,E federal in,"ElektroG § 46: transitional rule with the date 30 June 2026 (federal screen, 8 Dec)"
+uc38e6a9d9262,bund-krwg,§ 20,E federal in,KrWG § 20: separate collection of textiles applies from 1 January 2025

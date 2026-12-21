@@ -1,0 +1,14 @@
+unit_id,kind_of_source,source_id,locator,stratum,unit_bytes
+u152d264a782a,federal law,bund-krwg,§ 69,free text,6260
+u4e6bab80a430,federal law,bund-verpackdg,§ 27,free text,1512
+u029a67988f1f,federal law,bund-battdg,§ 56,free text,2711
+u2bcc64572a83,Munich statutes,muenchen-abfallsatzung-270,section 8,free text,334
+ub6fbb507d31a,Munich statutes,muenchen-sperrmuellgebuehren-278,section 5,free text,315
+uc68431e2dbaf,Munich statutes,muenchen-gartenabfallgebuehren-276,section 3 paragraph 1,free text,294
+u56d9535c0cdd,federal code list,bund-avv,Anlage rows 481-500,tabular-categorical,1684
+udc4e7b3e010c,federal code list,bund-avv,Anlage rows 381-400,tabular-categorical,1443
+udcbbca1b463b,catalogue,open-beauty-facts,entry 32219 (barcode 8021983810051),catalogue,607
+ufc361f3c63e9,catalogue,open-beauty-facts,entry 30383 (barcode 7702018399444),catalogue,706
+u68ee8c37bb09,Munich site lists,muenchen-od-container,rows 581-600,numeric tabular,3422
+ucefc5aea052b,student A-to-Z list,group3-abfall-abc-csv,rows 461-480,tabular-categorical,1610
+ue5da9127e7be,student A-to-Z list,group3-abfall-abc-csv,rows 381-400,tabular-categorical,1398
