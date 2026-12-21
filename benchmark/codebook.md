@@ -1,6 +1,6 @@
 # Codebook for the answer key: statements and questions
 
-**Version 0.1 of 14 December 2026, with the additions of 15 and 16 December 2026.** Accepted by the author of Thesis A for the hand coding and for the calibration with the second coder. It is revised once, after both coders have coded the calibration set, and frozen with the answer key on 28 December 2026 (annotation decision, BE-18).
+**Version 0.2 of 20 December 2026, the revision after the calibration.** The author of Thesis A and the second coder coded the calibration set by version 0.1 (14 December 2026, with the additions of 15 and 16 December). The points decided from the differences between the two codings are listed at the end of section 9. Sections 2 to 4 and the two annexes are the instructions of the drafting model. The codebook is frozen with the answer key (annotation decision, BE-18).
 
 Every worked example comes from a unit that is in no cell of the run (bucket `unselected` in [`experiments/sample/frozen/manifest.csv`](../experiments/sample/frozen/manifest.csv)). None of them is an item of the answer key. Unit labels such as A3 or C2 are the groups of [`experiments/sample/design/sizing_units.csv`](../experiments/sample/design/sizing_units.csv).
 
@@ -13,12 +13,12 @@ Three readers work by it, with the same text:
 | Step | Who | What they do |
 |---|---|---|
 | Hand coding | the author | writes the statements of 24 held-out units from the unit text alone, before any draft of them exists |
-| Drafting | the drafting model (Claude Sonnet 5.5, temperature 0, every call logged) | drafts the statements of every other unit; sections 2 to 4 are its instructions |
+| Drafting | the drafting model (Claude Opus 5.5 at thinking depth high, no sampling value set, every call logged) | drafts the statements of every other unit; sections 2 to 4 and the two annexes are its instructions |
 | Verification | the author | checks every draft against its unit: accept, edit or reject; sets the flags |
 | Blind second pass | the second coder (Rachid Yagubi) | checks every statement and every question without seeing the author's codes or any output of a run |
 | Adjudication | the author | decides every disagreement; both codings and the reason go into the log |
 
-The codebook is revised once, after the calibration set has been coded by both, and is frozen with the answer key on 28 December 2026 (annotation decision, BE-18).
+The codebook is revised once, after the calibration set has been coded by both. This is that revision: version 0.2 of 20 December 2026. It is frozen with the answer key on 28 December 2026 (annotation decision, BE-18).
 
 ## 2. What one statement is
 
@@ -39,6 +39,11 @@ One statement: the second sentence only adds a further case to the duty to repor
 
 Two statements: the duty to show identification, and the duty to give information. Both carry the condition „auf Verlangen der Stadt“.
 
+**Several verbs in one sentence.**
+- Forms of „sein“ and „sich befinden“ that list in what state one thing must be are one statement: a place that must be safe, free of obstacles and lit gives one statement, with the states as its object. No example outside the sample.
+- Any other verb joined by „und“ that has an object, an addressee, a deadline or a condition of its own is a second statement, as in the sentence above („sich auszuweisen“ and „alle Auskünfte zu erteilen“).
+- Verbs joined by „oder“ under one ban are one statement: „Diesen Pflichtigen ist verboten, den Hausmüll unzulässig zu behandeln, zu lagern oder abzulagern“ (Munich 271 § 4 (1), `u71c100881f63`).
+
 **Typical slip:** one statement per sentence. The cut follows the predicates, not the full stops: the one sentence here gives two statements, the two sentences under G1 give one.
 
 **G3. What stands under one predicate stays one statement:**
@@ -49,6 +54,11 @@ Two statements: the duty to show identification, and the duty to give informatio
 **G4. Values that each answer a question of their own are separate statements; values that answer one question together are one.** Separate: each amount of a fee table, each date of a statute (issued, decided, published, each amendment), each list entry with its own target. Together: the routes of one item, the opening hours of one place, the three glass colours of one site, the legal bases of one statute. In Munich 271 § 5a (2) the pilot areas Allach and Schwabing-Mitte share one target (the yellow bin) and are one statement; Lehel has another target (yellow sacks) and is a second one.
 
 **G5. Examples and naming brackets stay inside their statement.** „z. B. Auskunft über Herkunft, Menge, Zusammensetzung“ belongs to the duty it illustrates. „(nachfolgend „Wertstoffe“, z. B. Papierabfall Bioabfall)“ stays in the sentence it stands in.
+
+Three kinds of bracket do not stay inside:
+- **A bracket that takes something out** („ausgenommen“, „außer“) is an exception (4.5): „… insbesondere Kunststoffe (ausgenommen kleinteilige Verpackungskunststoffe), Papierabfälle, Metalle und Alttextilien“ (Munich 277 § 2 (2), `ue94f3e7f47d5`) gives the exception „ausgenommen kleinteilige Verpackungskunststoffe“.
+- **A bracket with a verb and a word of duty of its own** is a statement of its own: a duty followed by a bracket that says what must not be used gives the duty and the ban. No example outside the sample.
+- **A bracket that says where an item goes instead.** Under a ban on a bin or place, a bracket that stands behind the *item* and names a bin, a place or a service that takes it is a route. It gives a statement of its own beside the ban: the item · gehört zu · the target. It has no modality and is explicit, like a row of a list. Several targets of one item stay one statement, with their conditions as the unit gives them. Not a route: a bracket behind a target (a second name), one that opens with „z. B.“, „wie“ or „außer“, and any addition in a row of a code list. No example outside the sample: no such bracket stands in a unit outside it.
 
 **G6. These give no statement:**
 - aims and reasons (what a measure is meant to achieve), captions and side panels that repeat the text;
@@ -71,15 +81,20 @@ An aim: „Zweck des Gesetzes ist es, die Kreislaufwirtschaft zur Schonung der n
 - It opens with where it applies: „In Frankfurt …“, „In München …“, „In Berlin …“, „Auf dem Campus der Frankfurt UAS …“, „In Deutschland …“. A catalogue statement names the product with brand, quantity and barcode instead.
 - No pronoun and no pointing back („sie“, „in diesem Fall“, „diese Pflicht“): the duty, the service or the condition is named again.
 - What the passage is about (the bin, the fee, the service) is named again in every statement, even where the unit's sentence leaves it to the sentence before. Naming it is ordinary reading: the statement stays explicit (4.11) and is not multi-hop (4.10). A condition is different: it is carried only where the unit's own sentence states it (G7).
-- It names its statute where rules could be confused („nach der Hausmüllentsorgungsgebührensatzung“), and a „§“ names the statute it belongs to.
+- It names its statute where rules could be confused („nach der Hausmüllentsorgungsgebührensatzung“), and a „§“ names the statute it belongs to. Inside one unit every statement names the statute the same way.
+- Where a sentence takes up, with a definite noun, the thing named in the sentence directly before, and nothing else in the unit could be meant, the statement keeps the unit's noun and adds the earlier name in brackets. It stays explicit (4.11). Where two things could be meant, nothing is added and the statement gets the flag *ambiguous* (G10).
 
 > „In den Fällen des § 3 Abs. 13 entsteht die Gebührenschuld mit Beginn des auf den Aufstellungstag folgenden Kalendermonats. Sie endet in diesen Fällen mit Ablauf des Monats, in dem die Abfuhr wieder eingestellt wird.“ (Munich 272 § 4, `ue8a66eee80d3`)
 
 The second statement says what „Sie“ and „in diesen Fällen“ stand for: „In München endet nach der Hausmüllentsorgungsgebührensatzung die Gebührenschuld in den Fällen des § 3 Abs. 13 mit Ablauf des Monats, in dem die Abfuhr wieder eingestellt wird.“ It is explicit. It is multi-hop only because § 3 Abs. 13 stands in another unit, not because of „Sie“.
 
+> „(8) Die in der Hausmüllentsorgungssatzung vorgesehenen Kunststoff-Müllsäcke (§ 5 Abs. 11 der Hausmüllentsorgungssatzung) werden gegen Entrichtung von 9,00 Euro/Sack abgegeben; in diesem Betrag ist das Entgelt für die Abfuhr und die Entsorgung des in diesen Müllsäcken bereitgestellten Mülls enthalten.“ (Munich 272 § 3 (8), `u9e07a1eb11b3`)
+
+The second half takes up the „Kunststoff-Müllsäcke“ of the first as „diesen Müllsäcken“. Its statement keeps the unit's noun and adds the earlier name in brackets: „In München ist nach der Hausmüllentsorgungsgebührensatzung im Betrag von 9,00 Euro/Sack das Entgelt für die Abfuhr und die Entsorgung des in den Müllsäcken (Kunststoff-Müllsäcke) bereitgestellten Mülls enthalten.“ Here both halves stand in one sentence. For the commoner case, a new sentence that takes up the thing with another noun, no example exists outside the sample.
+
 **Typical slip:** the unit's sentence copied as it stands („Sie endet in diesen Fällen …“), without the place, the statute and the thing it is about. In the pool of all statements such a sentence could belong to any city.
 
-**G10. An ambiguous passage is not resolved.** The statement keeps the unit's wording, gets the flag *ambiguous*, and a note names the two readings. No second statement is written for the other reading (evidence decision, BE-06). A row that contradicts itself is written with both values as they stand, with a note.
+**G10. An ambiguous passage is not resolved.** The statement keeps the unit's wording, gets the flag *ambiguous*, and a note names the two readings. No second statement is written for the other reading (evidence decision, BE-06). A row that contradicts itself is written with both values as they stand, with a note. A value that looks wrong (a route, a name, a number) is kept as the unit gives it, with a note; for dates see 4.6.
 
 > Line 9 of unit E5 (Munich 271 § 1a (2)): „… dürfen … Speisen und Getränke nur in pfandpflichtigen, wiederverwendbaren Verpackungen … ausgegeben werden; diese Pflicht gilt auch für Verkaufsflächen, die im Eigentum der Stadt stehen, sowie auf allen in der Baulast der Stadt stehenden Straßen, Wege und Plätze …“
 
@@ -96,14 +111,14 @@ Whether sales areas and streets are bound only at events or always, the text lea
 
 **G12. One statement per data row, by the pattern of its source:**
 
-| Source | Pattern |
-|---|---|
+| Source                                                  | Pattern                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A-to-Z lists (FES, Recyclingzentrum, the student lists) | One statement per item row: the item and its route, with the address the row gives. Several routes in one cell are one statement; they keep the unit's order and its „;“, never „oder“. A row has no verb, so its predicate is always „gehört zu“, whatever the sentence needs for its grammar („gehören zum“, „in die“); only a row whose own words hold a verb keeps that verb. A row with two route columns (Frankfurt and campus) gives one statement per filled column, because one statement never spans two scopes |
-| Site lists (Munich recycling islands) | One statement per site and fraction present; glass is one statement with its three colour counts. An empty cell gives nothing, and no statement says „keine“ |
-| Fee tables | One statement per row: what the fee is for and its amount with the unit |
-| Waste-code lists | One statement per row, heading rows included: the code with its designation. A six-digit code carries its group as the unit gives it: „In Deutschland hat im Abfallverzeichnis der AVV der Abfallschlüssel 03 02 01* die Abfallbezeichnung „halogenfreie organische Holzschutzmittel“ (unter 03 02: „Abfälle aus der Holzkonservierung“).“ (line 1 of unit C3) If the group heading stands in another unit, the statement is multi-hop |
-| The preamble of a statute | One dated statement each for the statute's date, the council's decision, the publication and every amendment, with its gazette reference. Several legal bases under one „aufgrund von … und …“ are one statement |
-| Catalogue entries | One statement on the packaging, only where the packaging word names a material. A list inside one field is one statement |
+| Site lists (Munich recycling islands)                   | One statement per site and fraction present; glass is one statement with its three colour counts. An empty cell gives nothing, and no statement says „keine“                                                                                                                                                                                                                                                                                                                                                              |
+| Fee tables                                              | One statement per row: what the fee is for and its amount with the unit                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Waste-code lists                                        | One statement per row, heading rows included: the code with its designation. A six-digit code carries its group as the unit gives it: „In Deutschland hat im Abfallverzeichnis der AVV der Abfallschlüssel 03 02 01* die Abfallbezeichnung „halogenfreie organische Holzschutzmittel“ (unter 03 02: „Abfälle aus der Holzkonservierung“).“ (line 1 of unit C3) If the group heading stands in another unit, the statement is multi-hop                                                                                    |
+| The preamble of a statute                               | One dated statement each for the statute's date, the council's decision, the publication and every amendment, with its gazette reference. Several legal bases under one „aufgrund von … und …“ are one statement                                                                                                                                                                                                                                                                                                          |
+| Catalogue entries                                       | One statement on the packaging, only where the packaging word names a material. A list inside one field is one statement                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 Examples from units outside the sample: „In Frankfurt gehören Waffen zur Polizeidienststelle.“ · „Waschbecken → Wertstoffhof Nord; Wertstoffhof West; FES-Abfallumladeanlage“ (one statement, three routes) · „In München sind für die Wertstoffinsel Mittlere-Isar-Str. 1 eingetragen: Glas braun 1, Glas grün 1, Glas weiß 2.“
 
@@ -134,7 +149,7 @@ A statement is **inside** when it is one of these:
 
 It is **outside** when it is about how authorities, producers or firms work among themselves, about how the city organises itself, about waste of other origins than households and the campus, or about waste neither of them has.
 
-Rulings that settle the usual doubts (sizing review of 7 December and federal screen of 8 December 2026):
+Rulings that settle the usual doubts (sizing review of 7 December, federal screen of 8 December and the revision of 20 December 2026):
 - Duties on every holder of waste count where in practice the campus is bound (keeping a register of hazardous lab waste, proving its disposal).
 - Voluntary take-back counts where it gives a household or the campus a return route.
 - Information that producers or their bodies owe to end users counts.
@@ -142,11 +157,14 @@ Rulings that settle the usual doubts (sizing review of 7 December and federal sc
 - A sentence on how a fee is charged (advance payments, the notice, due dates) is inside when it says what the fee debtor pays, when, or by which notice they are charged (a yearly one, a separate one). It is outside when it only says which office acts; an office named beside the notice does not make it outside.
 - A norm that is only mentioned („bleibt unberührt“) is not thereby the legal basis of the rule; the sentence itself is still a statement (G11).
 - A start date that has passed does not make a sentence count if the rule is stated elsewhere.
-- A waste-code row is inside when a household or the campus has such waste; for a household that means the Frankfurt lists hold a route for the item. A heading row is inside when it holds an inside code.
+- A row of the federal waste-code list is inside when its group (the first four digits of the code) is on the list of Annex B, or its chapter is 17 or 20. A heading row is inside when it heads an inside row. Nothing is looked up in the Frankfurt lists, and how likely a household is to have the waste is not judged.
+- A sentence whose subject is the statute itself and which itself names the wastes, things, persons or services the statute covers or leaves out is inside (kind `statute`, no modality). Not meant: for whom one duty or one paragraph holds, which is part of that duty's statement (G1); a clause that only points to another act; a heading; an aim (G6).
 - A row of an A-to-Z list is inside as it stands: these lists are the measure of what a household has. How likely a household is to have the item is not judged.
+- A fact about a place, a bin or a service for households that an operator's household list or page gives (an address, opening hours, a size, a colour) is inside as it stands. A sentence of such a page about firms stays outside.
+- What the city's own waste sacks cost is a fee and inside, also where the unit names the points of sale. The object is the amount, not the place (4.2).
 - A catalogue packaging statement is inside only if a bin can follow from the word: „carton“ yes; „ricarica“, „boite“, „en:green-dot“ no.
 
-Examples, from unit E5 (Munich 271 § 1 and § 1a) and the catalogue unit D2; the rows from the fourth on come from other units outside the sample (two catalogue entries, Munich 276 § 4 and 272 § 3 (7), ElektroG § 38, VerpackDG § 12, the student list):
+Examples, from unit E5 (Munich 271 § 1 and § 1a) and the catalogue unit D2; the rows from the fourth on come from other units outside the sample (two catalogue entries, Munich 276 § 4 and 272 § 3 (7), ElektroG § 38, VerpackDG § 12, the student list, Munich 277 § 1):
 
 | Sentence | Inside? | Why |
 |---|---|---|
@@ -162,8 +180,13 @@ Examples, from unit E5 (Munich 271 § 1 and § 1a) and the catalogue unit D2; th
 | „In Deutschland teilt nach dem ElektroG die zuständige Behörde der Gemeinsamen Stelle die von ihr registrierten Hersteller und Bevollmächtigten mit.“ | outside | authorities among themselves |
 | „In Deutschland ist nach dem VerpackDG Endvertreibern die Bereitstellung im Bundesgebiet von leichten Kunststofftragetaschen, die dazu bestimmt sind, in der Verkaufsstelle mit Waren befüllt zu werden, verboten.“ | outside | what shops hand out |
 | „In Frankfurt gehört Altöl zu: Fachhandel / Hersteller.“ | inside | a row of an A-to-Z list |
+| „In München regelt die Hausratsperrmüll-, Wertstoff- und Problemmüllsatzung auch die Entsorgung von Elektro- und Elektronik-Altgeräten aus Privathaushalten nach dem Elektro- und Elektronikgerätegesetz.“ | inside | the statute itself names what it covers |
 
-All 20 rows of unit C3 (waste codes of the wood, paper, leather and textile industries) are outside, and so is everything in units E8 and E9 (the battery act on how the authority and the producers' body work).
+All 20 rows of unit C3 (waste codes of the wood, paper, leather and textile industries) are outside: none of their groups (03 01, 03 02, 03 03, 04 01) is on the list of Annex B. No inside row of the code list can be shown, because every unit that holds a row of a listed group is in the sample. Everything in units E8 and E9 (the battery act on how the authority and the producers' body work) is outside too.
+
+More on the new rulings, from units outside the sample:
+- **What a statute covers.** „Von dieser Satzung erfasst wird im Rahmen des in § 3 Abs. 1 und 2 geregelten Anschluss- und Benutzungszwanges Hausmüll aus Grundstücken jeder Nutzungsart.“ (Munich 271 § 2 (1), `uddd71a9c3df7`) is inside, and so is the list of what the statute leaves out in its paragraph 2. Not meant: „Diese Pflicht gilt auch für die Personen, die nach § 3 Abs. 1 Satz 6 vom Anschlusszwang befreit sind.“ (Munich 271 § 5a (1), `u3c290690cb1f`), which says for whom one duty holds and stays in that duty's statement; and „Die in Satz 2 genannten Vorschriften gelten nicht für Abfälle, die in § 2 Abs. 2 KrwG genannt sind.“ (Munich 270 § 1 (1), `u903d69d93fa7`), which only points to another act.
+- **Facts of a place.** The rows of the Munich list of recycling centres (`ub816d289abfd`: the name and the address of twelve centres) are inside as they stand. For a sentence about firms on an operator's page there is no example outside the sample.
 
 ## 4. The slots of a statement
 
@@ -177,9 +200,9 @@ What the coder fills in for every inside statement. Each slot has its definition
 | Modality | coder | must, may, must not, or empty |
 | Condition or exception | coder | text, or empty |
 | Validity | coder | from, until, as the unit states them, or empty |
-| Priority | coder | which rule it wins over or yields to, and where that is written, or empty |
-| Kind | coder | one of 13, or `other`; a second kind where 4.8 asks for one |
-| Tags *multi-hop*, *hazardous*, *jurisdiction* | coder | tick |
+| Priority | coder | which rule it wins over, and where that is written, or empty |
+| Kind | coder | one of 14, or `other`; a second kind where 4.8 asks for one |
+| Tags *multi-hop*, *hazardous*, *jurisdiction* | coder | tick; for *jurisdiction* the name of the matter (Annex A) |
 | Flags *explicit or interpreted*, *unambiguous or ambiguous* | coder | one of each |
 | Anchor | coder | the exact words of the unit the statement rests on |
 | Family, the other tags, tier, record id | a program, by the rules below | — |
@@ -198,19 +221,25 @@ The whole statement as one German sentence by rules G1 to G11. It is the master:
 
 To find them, first see which of two shapes the statement has.
 
-- **A thing has a value** (a fee, a route, a site, a bin, a service, a definition, a code, a product). Ask what the value is the value of. That thing is the subject; the value is the object (an amount, a place, a time, a rhythm, a name, a text); the verb that joins them is the predicate, with the noun it needs („Gebühr beträgt“). The subject is then often not the grammatical subject of the sentence: in „Die Gebühr je 770 l- und 1.100 l-Behälter beträgt pro Zugvorrichtung 277,00 Euro“ the grammatical subject is „die Gebühr“, but the amount is the price of a tow bar, so the tow bar is the subject. The test for a fee word: where the sentence can be said with „kostet“ („eine Zugvorrichtung kostet 277,00 Euro“), the fee word is the link between a thing and its price and belongs to the predicate. Where the sentence says something else of a fee or a fee debt (when it arises, when it is due), the fee or the debt is itself the thing: Gebührenschuld · entsteht · mit Erwerb der Kunststoff-Müllsäcke, with the condition „im Fall des § 3 Abs. 8“ (Munich 272 § 4, `ue8a66eee80d3`). What such a fee is for is not added from outside the sentence.
+- **A thing has a value** (a fee, a route, a site, a bin, a service, a definition, a code, a product). Ask what the value is the value of. That thing is the subject; the value is the object (an amount, a place, a time, a rhythm, a name, a text); the verb that joins them is the predicate, with the noun it needs („Gebühr beträgt“). The subject is then often not the grammatical subject of the sentence: in „Die Gebühr je 770 l- und 1.100 l-Behälter beträgt pro Zugvorrichtung 277,00 Euro“ the grammatical subject is „die Gebühr“, but the amount is the price of a tow bar, so the tow bar is the subject. The test for a fee word: where the sentence can be said with „kostet“ („eine Zugvorrichtung kostet 277,00 Euro“), the fee word is the link between a thing and its price and belongs to the predicate. Where the sentence says something else of a fee or a fee debt (when it arises, when it is due), the fee or the debt is itself the thing: Gebührenschuld · entsteht · mit Erwerb der Kunststoff-Müllsäcke, with the condition „im Fall des § 3 Abs. 8“ (Munich 272 § 4, `ue8a66eee80d3`). What such a fee is for is not added from outside the sentence. Such a statement has the kind `fee-charging` (4.8).
 - **Someone must, may or must not do something.** Who it is, is the subject (if the unit names no one: what the duty is about). The action with its modal word and its negation is the predicate („haben zu erteilen“, „dürfen nicht“). What the action is done to is the object.
+
+**A fee without an amount** (kind `fee`, 4.8) is cut like this:
+- Where the sentence says that a fee is charged: what the fee is for · the unit's verb · the unit's name of the fee. „Für die Benützung der Einrichtung der Städtischen Hausmüllentsorgung sind Gebühren nach Maßgabe dieser Satzung zu entrichten.“ (Munich 272 § 1, `u483f67231478`): Benützung der Einrichtung der Städtischen Hausmüllentsorgung · sind zu entrichten · Gebühren nach Maßgabe dieser Satzung.
+- Where the sentence says how the amount is worked out: the fee by its name · the unit's verb · the criteria. „Die Hausmüllgebühren werden nach der Art und Zahl der benützten Behälter, nach der Häufigkeit ihrer Abfuhr oder nach Gewicht einschließlich eines Transportzuschlages berechnet.“ (Munich 272 § 3 (1), `u5016422c6d03`): Hausmüllgebühren · werden berechnet · nach der Art und Zahl der benützten Behälter, nach der Häufigkeit ihrer Abfuhr oder nach Gewicht einschließlich eines Transportzuschlages.
+- What the city's own sacks cost is a fee like any other, and its object is the amount: Kunststoff-Müllsäcke · werden gegen Entrichtung abgegeben · 9,00 Euro/Sack (Munich 272 § 3 (8), `u9e07a1eb11b3`). Where a unit also names the points of sale, the object stays the amount.
 
 A condition or another qualifier goes into its own slot, not into the predicate. A part of the answer that only says within what time (a deadline: „innerhalb eines Monats nach Erhalt des Gebührenbescheides“) stays in the object (4.5). Read in a row, the three cells make a short sentence, and the predicate always holds a verb.
 
 | Kind (4.8) | Subject | Predicate | Object |
 |---|---|---|---|
-| a route | the item or material | in running text the unit's verb („ist … zuzuführen“); for a row of an A-to-Z list always „gehört zu“ | the bin, stream or place; a set where the row lists several |
+| a route | the item or material, also where the unit starts from the bin or words the sentence as a request (4.8) | in running text the unit's verb („ist … zuzuführen“); for a row of an A-to-Z list always „gehört zu“ | the bin, stream or place; a set where the row lists several |
 | a site | the site, by name or address | what is stated of it („eingetragen“, „Öffnungszeiten“) | the value |
 | a bin or a service | the bin type or the service | what is stated of it („wird geleert“, „gibt es in den Größen“) | the value |
-| a fee | what the fee is for | „Gebühr beträgt“, „ist gebührenfrei“ | the amount with its unit |
+| a fee | what the fee is for; the fee by its name where the sentence says how the amount is worked out | „Gebühr beträgt“, „ist gebührenfrei“; without an amount the unit's verb („sind zu entrichten“, „werden berechnet“) | the amount with its unit; without an amount the unit's name of the fee, or the criteria |
+| how a fee is charged | the fee or the fee debt | what is said of it („entsteht“, „endet“, „werden fällig“) | when, by which notice, who |
 | a duty | the party, if the unit names one; otherwise what the duty is about. No party is added | the action | what the action applies to |
-| a statute | the statute by its title | „in Kraft seit“, „geändert am“, „gilt neben“, „bleibt unberührt“ | the date or the other norm |
+| a statute | the statute by its title | „in Kraft seit“, „geändert am“, „gilt neben“, „bleibt unberührt“, „regelt“, „erfasst wird“ | the date, the other norm, or what the statute covers or leaves out |
 | a definition | the term | „umfasst“, „ist“ | the definition |
 | a waste code | the code, six digits, the star kept | „hat die Abfallbezeichnung“ | the designation |
 | a product | the product with brand, quantity and barcode | „Verpackung ist“ | the packaging word |
@@ -227,6 +256,8 @@ One real line per pattern, from units outside the sample:
 | a route (`uec1ccab52905`) | Altglas | gehört zu | Kofferraumservice; Altglascontainer |
 | a site (5.4) | Wertstoffinsel Grimmeisenstraße 20 | eingetragen | Altkleider 1 |
 | a fee (5.2) | Zugvorrichtung je 770 l- und 1.100 l-Behälter | Gebühr beträgt | 277,00 Euro pro Zugvorrichtung |
+| a fee without an amount (`u483f67231478`) | Benützung der Einrichtung der Städtischen Hausmüllentsorgung | sind zu entrichten | Gebühren nach Maßgabe dieser Satzung |
+| how a fee is charged (`ue8a66eee80d3`) | Gebührenschuld | entsteht | mit Erwerb der Kunststoff-Müllsäcke |
 | a duty (`u71c100881f63`) | die benutzungspflichtigen Hausmüllbesitzer*innen im Sinne des § 3 Abs. 2 | haben zu überlassen | den Hausmüll der Städtischen Hausmüllentsorgung |
 | a statute (`u543fd55cd28e`) | Hausmüllentsorgungssatzung | bleiben unberührt | andere Straf- und Bußgeldvorschriften, insbesondere § 326 Abs. 1 StGB und § 69 KrWG |
 | a definition (`ue94f3e7f47d5`) | Problemabfälle | sind | getrennt erfasste, schadstoffhaltige Abfälle aus Haushalten und haushaltsüblichen Kleinmengen … |
@@ -267,17 +298,25 @@ Whether the statement binds, permits or forbids. Set only where the unit's words
 
 | Value | The unit says | Example |
 |---|---|---|
-| must | „hat … zu“, „ist/sind … zu“, „muss“, „ist verpflichtet“; also „darf nur“ (the restriction is the duty) | „… haben … alle Auskünfte zu erteilen“ |
+| must | „hat … zu“, „ist/sind … zu“, „muss“, „ist verpflichtet“; also „darf nur“ (the restriction is the duty); a noun of duty („Zwang“, „Pflicht“) that the sentence asserts (see below) | „… haben … alle Auskünfte zu erteilen“ |
 | may | „kann“, „darf“ (without „nur“ or „nicht“), „das Recht, …“ | „Die Beauftragten der Stadt können … verlangen, dass ihnen ungehinderter Zutritt zum Grundstück gewährt wird.“ (Munich 271 § 10) |
-| must not | „darf nicht“, „ist verboten“, „ist untersagt“, „ist nicht zulässig“, „gehört nicht in“ | „… ist die Einrichtung eigener Erfassungssysteme für Verkaufsverpackungen aus privaten Haushalten auf anschlusspflichtigen Grundstücken untersagt.“ (Munich 271 § 5a (2)) |
+| must not | „darf nicht“, „ist verboten“, „ist untersagt“, „ist nicht zulässig“, „gehört nicht in“; „kann nicht“ of a person or a party (see below) | „… ist die Einrichtung eigener Erfassungssysteme für Verkaufsverpackungen aus privaten Haushalten auf anschlusspflichtigen Grundstücken untersagt.“ (Munich 271 § 5a (2)) |
 | empty | plain facts and amounts: „beträgt“, „umfasst“, „ist gebührenfrei“, a row of a list | „Die Gebühr … beträgt … 277,00 Euro.“ |
 
-„Soll“ and „Bitte …“ take the closest value, must, and the word stays in the sentence; such statements are counted (BE-08). The modality is that of the statement's own verb, whoever is bound: a power of the city („Die Stadt kann … Anordnungen treffen“) is a may.
+„Soll“ and „Bitte …“ take the closest value, must, and the word stays in the sentence; such statements are counted (BE-08). For neither is an example outside the sample given. The modality is that of the statement's own verb, whoever is bound: a power of the city („Die Stadt kann … Anordnungen treffen“) is a may.
 
 A row of a list carries no modality unless its words do: „Waffen → Polizeidienststelle“ says where something goes, not that anyone must. Empty and must are two different values, in the key and in every comparison with a graph: a route without „must“ does not match a statement that says must, nor the other way round. What the route pattern of a schema stands for is said in that schema's mapping, not here.
 
 - A row whose words do carry it: „Munition → Melden Sie diese der Polizei oder Kampfmittelräumdienst“ (student list, `ubd44f6116c3c`) is a must, and the instruction stays in the sentence.
 - „Dürfen nur“: „Unbehandelte pflanzliche Küchenabfälle … sowie Gartenabfälle … dürfen, sofern sie wegen nachweislicher Eigenkompostierung auf dem eigenen anschlusspflichtigen Grundstück nicht der Städtischen Hausmüllentsorgung übergeben werden, nur durch Verrotten im Garten der Abfallbesitzer*innen verwertet werden“ (Munich 271 § 4 (2), `u71c100881f63`) is a must; the „sofern“ clause is its condition (4.5).
+
+A sentence of running text that says what goes, may go or must not go into a bin or to a place is a route with its modality, not a duty (4.8): „… sind … der gelben Tonne der Systeme zuzuführen“ is a route with a must (5.3).
+
+**A noun of duty, and „kann nicht“.**
+- A noun of duty („Zwang“, „Pflicht“) that the sentence asserts is a must: with „besteht“ or „gilt“ and not negated, or as an attribute. „… ist eine öffentliche Einrichtung der Stadt mit Anschluss- und Benutzungszwang.“ (Munich 271 § 1, `u5b7126c880fa`) is a must.
+- A duty that is lifted is not a statement with a must not. It is an exception of that duty's statement (4.5): „Die Pflicht nach Satz 1 besteht nicht, soweit die erforderlichen Angaben der zuständigen Behörde bereits auf Grund anderer Vorschriften vorzulegen sind.“ (KrWG § 47a, `u7503200fabfd`).
+- Inside a name the noun is no cue: „die Anschlusspflichtigen“, „gebührenpflichtige Kunststoff-Müllsäcke“, „kostenpflichtig“.
+- „Kann nicht“ is a must not only where it is the statement's own verb and its subject is a person or a party (someone who cannot order, apply or deliver). Mostly it says that something is not possible, and then it is no modality: in „Können Abfälle nicht vermieden werden, sind diese nach den Bestimmungen der Abfallsatzungen getrennt zu sammeln.“ (Munich 270 § 1 (2), `u903d69d93fa7`) it stands in the condition; in „Ein wirksam erteilter Zuschlag kann nicht aufgehoben werden.“ (VerpackDG § 35, `u3d6c2a255e85`) the subject is no person or party. For the must not of a person no example exists outside the sample.
 
 **Typical slip:** must on a fee line, because a fee has to be paid. „Die Gebühr … beträgt … 277,00 Euro“ has no word of duty and stays empty. That a fee binds is carried by the kind `fee`, which gets the tag *rule* (4.10).
 
@@ -287,6 +326,15 @@ The words of the unit that limit when or for whom the statement holds, copied: �
 
 - „Die Benutzung der Wertstoffbehälter … ist gebührenfrei; dies gilt nicht für die Fälle des § 3 Abs. 5 Sätze 3 ff.“ (Munich 272 § 1): exception „gilt nicht für die Fälle des § 3 Abs. 5 Sätze 3 ff. der Hausmüllentsorgungsgebührensatzung“, and the tag *multi-hop*, because those cases stand in another unit.
 - A deadline inside a duty is not a condition and not a validity: „spätestens einen Monat vor der bezugsfertigen Herstellung … schriftlich anzuzeigen“ (Munich 271 § 9) is part of what must be done and stays in the object.
+- An exception also comes from a bracket that takes something out (G5) and from a sentence that lifts a duty for some cases (4.4).
+
+**A limit with a comparison word.** A limit with a comparison word („mehr als“, „bis zu“, „über“, „max.“, „überschreitet“) that decides for which cases the statement holds goes into the condition, in the unit's words, also where it stands in a relative clause or in an attribute of the subject: a rule for bins of more than a stated volume carries that volume as its condition. In „Abfälle aus anderen Herkunftsbereichen unterliegen ebenfalls der Hausmüllentsorgung, soweit in dem jeweiligen Betrieb bzw. der Einrichtung bezogen auf das jeweilige Anwesen nicht mehr als 1,1 m³/Woche gewerbliche Siedlungsabfälle zur Beseitigung anfallen …“ (Munich 271 § 2 (1), `uddd71a9c3df7`) the limit stands in a clause of its own. For a limit in a relative clause or an attribute no example exists outside the sample.
+
+Left where it stands:
+- a size that names a type of thing, without a comparison word: „770 l- und 1.100 l-Behälter“ (5.2), or the size range a fee is for;
+- a measure that says what must be done or how the thing must be: „rote PE-Plastiksäcke mit mindestens 0,08 mm Wandstärke, max. 80 Liter Volumen“ (Munich 271 § 4 (3), `u71c100881f63`) stays in the object of the duty to pack;
+- a limit that is one of several alternatives joined by „oder“, and the defining clause of a definition: „… die selbst nach einer zumutbaren Zerkleinerung wegen ihrer sperrigen Beschaffenheit das Ausmaß einer 80 l Mülltonne übersteigen oder wegen ihres Gewichtes oder ihrer Materialbeschaffenheit diese beschädigen oder das Entleeren erschweren können“ (Munich 277 § 2 (1), `ue94f3e7f47d5`). Moving only the size into the condition would turn the „oder“ into an „und“;
+- the cells of a list row: „Haushaltsübliche Mengen = Restabfall;Größere Mengen = Wertstoffhöfe“ stays in the object of its row (G12).
 
 ### 4.6 Validity
 
@@ -303,7 +351,7 @@ Further rules:
 
 ### 4.7 Priority
 
-Which rule wins where two rules meet. Filled only where a unit of the sample says so; the coder never works out precedence from the rank of the sources or from legal reasoning (conflict decision, BE-12). The entry names the rule this statement wins over or yields to, and the unit in which that is written.
+Which rule wins where two rules meet. Filled only where a unit of the sample says so; the coder never works out precedence from the rank of the sources or from legal reasoning (conflict decision, BE-12). The entry stands on the statement that wins: it names the rule this statement wins over and the unit in which that is written. The statement that yields carries no entry.
 
 - Munich 271 § 5a (2): „Abweichungen von Satz 1 ergeben sich im Rahmen des Pilotversuchs … aus den nachfolgenden Sätzen“. Each pilot-area statement wins over the general rule of Satz 1 (packaging goes to the public recycling islands); written in the same unit.
 - „Andere Straf- und Bußgeldvorschriften, insbesondere § 326 Abs. 1 StGB und § 69 KrWG bleiben unberührt“ (Munich 270 § 9 (2)): a statement of its own (kind `statute`). It puts no priority entry on any other statement.
@@ -319,36 +367,52 @@ What sort of statement it is. The kind names what is said of the subject, not wh
 
 The schema mappings say per kind where a statement can go in each schema, and the family follows from the kind (4.9). Both need exactly one kind per statement. Take the first test that fits; the order runs from the narrower test to the broader:
 
-| # | Kind | Test | Example |
-|---|---|---|---|
-| 1 | `product` | a catalogue entry: a product and its packaging | unit D2 |
-| 2 | `waste-code` | a row of a code list, or an item classified by a code | „… der Abfallschlüssel 03 02 01* die Abfallbezeichnung „halogenfreie organische Holzschutzmittel“ …“ (unit C3, outside) |
-| 3 | `statute` | a fact about a statute itself: title, dates, legal basis, how it relates to other rules | „… bleibt … § 17 Abs. 2 Kreislaufwirtschaftsgesetz (KrWG) unberührt“ |
-| 4 | `definition` | what a term of the unit covers | „In München umfasst die Hausmüllentsorgung im Sinne der Hausmüllentsorgungssatzung Verwertungs- und Beseitigungsverfahren …“ |
-| 5 | `fee` | an amount owed, or that something is free | „… 9,00 Euro/Sack“ |
-| 6 | `route-conditional` | an item or material goes somewhere, under a condition or exception | the pilot areas of 271 § 5a (2) |
-| 7 | `campus-place` | an item goes to a place on the campus | (no example outside the sample) |
-| 8 | `route-stream` | an item or material goes into a bin or waste stream | „Wärmflasche → Restmülltonne“ |
-| 9 | `route-place` | an item goes to a place, a service or an organisation | „Waffen → Polizeidienststelle“ |
-| 10 | `site` | a fact of a place: address, opening hours, what it takes, how many containers | the recycling islands of unit A3 |
-| 11 | `bin` | a fact of a bin type: size, colour, equipment, emptying rhythm | „Wertstofftonne der Stadt (gelb, Behälter mit den Volumen 120 Liter, 240 Liter und 1.100 Liter)“ |
-| 12 | `service` | what a collection service offers and how to get it: what it takes, how often and where it runs, how to order it, where to bring things | „Sie hat die Aufgabe, den im Stadtgebiet anfallenden Hausratsperrmüll in ihren Annahmestellen oder an ihrem Sperrmüllabfuhrfahrzeug entgegenzunehmen“ (Munich 277 § 1) |
-| 13 | `duty` | what a party must, may or must not do, and nothing above fits; advice the city owes belongs here | the two duties of 277 § 9 |
+| #   | Kind                | Test | Example |
+| --- | ------------------- | ---- | ------- |
+| 1   | `product`           | a catalogue entry: a product and its packaging | unit D2 |
+| 2   | `waste-code`        | a row of a code list, or an item classified by a code | „… der Abfallschlüssel 03 02 01* die Abfallbezeichnung „halogenfreie organische Holzschutzmittel“ …“ (unit C3, outside) |
+| 3   | `statute`           | a fact about a statute itself: title, dates, legal basis, how it relates to other rules, what it covers or leaves out | „… bleibt … § 17 Abs. 2 Kreislaufwirtschaftsgesetz (KrWG) unberührt“ |
+| 4   | `definition`        | what a term of the unit covers | „In München umfasst die Hausmüllentsorgung im Sinne der Hausmüllentsorgungssatzung Verwertungs- und Beseitigungsverfahren …“ |
+| 5   | `fee-charging`      | what a sentence says of a fee or a fee debt other than its amount and how the amount comes about: who owes it, when the debt arises or ends, from when a change counts, when it is due, by which notice it is set, advance payments | „Die Gebühren werden innerhalb eines Monats nach Erhalt des Gebührenbescheides zur Zahlung fällig“ (Munich 276 § 4, `u63a27fbd94f3`) |
+| 6   | `fee`               | what a waste service costs: an amount owed for it, that it is free, that a fee is charged for it, or how the amount is worked out (what it depends on, what is added, what it covers) | „… 9,00 Euro/Sack“ |
+| 7   | `route-conditional` | an item or material goes somewhere, under a condition or exception | the pilot areas of 271 § 5a (2) |
+| 8   | `campus-place`      | an item goes to a spot on the campus: a building, a room, an office, or a container named with where it stands | (no example outside the sample) |
+| 9   | `route-stream`      | an item or material goes into a bin or waste stream; also a set of routes with a bin or stream in it | „Wärmflasche → Restmülltonne“ |
+| 10  | `route-place`       | an item goes to a place, a service or an organisation | „Waffen → Polizeidienststelle“ |
+| 11  | `site`              | a fact of a place: address, opening hours, what it takes, how many containers | the recycling islands of unit A3 |
+| 12  | `bin`               | a fact of a bin type: size, colour, equipment, emptying rhythm | „Wertstofftonne der Stadt (gelb, Behälter mit den Volumen 120 Liter, 240 Liter und 1.100 Liter)“ |
+| 13  | `service`           | what a collection service offers and how to get it: what it takes, how often and where it runs, how to order it, where to bring things | „Sie hat die Aufgabe, den im Stadtgebiet anfallenden Hausratsperrmüll in ihren Annahmestellen oder an ihrem Sperrmüllabfuhrfahrzeug entgegenzunehmen“ (Munich 277 § 1) |
+| 14  | `duty`              | what a party must, may or must not do, and nothing above fits; advice the city owes belongs here | the two duties of 277 § 9 |
+
+`fee-charging` is new in draft 0.2 and stands before `fee`, so the numbers of the kinds from `fee` on are one higher than in draft 0.1.
 
 A statement that fits none gets `other` with a note saying what it is (for example „Der Abfall geht mit Übergabe … in das Eigentum der Stadt über“, Munich 270 § 5). Each `other` gets a row in the schema mappings before they are frozen.
 
-A sentence on how a fee is charged that names no amount is also `other`, with a note saying what it is: „Die Gebühren werden innerhalb eines Monats nach Erhalt des Gebührenbescheides zur Zahlung fällig“ (Munich 276 § 4, `u63a27fbd94f3`; note "when a fee is due"). Whether such statements get a kind of their own is ruled on when the codebook is revised.
+**`fee` and `fee-charging`.** `fee` is what a waste service costs, also where no amount is named:
+- that a fee is charged: „Für die Benützung der Einrichtung der Städtischen Hausmüllentsorgung sind Gebühren nach Maßgabe dieser Satzung zu entrichten.“ (Munich 272 § 1, `u483f67231478`);
+- how the amount is worked out: „Die Hausmüllgebühren werden nach der Art und Zahl der benützten Behälter, nach der Häufigkeit ihrer Abfuhr oder nach Gewicht einschließlich eines Transportzuschlages berechnet.“ (272 § 3 (1), `u5016422c6d03`);
+- what it covers: „In den Gebühren nach den Abs. 2, 3 und 4 ist das Entgelt für die Gestellung der Behälter durch die Stadt enthalten.“ (272 § 3 (6), `ud83ca71dddd9`).
+
+The fee word must be what is said of the subject: a duty or a route that only carries „unentgeltlich“, „kostenlos“ or „kostenpflichtig“ keeps its kind. A fine is not a fee. `fee-charging` takes what a sentence says of a fee or a fee debt beyond that, and it is tested first: when the debt arises or ends, when the fee is due, by which notice it is set, who owes it, what is paid in advance, and from when a change counts: „Änderungen in der Zahl der Behälter oder deren Entleerungszahl pro Woche bzw. 14täglich werden grundsätzlich ab Beginn des folgenden Monats bei der Gebührenfestsetzung berücksichtigt.“ (272 § 4 (3), `ue8a66eee80d3`). Which of these sentences is inside is said in section 3.
+
+**Routes.**
+- A sentence that says what goes, may go or must not go into a bin or to a place is a route with its modality (4.4), not a `duty`. The item or material is the subject and the bin or place the object, also where the unit starts from the bin (a list of what may be put in) or words the sentence as a request.
+- A campus route is `campus-place` where the row gives a spot on the campus: a building, a room, an office, or a container named with where it stands. A campus route that names only a bin or a stream, with no spot, is `route-stream`, and no second kind is written. No example outside the sample.
+- A set of routes with a bin or a stream in it is `route-stream`. Where it also holds a place, a service or an organisation, `route-place` is its second kind (below).
 
 **Typical slip:** `statute` for a rule that stands in a statute. `statute` is for a fact about the statute itself: „Andere Straf- und Bußgeldvorschriften, insbesondere § 326 Abs. 1 StGB und § 69 KrWG bleiben unberührt“ (Munich 271 § 13, `u543fd55cd28e`). „Die benutzungspflichtigen Hausmüllbesitzer*innen im Sinne des § 3 Abs. 2 haben den Hausmüll … der Städtischen Hausmüllentsorgung zu überlassen“ (Munich 271 § 4, `u71c100881f63`) stands in the same statute and is a `duty`.
 
-**Second kind.** Where the earlier test is the narrower one, it is simply right and nothing else is written: a route under a condition is still a route, and a fee that has to be paid is still a duty. For some pairs neither test is narrower, and which comes first is a convention. Two such pairs are known. For both, the schema mappings give the two kinds different levels in at least one schema, so the order could move a coverage figure:
+**Second kind.** Where the earlier test is the narrower one, it is simply right and nothing else is written: a route under a condition is still a route, and a fee that has to be paid is still a duty. For some pairs neither test is narrower, and which comes first is a convention. Three such pairs are known. For each, the schema mappings give the two kinds different levels in at least one schema, so the order could move a coverage figure:
 
 | Pair | A statement that fits both |
 |---|---|
 | `site` and `service` | what a service takes or offers at a place |
 | `service` and `duty` | a task of the city: what its service offers is also what the city must do („Sie hat die Aufgabe, … entgegenzunehmen“, Munich 277 § 1) |
+| `route-stream` and `route-place` | a set of routes that holds a bin or stream and a place, a service or an organisation: „Altglas → Kofferraumservice;Altglascontainer“ (student list, `uec1ccab52905`) |
 
-A statement that fits both tests of such a pair gets the earlier one as its kind and the later one as its **second kind**. A coder who hesitates between two kinds outside these pairs writes the second one down too, with a note; the pair is ruled on when the codebook is revised after the calibration.
+A statement that fits both tests of such a pair gets the earlier one as its kind and the later one as its **second kind**. A coder who hesitates between two kinds outside these pairs writes the second one down too, with a note; the pair is ruled on before the answer key is frozen.
+
+Whether a named target of a route is a bin or stream, or a place, service or organisation, is not judged anew on every line. One table classes every named target once, and a program sets the kind and the second kind of every route from it, so that one target is not a stream on one line and a service on another. The table is made once, together with the table of equal names (section 10).
 
 Only the kind picks the row of the mappings and the family. A program counts the statements whose second kind would give another level in a schema or another family, and coverage is reported both ways for them.
 
@@ -363,7 +427,7 @@ One per statement. It follows from the kind and is set by a program:
 | outside | the coder marked it outside (section 3) |
 | campus | the scope is the campus, whatever the kind |
 | routing | a route, `site`, `service`, `product` |
-| regulatory | `fee`, `duty`, `bin`, `definition`; `waste-code` without a star |
+| regulatory | `fee`, `fee-charging`, `duty`, `bin`, `definition`, `other`; `waste-code` without a star |
 | hazardous | `waste-code` with a star |
 | temporal | `statute` whose object is a date |
 | law | every other `statute` |
@@ -381,10 +445,10 @@ What a question on the statement could test. Any number per statement.
 | temporal | the validity is filled, or the family is temporal | program |
 | exception | the condition or exception is filled | program |
 | conflict | the priority is filled, or the statement itself says which rule applies or stays in force | program, the second part by the coder |
-| number | the object or the condition holds an amount, a count or a limit | program |
+| number | the object or the condition holds an amount of money, a measure with its unit, a count in digits or as a word, a share, a time of day, a date, a deadline or a period (see below) | program; it lists a bare number without a unit for a look by hand |
 | multi-hop | the statement cannot be answered from its own unit | coder |
 | hazardous | the unit itself marks the item as hazardous waste: a code with a star, or the words „gefährlich“, „Schadstoff“, „Problemmüll“ | coder |
-| jurisdiction | the statement rules one of the ten matters all three cities rule (compulsory connection, exemptions, bins, electrical waste, hazardous waste, recycling centres, fee debtors, entry into force, disruptions, bulky waste), so a question can set two cities side by side; the note names the other city's unit where the coder knows it | coder |
+| jurisdiction | the scope is Frankfurt, Munich or Berlin and the statement answers one of the questions listed under one of the ten matters, by the check in three questions of Annex A. The cell holds the name of the matter; the note names the other city's unit where the coder knows it | coder |
 
 *Multi-hop* covers five cases:
 1. a reference to a section or law outside the unit („… gilt nicht für die Fälle des § 3 Abs. 5 Sätze 3 ff.“);
@@ -395,13 +459,18 @@ What a question on the statement could test. Any number per statement.
 
 Not multi-hop: a reference to another sentence or paragraph of the same unit, and a citation that only names the legal basis of the unit's own statute.
 
+**What the tag *number* counts.** Only the object and the condition are looked at.
+- Counted: „277,00 Euro“ (an amount of money); „mindestens 0,08 mm Wandstärke, max. 80 Liter Volumen“ (measures with their units); „Glas braun 1, Glas grün 1, Glas weiß 2“ (counts); „spätestens einen Monat vor der bezugsfertigen Herstellung“ (a deadline, Munich 271 § 9); opening hours (times of day).
+- Not counted: house numbers and postcodes („Lindberghstraße 8a“, `ub816d289abfd`); section numbers („§ 3 Abs. 13“); codes and barcodes („03 02 01*“); the date inside the citation of a law („(Kreislaufwirtschaftsgesetz - KrWG) vom 24.02.2012“, Munich 270 § 1, `u903d69d93fa7`); the pack size that identifies a catalogue product („150 g“ in unit D2); and the validity, which is the tag *temporal*.
+- A size in the subject does not make the tag: the first statement of 5.2 („770 l- und 1.100 l-Behälter“) has none.
+
 Examples for the ticks set by hand:
 - *hazardous,* ticked: „Chemikalien → Wertstoffhof Nord;Wertstoffhof West;Schadstoffsammlung“ (student list, `u123304ed3c3c`): the row itself says „Schadstoff“. Also „Problemabfälle im Sinne dieser Satzung sind getrennt erfasste, schadstoffhaltige Abfälle …“ (Munich 277 § 2, `ue94f3e7f47d5`). Not ticked: „Batterien → Recyclingzentrum“ (`u0a06de0db540`): the row does not say so, and what the reader knows about batteries does not count (it is case 4 of multi-hop where another unit marks the item).
-- *jurisdiction,* ticked: „… ist eine öffentliche Einrichtung der Stadt mit Anschluss- und Benutzungszwang“ (Munich 271 § 1, `u5b7126c880fa`): compulsory connection is one of the ten matters. Not ticked: the tow-bar fee of 5.2; the amount of a fee is none of the ten.
+- *jurisdiction,* ticked: „… ist eine öffentliche Einrichtung der Stadt mit Anschluss- und Benutzungszwang“ (Munich 271 § 1, `u5b7126c880fa`): matter 1, compulsory connection. Also the first statement of 5.2 (bins with a tow bar are provided on request): matter 3, which bins are provided and on whose request. Not ticked: the tow-bar fee of 5.2, because the fee for a bin is stopped at question 2 of Annex A; and a row of an A-to-Z list that sends one item somewhere, for the same reason.
 - *multi-hop,* ticked: „In den Fällen des § 3 Abs. 13 entsteht die Gebührenschuld …“ (Munich 272 § 4): § 3 Abs. 13 stands in another unit. Not ticked: a sentence that leans on the sentence before it in the same unit (G9).
 - *says which rule applies* (the hand-set part of conflict), ticked: „§ 7 Abs. 2 Satz 3 der Hausmüllentsorgungssatzung bleibt unberührt.“ (Munich 272 § 4).
 
-**Typical slips:** *multi-hop* because the statement would take several steps in a graph (the tag is about units, not about graphs); *jurisdiction* because the rule is a city's rule (every statute's rule is).
+**Typical slips:** *multi-hop* because the statement would take several steps in a graph (the tag is about units, not about graphs); *jurisdiction* because the rule is a city's rule (every statute's rule is), or because the sentence mentions a bin, a recycling centre or bulky waste (the topic is not enough: the statement has to say one of the things Annex A lists, and what question 2 of Annex A stops gets no tick).
 
 The second coder ticks every tag by hand from the unit and the sentence, without seeing the author's tags.
 
@@ -459,18 +528,18 @@ The unit is the one sentence quoted under G2.
 2. **„In München haben nach der Hausratsperrmüll-, Wertstoff- und Problemmüllsatzung die Anlieferer auf Verlangen der Stadt an allen Annahmestellen alle Auskünfte zu erteilen, die für eine geordnete Entsorgung der Stoffe erforderlich sind (z. B. Auskunft über Herkunft, Menge, Zusammensetzung der angelieferten Stoffe).“**
    Anlieferer · haben zu erteilen · alle Auskünfte, die für eine geordnete Entsorgung der Stoffe erforderlich sind. Same scope, modality, condition and kind.
 
-Derived: family regulatory; tags rule, exception.
+Derived: family regulatory; tags rule, exception. Tag *jurisdiction*, set by hand: matter 6, recycling centres, on both statements. They say what the deliverer must do at the city's points of delivery, and question 2 of Annex A lets a deliverer's duty go on to question 3.
 
 ### 5.2 Munich 272 § 3 (16), tow bar for large bins (`u21c9bc8560f5`)
 
 > „(16) Auf Antrag der bzw. des Gebührenschuldner*in werden 770 l- und 1.100 l-Behälter aus Kunststoff mit einer Zugvorrichtung zur Verfügung gestellt (§ 5 Abs. 2 Satz 9 Hausmüllentsorgungssatzung). Die Gebühr je 770 l- und 1.100 l-Behälter beträgt pro Zugvorrichtung 277,00 Euro.“
 
 1. **„In München werden nach der Hausmüllentsorgungsgebührensatzung auf Antrag der bzw. des Gebührenschuldner*in 770 l- und 1.100 l-Behälter aus Kunststoff mit einer Zugvorrichtung zur Verfügung gestellt (§ 5 Abs. 2 Satz 9 Hausmüllentsorgungssatzung).“**
-   770 l- und 1.100 l-Behälter aus Kunststoff · werden zur Verfügung gestellt · mit einer Zugvorrichtung. Scope `09162000`, modality empty (no must, may or must not in the words), condition „auf Antrag der bzw. des Gebührenschuldner*in“, kind `bin`, tag multi-hop (the rule behind it stands in another statute).
+   770 l- und 1.100 l-Behälter aus Kunststoff · werden zur Verfügung gestellt · mit einer Zugvorrichtung. Scope `09162000`, modality empty (no must, may or must not in the words), condition „auf Antrag der bzw. des Gebührenschuldner*in“, kind `bin`, tag multi-hop (the rule behind it stands in another statute). Tag *jurisdiction* with the matter `3 bins and standing places`: the statement says which bins are provided, and on whose request (Annex A).
 2. **„In München beträgt nach der Hausmüllentsorgungsgebührensatzung die Gebühr je 770 l- und 1.100 l-Behälter pro Zugvorrichtung 277,00 Euro.“**
-   Zugvorrichtung je 770 l- und 1.100 l-Behälter · Gebühr beträgt · 277,00 Euro pro Zugvorrichtung. Scope `09162000`, modality empty, kind `fee`. One statement for both sizes (G3).
+   Zugvorrichtung je 770 l- und 1.100 l-Behälter · Gebühr beträgt · 277,00 Euro pro Zugvorrichtung. Scope `09162000`, modality empty, kind `fee`. One statement for both sizes (G3). No *jurisdiction*: the fee for a bin is stopped at question 2 of Annex A.
 
-Derived: family regulatory for both; tags fact, exception for the first; rule, number for the second.
+Derived: family regulatory for both; tags fact, exception for the first; rule, number for the second. The size in the subject of the first does not make the tag *number* (4.10).
 
 ### 5.3 Munich 271 § 5a (2), packaging and the pilot areas (`u3c290690cb1f`)
 
@@ -504,7 +573,7 @@ The fee sentence of 5.2, once with the slips a first coding tends to make and on
 | Object | 770 l- und 1.100 l-Behälter 277,00 Euro | 277,00 Euro pro Zugvorrichtung | the answer: the amount with its unit (4.2) |
 | Modality | must | empty | no word of duty (4.4) |
 | Kind | `statute` | `fee` | what is said, not where it stands (4.8) |
-| Tags | multi-hop, jurisdiction | none | 4.10 |
+| Tags | multi-hop, jurisdiction | none | 4.10, Annex A |
 | Anchor | both sentences of the paragraph | the second sentence | 4.13 |
 
 ## 6. Checking a drafted statement
@@ -523,54 +592,61 @@ Every draft is read against its unit and gets one code.
 | **reject: adds or changes** | it resolves an abbreviation or an ambiguity, drops a hedge, widens or narrows the rule, or says more than the unit (G7, G8, G10) |
 | **missing** | a statement the unit holds and no draft has; the checker writes it |
 
-The second coder gives accept or reject with the reason, writes the kind (4.8), ticks the tags (4.10) and sets the flags (4.11). The second coder does not edit.
+The second coder gives accept or reject with the reason, writes the kind (4.8), ticks the tags (4.10) and sets the flags (4.11). For the tag *jurisdiction* the second coder writes the matter (Annex A). The second coder does not edit.
 
 ## 7. Questions
 
 ### 7.1 What a question carries
 
-| Field | Values |
-|---|---|
-| Wording | German; names its city or level; a citizen or a clerk could ask it; no word of any schema |
-| Required statements | the ids of the statements without which the answer cannot be derived, and no others |
-| Group (cluster) | the questions that need exactly the same statements; at most four, one per answer type (linkage decision, BE-16) |
-| Family | routing, regulatory lookup, temporal validity, cross-jurisdiction conflict, legal provisions, hazardous chains, campus |
-| Archetype | by the rule of 7.2, with the further ones that apply as secondary |
-| Complexity class | the number of required statements: 1, 2, 3 or more |
-| Answer type | set of names, yes or no with witness, count, value |
-| Answer | the canonical answer in the words of the statements; for yes or no also the witness |
-| Predicted answers | per required statement: the answer when that statement is missing, and when its value is changed |
-| Empty-eligible | yes only in the negation family (7.4) |
-| Structure- or text-answerable | 7.5 |
-| Bucket | development, held-out, canary; the mark "touches development or pilot" where one side of a cross-city question is such a unit |
-| Authoring method | repaired seed, template, drafted, manual |
+| Field                         | Values                                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Wording                       | German; names its city or level; a citizen or a clerk could ask it; no word of any schema                                     |
+| Required statements | the ids of the statements without which the answer cannot be derived, and no others. The test: take a statement away; if the same answer still follows from the other required statements, it is not required |
+| Group (cluster)               | the questions that need exactly the same statements; at most four, one per answer type (linkage decision, BE-16)              |
+| Family                        | routing, regulatory lookup, temporal validity, cross-jurisdiction conflict, legal provisions, hazardous chains, campus        |
+| Archetype | by the rule of 7.2: the first line that applies, with the others that apply kept as further archetypes |
+| Complexity class              | the number of required statements: 1, 2, 3 or more                                                                            |
+| Answer type                   | set of names, yes or no with witness, count, value                                                                            |
+| Answer | the canonical answer: the value of the slot as it stands, a set written with „;“, no article or preposition added; for yes or no also the witness (7.3) |
+| Predicted answers | per required statement: the answer when its value is changed, with the change named (which slot, and which value becomes what). The case that the statement is missing is filled by a program (7.6) |
+| Empty-eligible                | yes only in the negation family (7.4)                                                                                         |
+| Structure- or text-answerable | 7.5                                                                                                                           |
+| Bucket                        | development, held-out, canary; the mark "touches development or pilot" where one side of a cross-city question is such a unit |
+| Authoring method              | repaired seed, template, drafted, manual                                                                                      |
+
+**When two names count as one thing.** A question may count two names as one thing only if they are the same word, if a statement itself sets them equal, or if the table of equal names does (section 10). This holds for the link between two required statements, for a comparison of their values, and for the name the question itself uses. A statement sets two names equal where its unit does: the row „Coffee-to-go-Becher → Verpackungstonne (Gelbe Tonne)“ (student list, `u123304ed3c3c`) makes „Verpackungstonne“ and „Gelbe Tonne“ one bin. Two names that only look alike are two things until the table says otherwise.
 
 ### 7.2 The archetype rule
 
-Derived from the required statements, not judged (taxonomy decision, BE-14). Go down the list and take the first that applies; the others that apply are kept as secondary.
+Set by rule, not by judgement (taxonomy decision, BE-14), and for the most part by a program. Go down the list and take the first that applies; the others that apply are kept as further archetypes.
 
-| # | Archetype | Applies when |
-|---|---|---|
-| 1 | numeric threshold | the answer depends on comparing a number or date in the question with an amount, count, limit or date in a required statement |
-| 2 | cross-modality join | the required statements come from two or more kinds of source (running text, tables with categories, number tables, catalogue) |
-| 3 | aggregation, counting or negation | the answer type is a count, or a "no" that rests on absence |
-| 4 | cross-jurisdiction conflict and norm hierarchy | the required statements have two different scopes, or one carries a priority |
-| 5 | contextual or jurisdictional filter | a condition or exception of a required statement decides the answer; or the question asks for the rule of one place on a matter tagged *jurisdiction* |
-| 6 | multi-hop chain | two or more required statements linked through a shared item, place, code or reference |
-| 7 | single-hop lookup | one required statement and nothing above |
+| # | Archetype | Applies when | Set by |
+|---|---|---|---|
+| 1 | numeric threshold | the answer depends on comparing a number or date in the question with an amount, count, limit or date in a required statement | the coder's judgement |
+| 2 | cross-modality join | the required statements come from two or more kinds of source (running text, tables with categories, number tables, catalogue) | program |
+| 3 | aggregation, counting or negation | the answer type is a count, or a "no" that rests on absence; also an empty answer of the negation family (7.4) | the coder's judgement for the "no"; program for the rest |
+| 4 | cross-jurisdiction conflict and norm hierarchy | the required statements have two different scopes, or one of them carries a priority (only the statement that wins carries one, 4.7) | program |
+| 5 | contextual or jurisdictional filter | a required statement carries a condition or exception; or the required statements have one scope and one of them carries the tag *jurisdiction* | program |
+| 6 | multi-hop chain | two or more required statements linked through a shared item, place, code or reference | program |
+| 7 | single-hop lookup | one required statement and nothing above | program |
 
-A "no" whose witness gives a different value of the same property (a closed list of dates, a stated period, a stated colour) rests on an excluding statement, not on absence. It is not a negation question.
+The coders judge two things and no more: whether the question compares a number or a date with one in a required statement (line 1), and whether a "no" rests on absence (line 3). A program derives lines 2, 4, 5, 6 and 7 from the slots of the required statements.
+
+Lines 4 and 5 go by what the required statements carry, not by what the question seems to ask. A question lands in line 4 because one of its statements carries a priority, even where it asks nothing about precedence, and in line 5 because one carries a condition. The name of a class therefore says less than its test, and each class is reported by its test.
+
+A "no" whose witness gives a different value of the same property (a closed list of dates, a stated period, a stated colour) rests on an excluding statement, not on absence. It is not a negation question. The routes of a row of an A-to-Z list are such a closed list: a "no" for a route the row does not name rests on the row. „Gehören Waffen in Frankfurt in die Restabfalltonne?“ is a "no" with the row „Waffen → Polizeidienststelle“ (unit C2) as its witness. A route that comes from a bracket (G5) is not a closed list and cannot be the witness of a "no".
 
 ### 7.3 Answers and witnesses
 
 - A set of names and a value are never empty; a count is at least 1 (answer-form decision, BE-17).
-- Every yes or no has a witness: for "yes" the statement that governs, for "no" the statement that forbids or excludes. A bare yes or no does not exist in the catalogue.
+- The answer is the value of the slot as it stands. A set is written with „;“, and no article or preposition is added.
+- Every yes or no has a witness: for "yes" the statement that governs, for "no" the statement that forbids or excludes. A bare yes or no does not exist in the catalogue. The witness is the id of the statement; words in brackets behind the id are only a help for the reader. A question with two required statements names both ids.
 - A routing answer earns credit when it names at least one route of the answer and none outside it.
 - A value that earns no credit counts only as the answer given, not when it is named in an explanation or a negation. Matching is by whole word.
 
 ### 7.4 The negation family
 
-The only place where an empty answer, a count of 0 or a "no" without a forbidding statement is correct. A question belongs to it only if no statement of the sample answers it positively and none excludes it. It is marked empty-eligible.
+The only place where an empty answer, a count of 0 or a "no" without a forbidding statement is correct. A question belongs to it only if no statement of the sample answers it positively and none excludes it. It is marked empty-eligible. An empty answer of this family falls under line 3 of the archetype rule (7.2).
 
 ### 7.5 Structure- or text-answerable
 
@@ -583,18 +659,30 @@ The only place where an empty answer, a count of 0 or a "no" without a forbiddin
 
 For every question, from the required statements alone and without seeing the author's entries:
 
-1. **Archetype:** derive it by 7.2 and write it down.
+1. **Archetype:** the two judgements of 7.2: does the question compare a number or a date with one in a required statement, and does a "no" rest on absence. A program derives the rest.
 2. **Answer:** derive the answer and, for yes or no, the witness.
-3. **Predicted answers:** for each required statement, what the answer becomes without it and with its value changed.
+3. **Predicted answers:** for each required statement, what the answer becomes when its value is changed as the draft names it (which slot, and which value becomes what). Where the change removes the ground of a yes or a no, the prediction is "no answer can be derived". The case that a statement is missing is not written by the second coder: a program fills it, and the author notes where another statement of the key would then give a wrong answer.
 
-Plus one judgement: is the question clear, with one reading, and answerable from the required statements and nothing else. A question that fails is taken out and counts against the target of its group (BE-11).
+Plus one judgement: is the question clear, and answerable from the required statements and nothing else. A question is **not clear** when
+- a word of it reads two ways and the two readings give different answers, or
+- it needs two names to be one thing and nothing allowed by 7.1 says so, or
+- the answer needs something outside the required statements.
+
+An odd word that has only one reading is a correction of the wording, not "not clear". Where the answer follows without one of the listed statements (the test of 7.1), the second coder notes that too; the statement is then taken off the list.
+
+A question that fails is taken out and counts against the target of its group (BE-11).
 
 ## 8. Agreement and adjudication
 
-- **Calibration:** about 30 statements and 50 questions, spread over modality, scope and tier, coded by both. Both judge the same drafts at the same time, each without seeing the other's entries; the second coder gets them without kind, tags, flags and notes, and the questions without archetype, answer and predicted answers. Where the author changes the text of a draft, the second coder has coded the old text: such lines are listed apart and only the verdict on them is compared. The codebook is revised from the disagreements.
-- **Reported:** percent agreement and Krippendorff's alpha per slot with fixed values: accept or reject, the kind, each tag, each of the three flags, the tier, the archetype. Per kind of source. No single figure over all slots.
+- **Calibration:** about 30 statements and 50 questions, spread over modality, scope and tier, coded by both. Both judge the same drafts at the same time, each without seeing the other's entries; the second coder gets them without kind, tags, flags and notes, and the questions without archetype, answer and predicted answers. Where the author changes the text of a draft, the second coder has coded the old text: such lines are listed apart and only the verdict on them is compared. The codebook is revised from the disagreements. The calibration was coded from 16 to 18 December 2026 by draft 0.1 (42 statements and 50 questions from nine development units); this draft is the revision that followed.
+- **Reported:** percent agreement and Krippendorff's alpha per slot with fixed values: accept or reject, the kind, each tag, each of the three flags, the tier, and the two judgements behind the archetype (7.2). Per kind of source. No single figure over all slots.
+- **The tag *jurisdiction*:** the second coder writes the matter. Agreement is counted on ticked or not; the lines with two different matters are listed.
+- **Whether a question is clear** (7.6) is reported as a percentage with the list of the lines. The 0.80 target is not applied to it: it is not one of the coded slots of the annotation decision (BE-18).
+- **Predicted answers:** the second coder writes the prediction for a changed value only. The case that a statement is missing is filled by a program (7.6).
+- **Planted lines:** the second coder's sheet of the key holds about 15 statements with a planted fault, taken from units outside the sample. The second coder is told that some lines are planted, not which. They are taken out before the agreement figures are counted and are reported on their own: how many of them were rejected.
 - **Kind:** agreement is counted on the kind. A case where the second coder's kind is the author's second kind is listed apart, as a disagreement about the order of the tests and not about the statement.
 - **0.80 is the target, not a gate.** A slot below it gets its definition revised and the calibration set coded again. No item is dropped for disagreement.
+- **The tag *jurisdiction* in the calibration:** its definition was revised twice. After the first revision both coders coded the calibration lines again. After the second, which is Annex A as it stands, they did not; the tag is measured again in the second coder's check of the key.
 - **Every disagreement** is decided by the author and logged with item, slot, both codings, the decision and the reason. Statements from law and statutes (classes A and B) are checked once more against the provision they cite.
 
 ## 9. Decided by the author on 14 December 2026
@@ -637,10 +725,203 @@ The author coded one development unit as a trial before the hand coding began. F
 - **The notice counts** (section 3): a sentence on how a fee is charged is also inside when it says by which notice the fee debtor is charged. The ruling of 15 December had left this case open.
 - **The calibration is coded in parallel** (section 8): both coders judge the same drafts at the same time. For the answer key itself the second coder gets the statements after the author's check.
 
+### Decided on 19 and 20 December 2026, after the calibration
+
+The author and the second coder coded the calibration set from 16 to 18 December 2026: 42 drafted statements and 50 drafted questions from nine development units. A program compared the two codings, and the author decided the points below from the differences. Version 0.2 holds them.
+
+- **The tag *jurisdiction*** (4.10, Annex A). Each of the ten matters has a definition, the tag is ticked by a check in three questions, and the cell holds the matter. Standing places and transport routes belong to "bins"; a fee counts only under bulky waste and recycling centres.
+  - **How the tag was measured.** In the first round the two coders agreed on 35 of 38 lines (Krippendorff's alpha 0.63); the author's column then held the ticks of the drafts as accepted in the check. Both coders ticked the column a second time, from a first version of the annex (19 December 2026): 22 of 38 lines the same (alpha 0.16).
+  - **What followed.** The annex was rewritten on 20 December 2026 as the check in fixed order of Annex A. It was not coded a third time, so this version has no agreement figure of its own; the tag is measured again in the second coder's check of the key. The annotation decision (BE-18) asks for the calibration lines to be coded again after a revision. That step was left out here and is recorded as a deviation.
+- **Two names as one thing** (7.1, G9). Only the same word, a statement, or the table of equal names makes two names one thing. „Biotonne“ and „Biomülltonne“ are the first pair of that table. A thing taken up from the sentence before keeps the unit's noun, with the earlier name in brackets.
+- **Code rows** (section 3, Annex B). A row of the federal code list is inside by its group alone: the groups of the federal screen of 8 December 2026 with the group of explosives (16 04) added, and chapters 17 and 20. Against the sizing of 7 December 2026 two rows more are inside (16 04 01*, 16 04 03*); no unit of the sample changes.
+- **Campus routes** (4.8). `campus-place` only where the row gives a spot on the campus; a campus route to a bin or stream alone is `route-stream`.
+- **Fees** (4.2, 4.8, 4.9). `fee` also covers a fee without an amount: that it is charged, and how the amount is worked out. A new kind `fee-charging`, tested before `fee`, takes the sentences on how a fee is charged, which were `other` in version 0.1. The cut of a fee without an amount is written down.
+- **A set of routes with a bin and a place** (4.8). `route-stream` with the second kind `route-place`; one table classes every named target once, and a program sets the two kinds from it.
+- **A limit with a comparison word goes into the condition** (4.5), with four cases that stay where they stand.
+- **Brackets** (G5). A bracket that says where an item goes instead gives a route of its own beside the ban; a bracket with a verb and a word of duty is a statement of its own; a bracket that takes something out is an exception.
+- **Several verbs in one sentence** (G2). States listed with „sein“ are one statement; another verb with an object, addressee, deadline or condition of its own is a second one; verbs joined by „oder“ under one ban are one.
+- **What a statute applies to** (section 3, 4.8). A sentence in which the statute itself names what it covers or leaves out is inside, kind `statute`.
+- **Cue words of the modality** (4.4). A noun of duty that the sentence asserts is a must; „kann nicht“ is a must not only for a person or a party.
+- **What the tag *number* counts** (4.10).
+- **The archetype mostly by program** (7.2, 7.6, 4.7). The coders judge two things; lines 4 and 5 go by what the required statements carry; only the statement that wins carries a priority.
+- **Required statements and predicted answers** (7.1, 7.6). The take-away test; the change is named; the "missing" case is filled by a program.
+- **What goes into a bin is a route** (4.2, 4.4, 4.8), with its modality, not a duty.
+- **The routes of a list row are a closed list** (7.2).
+- **A test for "clear"** (7.6, section 8).
+- **Facts about a place, a bin or a service for households are inside** (section 3). This also settles the point left open on 15 December 2026, that a row of an A-to-Z list is inside as it stands.
+- **Seven smaller points:** the witness is the id (7.3); the answer is the value as it stands (7.1, 7.3); one unit names its statute the same way throughout (G9); a value that looks wrong is kept with a note (G10); `other` goes to the family regulatory (4.9); what the city's own sacks cost is a fee and inside (section 3, 4.2); and where no example outside the sample exists, the text says so.
+- **No second practice set.** About 15 statements with a planted fault go into the second coder's sheet of the key (section 8).
+
+**What the calibration could not test,** and what therefore rests on the second coder's check of the key: the verdict (no wrong draft was in the set, and the second coder accepted all 42 statements), dated statements, the flags *interpreted* and *ambiguous*, the kinds `waste-code`, `definition` and `campus-place`, and any line from Munich or Berlin.
+
+**Changed in the worked units:** the first statement of 5.2 and both statements of 5.1 get the tag *jurisdiction*.
+
+**Worded with version 0.2, not decided point by point:**
+- `fee-charging` is described as what a sentence says of a fee "other than its amount and how the amount comes about" (4.8), so that "a fee is charged" and "how it is worked out" stay with `fee`.
+- For the tag *rule* nothing changed: it follows from a filled modality or the kind `fee`. A `fee-charging` statement without a word of duty therefore gets the tag *fact*.
+- The heading of a chapter that holds a listed group (for example chapter 16) is read as "heads an inside row" and is inside (Annex B), as in version 0.1.
+- Line 5 of the archetype rule is worded as "the required statements have one scope and one of them carries the tag *jurisdiction*" (7.2).
+- The coder still writes the kind of a route; the table of targets and its program make the classing of the targets uniform afterwards (4.8).
+- The duty of someone who delivers waste to a recycling centre (5.1) goes on to question 3 of Annex A and is ticked under matter 6. Question 2 stops the duties owed to the city about a property (to report a change, to give information, to let staff in).
+
+### Decided on 21 December 2026
+
+- **The drafting model** (section 1). Claude Opus 5.5 at thinking depth high drafts the statements, in place of Claude Sonnet 5.5, after a trial on 13 units that are in no cell of the run. It is of the same model family, which no run agent uses. The model accepts no set temperature. Fixed instead are the model, the thinking depth and the instruction with its hash; every reply is stored as it came back (`benchmark/drafting/`).
+
 ## 10. Not in this version
 
 - The rules for the audits of run output (matcher, supportedness, fixtures, traces), due before 29 December. Among them: how a statement counts whose object is a set of routes of which a graph holds only some (raised on 15 December 2026; for a question the rule exists, 7.3).
 - The coding of the preservation sample.
 - The question templates per archetype and answer type; they are written once statements exist.
-- The table of equal names (equivalence table) and the field names of the record format.
+- The table of equal names (equivalence table), the table of targets (which named target is a bin or stream and which a place, service or organisation; 4.8), and the field names of the record format.
+- The statements with a planted fault for the second coder's sheet, and their list (section 8).
+- The family of a question that sets a city against the campus: the conflict family is defined for two cities.
 - The scope code of the canary town.
+
+## Annex A. The ten matters of the tag *jurisdiction*
+
+Belongs to 4.10. The tag marks a statement on a matter that Frankfurt, Munich and Berlin each rule for themselves. A question on it has to pick the right city, and two cities can be set side by side.
+
+### A.1 The check: three questions, in this order
+
+Stop at the first answer that says "no tick".
+
+**Question 1. Is the scope Frankfurt, Munich or Berlin?**
+- No (federal law, the campus, the catalogue): **no tick.**
+
+**Question 2. Is the statement one of these five? Then no tick.** Look first at the kind of the statement (4.8).
+
+| The statement … | How to tell | It still goes on to question 3 when … |
+|---|---|---|
+| **sorts waste:** it says where an item or a kind of waste goes, may go or must not go | its kind is `route-stream`, `route-place` or `route-conditional` | the waste it sorts is a whole class, named by a word of matter 4, 5 or 10. One item (a toaster, batteries, paint) is never a class |
+| **is about a fee:** what a bin, a sack, an emptying or an extra costs; that a fee is charged; how a fee is set, worked out or falls due | its kind is `fee` or `fee-charging` | it says who owes the fee (matter 7), or the fee is for a delivery to a recycling centre or for a bulky waste pick-up (matters 6 and 10) |
+| **describes one place:** the address, opening hours or position of one named place or container site, or what that one place takes | it names the place | never |
+| **times the collection:** when or how often bins are emptied | | never |
+| **enforces or administers:** a fine, an order in a single case, a duty to report a change, to give the city information or to let staff onto the property, data protection | | the duty binds someone who delivers waste to a recycling centre (matter 6: what the deliverer must do) |
+
+**Question 3. Which line of A.2 does the statement answer?**
+- **None: no tick.** That the sentence mentions a bin or a recycling centre is not enough. It has to say one of the things listed there.
+- **One:** tick, and write the matter into the cell.
+- **Two:** the class of the waste the statement is about wins (matter 4, 5 or 10), not the place or the service the waste is sent to. Otherwise take the one that comes first in the list.
+
+**What never decides:**
+- the source (statute, operator's page, list);
+- whether the sentence has a must, a may or a must not;
+- whether the sentence names the thing in its own words. A statement counts by the thing it is about. The title of its section does not make a tick, but it tells what that thing is: in a section on the standing places of bins, a sentence on doors is about the way the bins take.
+
+### A.2 The ten matters
+
+The cell holds the number and the name: `1 compulsory connection`, `2 release from compulsory connection`, `3 bins and standing places`, `4 electrical waste`, `5 hazardous waste`, `6 recycling centres`, `7 fee debtors`, `8 entry into force`, `9 disruptions`, `10 bulky waste`.
+
+#### 1. Compulsory connection
+- **Ticked when the statement says:** who must connect a property to the city's waste collection; who must hand their waste over to the city; for which properties or which waste that holds; that a right to be connected stands against the duty; that one service must be used (Munich: bulky waste).
+- **Not:** a duty to sort waste.
+- **Ticked:** „… ist eine öffentliche Einrichtung der Stadt mit Anschluss- und Benutzungszwang.“ (Munich 271 § 1, `u5b7126c880fa`). Also „… ist eine öffentliche Einrichtung der Stadt mit Benutzungszwang.“ (Munich 277 § 1, `u743811b696f7`).
+- **Not ticked:** „Die Pflichtigen im Sinne des § 3 Abs. 1 haben einen Wechsel in der Person der Anschlusspflichtigen unverzüglich der Stadt (…) schriftlich anzuzeigen.“ (Munich 271 § 9, `ubfc92ccd2094`): a duty to report, stopped at question 2.
+
+#### 2. Release from compulsory connection
+In the list of 7 December this matter is called "exemptions". It means this one release and no other exception.
+- **Ticked when the statement says:** when the duty to connect or to use does not hold or is lifted: by itself, on request (own composting, own disposal plant), or for a time while a property is not used; how to apply and by when; that the release can be withdrawn.
+- **Not:** an exception to a fee or to any other rule. That belongs in the exception slot of the statement it limits. Waste the city shuts out of its service.
+- **Example:** none outside the sample. Every section on this matter is in the sample.
+
+#### 3. Bins, their standing places and transport routes
+- **Ticked when the statement says:**
+  - which bins and sacks the city allows or provides: kinds, sizes, what they look like, allowed weight;
+  - how much bin volume a property must have (also where it is given per week), and who sets kind, size and number;
+  - who provides and owns the bins; who may and who may not order, change or share them;
+  - how a bin is to be treated: lid closed, no pressing, damage and who pays for it, access for the residents;
+  - any requirement on the place where bins stand or on their way to the vehicle: surface, width, light, doors and gates, height, steps, slope, putting the bins out. It counts whether or not the sentence itself names the bin.
+- **Not** (all stopped at question 2): what goes into which bin; what a bin costs; when it is emptied. A sentence that sends extra waste into sacks is a route by its kind and gets no tick; a sentence that says which sacks the city provides is a fact of the sacks and gets it.
+- **Ticked:** „Auf Antrag der bzw. des Gebührenschuldner*in werden 770 l- und 1.100 l-Behälter aus Kunststoff mit einer Zugvorrichtung zur Verfügung gestellt …“ (Munich 272 § 3 (16), `u21c9bc8560f5`): which bins are provided, and on whose request.
+- **Not ticked:** „Die Gebühr je 770 l- und 1.100 l-Behälter beträgt pro Zugvorrichtung 277,00 Euro.“ (same unit): a fee. Also „Mehrmals wöchentlich wird abgefahren, wenn aus räumlichen Gründen in einem Grundstück nicht genügend Müllbehälter … aufgestellt werden können …“ (Munich 271 § 7, `ua4a9eb2a9772`): how often is collected.
+
+#### 4. Electrical waste
+- **The class, by these words:** „Elektro- und Elektronik(alt)geräte“, „Elektroaltgeräte“, „Elektrogeräte“, „Altgeräte“, „Elektroschrott“, „Elektrogroßgeräte“, „Elektrokleingeräte“.
+- **Ticked when the statement is about the class and says:** that it is kept apart from other waste or must not go into the bins; where it is handed in or how it is picked up; up to what amount; which appliances are refused; what counts as such an appliance in the city.
+- **Not:** one appliance. Batteries. A sentence that only says which statute rules the class.
+- **Not ticked:** „Auto-Rennbahn → Fachhandel / Hersteller; Mobile Elektrokleingeräte-Sammlung; Wertstoffinsel; …“ (student list, `u0a06de0db540`): one item. Also „Diese Satzung regelt auch die Entsorgung von Elektro- und Elektronik-Altgeräten aus Privathaushalten …“ (Munich 277 § 1, `u743811b696f7`).
+- **Ticked example:** none outside the sample.
+
+#### 5. Hazardous waste
+- **The class, by these words:** „gefährliche Abfälle“, „Schadstoffe“, „Schadstoff-Kleinmengen“, „Problemmüll“, „Problemabfälle“, „Sonderabfall“.
+- **Ticked when the statement is about the class and says:** what counts as it in the city; that it is kept apart or must not go into the bins; where it is handed in; up to what amount; on what terms it is taken.
+- **Not:** one item (paint, batteries, chemicals), even where it goes to a collection for hazardous waste. A waste code with a star (federal law).
+- **Next to the tag *hazardous*:** that tag marks the item as hazardous. This one needs the class to be what the statement is about. A row can carry *hazardous* and not *jurisdiction*.
+- **Ticked:** „Problemabfälle im Sinne dieser Satzung sind getrennt erfasste, schadstoffhaltige Abfälle aus Haushalten und haushaltsüblichen Kleinmengen (25 kg/Tag bzw. 500 kg/Jahr) …“ (Munich 277 § 2, `ue94f3e7f47d5`).
+- **Not ticked:** „Chemikalien → Wertstoffhof Nord;Wertstoffhof West;Schadstoffsammlung“ (student list, `u123304ed3c3c`): one item; *hazardous* is ticked.
+
+#### 6. Recycling centres
+- **The places:** points where the holder brings waste: „Wertstoffhof“, „Recyclinghof“, „Recyclingzentrum“, „Annahmestelle“, „Sammelstelle“, „Kleinmüllplatz“, „Abfallentsorgungsanlage“, „Abfallbehandlungsanlage“.
+- **Ticked when the statement says, for the city's centres as such:** which such points the city runs and for which waste; who may deliver; what is taken or refused; how much per delivery or day; what the deliverer must do and what is forbidden on the site; what a delivery costs or that it is free.
+- **Not** (stopped at question 2): an item sent to a centre; the address, the opening hours or the list of what one named centre takes. Container sites in the street.
+- **Ticked:** „Die Stadt kann für die Benutzung der Annahmestellen eine Benutzungsordnung erlassen …“ (Munich 277 § 12, `u73340a7c3c9d`).
+- **Not ticked:** „WSH,Lindberghstraße 8a“ (Munich list of recycling centres, `ub816d289abfd`): the address of one point.
+
+#### 7. Fee debtors
+- **Ticked when the statement says:** who owes a waste fee: for the bins (owner, holder of a building right, user), for a single service (the buyer of sacks, the deliverer, the applicant); that several owe together; who owes after a change of owner; that the fee rests on the property.
+- **Not** (stopped at question 2): when the fee debt arises, changes, ends or falls due; how a fee is set or worked out; its amount.
+- **Ticked:** „Die bzw. der Beauftragte als Gebührenschuldner*in hat die in Abs. 5 für Container vorgesehenen Gebühren zu entrichten.“ (Munich 272 § 3 (10), `u8d16710af983`).
+- **Not ticked:** „In den Fällen des § 3 Abs. 13 entsteht die Gebührenschuld …“ (Munich 272 § 4, `ue8a66eee80d3`): when the debt arises.
+
+#### 8. Entry into force
+- **Ticked when the statement says:** on which day a city statute, or a change of it, enters into force; which earlier statute goes out of force with it; what stays untouched at the change.
+- **Not:** the day a statute was passed, signed, published or last changed (the opening formula). A date from which one rule or one fee holds: that is the validity of that statement.
+- **Example:** none outside the sample. Every such section of a city statute is in the sample.
+
+#### 9. Disruptions
+- **Ticked when the statement says:** what holds when the city's collection or a facility is interrupted, restricted or late for a time (strike, force majeure, breakdown, works): whether the missed service is made up; whether a lower fee or damages can be claimed; what the holder does with waste already put out; whether a facility must still accept waste.
+- **Not:** anything on the holder's side: a bin left unemptied because it was wrongly filled or not reachable, or a bin that is too small for once.
+- **Example:** none outside the sample.
+
+#### 10. Bulky waste
+- **The class, by these words:** „Sperrmüll“, „Hausratsperrmüll“.
+- **Ticked when the statement is about the class and says:** what counts as it or who decides that; how it is collected (on call, on fixed rounds, brought by the holder); how to order and to cancel; how, where and when to put it out; up to what amount; what is taken along or refused; what the pick-up costs or that it is free.
+- **Not:** one item sent to „Sperrmüll“.
+- **Ticked:** „Für die Benutzung des städtischen Hausratsperrmüll-Abfuhrdienstes … sind Gebühren nach Maßgabe dieser Satzung zu entrichten.“ (Munich 278 § 1, `ue42cb42a2667`).
+- **Not ticked:** „Auto-Dachbox → Kofferraumservice;Sperrmüll;Wertstoffhof Nord“ (student list, `u0a06de0db540`): one item.
+
+### A.3 Where the three cities rule each matter
+
+A help for finding the other city's rule; it does not decide the tick. "also" marks further places. Munich's statutes go by their numbers, as elsewhere in the codebook.
+
+| Matter | Frankfurt | Munich | Berlin |
+|---|---|---|---|
+| 1 Compulsory connection | Abfallsatzung § 5 | 271 § 3; 277 § 4; also 271 § 1, 277 § 1 | Abfallwirtschaftssatzung § 4 |
+| 2 Release from compulsory connection | Abfallsatzung § 6 | 271 § 11; also 271 § 3 (4). 270 § 3 says „Ausnahmen“ in its title but lists excluded waste, which is not this matter | Abfallwirtschaftssatzung § 5 |
+| 3 Bins and standing places | Abfallsatzung §§ 8, 9, 10; also the operator's pages on each bin | 271 §§ 5, 6 | Abfallwirtschaftssatzung §§ 6, 7, 8, 9 |
+| 4 Electrical waste | Abfallsatzung § 13 | 277 § 8 | Abfallwirtschaftssatzung § 23 |
+| 5 Hazardous waste | Abfallsatzung § 14; also § 9 (4) | 277 § 5; also 277 § 2 (3) | Abfallwirtschaftssatzung § 22 |
+| 6 Recycling centres | Abfallsatzung §§ 15, 16; Abfallgebührensatzung § 6 | 277 §§ 3, 6; also 277 § 4 (2) and (3), § 12, 278 § 3 (2) | Abfallwirtschaftssatzung §§ 24, 26; Abfallgebührensatzung §§ 8, 9 |
+| 7 Fee debtors | Abfallgebührensatzung § 3 | 272 § 2; 276 § 2; 278 § 2 | Abfallgebührensatzung § 10 |
+| 8 Entry into force | Abfallsatzung § 25; Abfallgebührensatzung § 10 | 270 § 10; 271 § 14; 272 § 6; 276 § 6; 277 § 14; 278 § 6 | Abfallwirtschaftssatzung § 31; Abfallgebührensatzung § 19 |
+| 9 Disruptions | Abfallsatzung § 19; Abfallgebührensatzung § 9; also Abfallsatzung § 16 (2) | 270 § 4 | Abfallwirtschaftssatzung § 14; Abfallgebührensatzung § 15 |
+| 10 Bulky waste | Abfallsatzung § 12 | 277 § 7; 278 § 3; also 277 § 2 (1), 278 § 1 | Abfallwirtschaftssatzung § 20 |
+
+## Annex B. The groups of the federal waste-code list that are inside
+
+Belongs to section 3. A row of the federal code list (the annex of the AVV) is inside when its group, the first four digits of the code, is in this table, or when its chapter is 17 or 20. Nothing else is looked up.
+
+| Group or chapter | What it holds, in short |
+|---|---|
+| 08 01 | paints and varnish |
+| 08 03 | inks and toner |
+| 09 01 | photo chemicals |
+| 12 01 | metal shavings (shaping of metals and plastics) |
+| 13 02 | engine and gear oils |
+| 13 07 | fuels |
+| 14 06 | solvents |
+| 15 01 | packaging |
+| 15 02 | absorbents and wipes |
+| 16 02 | equipment |
+| 16 04 | explosives (fireworks, ammunition) |
+| 16 05 | lab chemicals and gas cylinders |
+| 16 06 | batteries |
+| 18 01 | health care |
+| chapter 17 | construction and demolition |
+| chapter 20 | municipal waste |
+
+- The second column is a short label, not the heading of the code list. A statement uses the unit's own words (G7).
+- **Heading rows.** A heading row is inside when it heads an inside row: the heading of a listed group, the headings of chapters 17 and 20 and of their groups, and the heading of a chapter that holds a listed group (for example chapter 16).
+- **Where the list comes from.** It is the list by which the units of the code list were taken into the sample (federal screen of 8 December 2026). The group 16 04 was added on 20 December 2026.
+- **Examples.** Outside: the six wood preservatives 03 02 01* to 03 02 99 and their heading 03 02 (unit C3), because 03 02 is not on the list. No inside row can be shown: every unit that holds a row of a listed group is in the sample.
