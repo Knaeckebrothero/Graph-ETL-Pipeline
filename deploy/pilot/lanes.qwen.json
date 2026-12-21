@@ -1,0 +1,39 @@
+{
+ "about": "The passes of Thesis B's cells on Qwen3.8-27B, on the bundle of cells.qwen.json, in the order of its GPT-6.2 Sol cells in lanes.main-2.json: replications 1 and 2 together (8 cells at a time), then replication 3. One lane. It runs beside the lanes of the other bundles. Thesis B's job file is read from its checkout.",
+ "cells_file": "cells.qwen.json",
+ "stop_on_error": true,
+ "lanes": {
+  "qwen": [
+   [
+    {
+     "label": "tb-a2-r12",
+     "units": "main",
+     "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a2.json",
+     "cells": [
+      "pilot-tb-a2-s1-pg-r1",
+      "pilot-tb-a2-s2-pg-r1",
+      "pilot-tb-a2-s3-pg-r1",
+      "pilot-tb-a2-s4-pg-r1",
+      "pilot-tb-a2-s1-pg-r2",
+      "pilot-tb-a2-s2-pg-r2",
+      "pilot-tb-a2-s3-pg-r2",
+      "pilot-tb-a2-s4-pg-r2"
+     ]
+    }
+   ],
+   [
+    {
+     "label": "tb-a2-r3",
+     "units": "main",
+     "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a2.json",
+     "cells": [
+      "pilot-tb-a2-s1-pg-r3",
+      "pilot-tb-a2-s2-pg-r3",
+      "pilot-tb-a2-s3-pg-r3",
+      "pilot-tb-a2-s4-pg-r3"
+     ]
+    }
+   ]
+  ]
+ }
+}

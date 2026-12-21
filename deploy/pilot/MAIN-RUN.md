@@ -21,7 +21,7 @@ The cells that count are in [`cells.main.json`](cells.main.json): 76, one graph 
 - **Thesis B's cells** come from its `cells-thesis-b.draft.json` (branch `thesis-b/f3-spec`): the configurations, schemas and modes are its own; the ids and ports were set here. Its job files are read from its checkout (`validator_checkout`).
 - **Ports** of the cells' tool wrappers: 28201 to 28254 (A0), 28301 to 28354 (Gemma), 28401 to 28464 (Thesis B), one per cell, as in the file.
 - **Not in this file:** the cells of the second anchor, GLM-5.3-Flash. They have a bundle of their own ("The bundle of the second anchor" below).
-- **Not in the file yet:** Thesis B's Qwen cells. The model runs on hardware that Gemma occupies, so they are added when that lane has ended. A change of the cells file makes the tool start again, so it is only made while no pass is running.
+- **Not in this file either:** Thesis B's cells on Qwen3.8-27B. They have a bundle of their own as well ("The bundle of Thesis B's Qwen cells" below).
 - **The file is marked `"protected": true`.** `reset.sh`, `stop.sh --delete-data` and `smoke.sh` act on every cell of a file; for a protected file they refuse, unless `PILOT_ALLOW_PROTECTED=1` is set.
 
 **The test cells** (`cells.json`, 29): the nine of the pilot, the sixteen of the load test of 8 December and four more on the property graph. Nothing in them counts. The bundle serves one cells file at a time, so a test pass and a pass that counts never run side by side.
@@ -67,6 +67,35 @@ grep " $(id -u):" /proc/key-users                                               
 The variable is needed at every start of this bundle, and for any further bundle beside these two (count two containers per cell and one for the tool). After the start of 17 December 159 keys were in use.
 
 **Do not use `stop.sh --delete-data` on the server with a script from before 17 December 2026,** also not for test cells: it called `podman-compose down -v`, which deletes every volume of the project `pilot`, the graphs of the cells that count included. Since then it deletes the volumes of the chosen cells file only.
+
+## The bundle of Thesis B's Qwen cells
+
+Qwen3.8-27B is Thesis B's configuration A2. It is served on the station after the second anchor, from the published files, with the model's own window of 262,144 tokens. Its 12 cells are in [`cells.qwen.json`](cells.qwen.json): four schemas, property graph, three replications, in the order of Thesis B's GPT-6.2 Sol cells in `cells.main.json`. The file names a bundle (`"bundle": "qwen"`), a third one beside the two above.
+
+| | The bundle `qwen` |
+|---|---|
+| Cells file | `cells.qwen.json`; test cells: `cells.qwen-test.json` (four, property graph) |
+| Containers, network | `qwen-pilot-...`, `qwen-pilot-net`; 25 containers for the 12 cells |
+| The tool's port, the wrappers' ports | 28280, 28701 to 28724 (test cells 28731 to 28734) |
+| Generated files, keys, records, passes | `run-qwen/` |
+| Plan | [`lanes.qwen.json`](lanes.qwen.json): replications 1 and 2 together (8 cells), then replication 3 (4), as for the GPT-6.2 Sol cells; test pass: [`lanes.qwen-test.json`](lanes.qwen-test.json) |
+| Job file | Thesis B's `construction-a2.json`, read from its checkout: `construction.json` with the model and the reasoning level changed (`xhigh`, the highest level this model has) |
+
+- **Why not in `cells.main.json`:** as for the second anchor. On 21 December 2026 three MiniMax cells have a unit under way since that lane was stopped.
+- **The model's row in SRW** carries the name the job file sends, `Qwen3.8-27B`, and the window the model is served with. SRW compacts a conversation at 80 % of it, here 209,715 tokens.
+- **Everything else as for the bundle `glm`:** a checkout of its own on the server, `srw.env` and `setup/project.json` of the first bundle in `run-qwen/`, the connectors of its cells, and a start without keyrings (above).
+
+```bash
+export PILOT_CELLS=cells.qwen-test.json PILOT_BIND=10.42.0.1 PILOT_HOST=10.42.0.1
+mkdir -p deploy/pilot/run-qwen && printf '[containers]\nkeyring = false\n' > deploy/pilot/run-qwen/containers.no-keyring.conf
+export CONTAINERS_CONF_OVERRIDE=$PWD/deploy/pilot/run-qwen/containers.no-keyring.conf
+deploy/pilot/smoke.sh                                                     # the test cells, then empty again
+python3 experiments/harness/lane/lanes.py deploy/pilot/lanes.qwen-test.json qwen --tag <date>
+# then the cells that count
+export PILOT_CELLS=cells.qwen.json
+deploy/pilot/start.sh
+python3 experiments/harness/lane/lanes.py deploy/pilot/lanes.qwen.json qwen      # as the service lane-qwen, like the others
+```
 
 ## The units and their order
 

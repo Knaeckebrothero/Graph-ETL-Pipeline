@@ -1,0 +1,22 @@
+{
+ "about": "The test pass of Thesis B's cells on Qwen3.8-27B before the first pass that counts: five development units in each of the four test cells of cells.qwen-test.json. Nothing in it counts. Run it with --tag.",
+ "cells_file": "cells.qwen-test.json",
+ "stop_on_error": true,
+ "lanes": {
+  "qwen": [
+   [
+    {
+     "label": "tb-a2-check",
+     "units": "dev5",
+     "job": "../Graph-ETL-Pipeline-thesis-b/experiments/thesis-b/job/construction-a2.json",
+     "cells": [
+      "pilot-tb-a2test-s1-pg",
+      "pilot-tb-a2test-s2-pg",
+      "pilot-tb-a2test-s3-pg",
+      "pilot-tb-a2test-s4-pg"
+     ]
+    }
+   ]
+  ]
+ }
+}

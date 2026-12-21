@@ -1,0 +1,23 @@
+{
+  "bundle": "qwen",
+  "neo4j_image": "docker.io/library/neo4j:5.26.21-community",
+  "python_image": "docker.io/library/python:3.12-slim",
+  "neo4j_heap": "1G",
+  "neo4j_pagecache": "512M",
+  "fuseki_image": "localhost/fuseki:6.2.0",
+  "fuseki_context": "../local/fuseki",
+  "jena_version": "6.2.0",
+  "fuseki_heap": "1g",
+  "validator_checkout": "../Graph-ETL-Pipeline-thesis-b",
+  "checker": "validator.checker:checker",
+  "warn_deleted": 25,
+  "bind": "0.0.0.0",
+  "tool_port": 28280,
+  "about": "Test cells of the Qwen bundle: nothing in them counts. One per schema on the property graph, for the test pass before the first pass that counts (lanes.qwen-test.json).",
+  "cells": [
+    {"id": "pilot-tb-a2test-s1-pg", "arm": "pg", "realisation": "S1-raw-triples/pg", "replication": 1, "mcp_port": 28731, "enabled": true},
+    {"id": "pilot-tb-a2test-s2-pg", "arm": "pg", "realisation": "S2-induced/pg", "replication": 1, "mcp_port": 28732, "enabled": true},
+    {"id": "pilot-tb-a2test-s3-pg", "arm": "pg", "realisation": "S3-flat/pg", "replication": 1, "mcp_port": 28733, "enabled": true},
+    {"id": "pilot-tb-a2test-s4-pg", "arm": "pg", "realisation": "S4-curated/pg", "replication": 1, "mcp_port": 28734, "enabled": true}
+  ]
+}

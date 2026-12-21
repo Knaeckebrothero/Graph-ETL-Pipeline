@@ -85,6 +85,42 @@ def test_the_cells_of_glm_are_those_of_the_other_anchor(monkeypatch):
     assert differ == {"bundle", "tool_port", "about", "cells"}
 
 
+@pytest.mark.parametrize("qwen", ["cells.qwen.json", "cells.qwen-test.json"])
+@pytest.mark.parametrize("other", ["cells.main.json", "cells.json", "cells.glm.json", "cells.glm-test.json"])
+def test_a_third_bundle_shares_nothing_with_the_two_others(monkeypatch, qwen, other):
+    one, two = bundle(monkeypatch, qwen), bundle(monkeypatch, other)
+    for what in ("containers", "volumes", "ports"):
+        assert one[what] and not one[what] & two[what], what
+    assert one["run"] != two["run"] and one["project"] != two["project"] and one["network"] != two["network"]
+    assert one["run"].name == "run-qwen" and "fuseki" not in one["text"]         # property graph only
+
+
+def test_each_of_three_bundles_finds_its_own_containers_only(monkeypatch):
+    files = ("cells.qwen.json", "cells.glm.json", "cells.main.json")
+    made = {name: bundle(monkeypatch, name) for name in files}
+
+    class Listed:
+        stdout = "\n".join(set().union(*(one["containers"] for one in made.values())))
+
+    monkeypatch.setattr(pilot, "engine", lambda *args, **more: Listed)
+    for name in files:
+        bundle(monkeypatch, name)
+        assert set(pilot.existing_containers()) == made[name]["containers"]
+    assert len(made["cells.qwen.json"]["containers"]) == 25                      # a store and a wrapper per cell, and the tool
+
+
+def test_the_cells_on_qwen_are_those_of_thesis_bs_other_model():
+    def cells(cells_file, prefix):
+        return [(cell["id"].removeprefix(prefix), cell["arm"], cell["realisation"], cell["replication"], cell.get("mode"))
+                for cell in json.loads((HERE / cells_file).read_text(encoding="utf-8"))["cells"] if cell["id"].startswith(prefix)]
+    assert cells("cells.qwen.json", "pilot-tb-a2-") == cells("cells.main.json", "pilot-tb-a1-") and len(cells("cells.qwen.json", "pilot-")) == 12
+    qwen, main = (json.loads((HERE / name).read_text(encoding="utf-8")) for name in ("cells.qwen.json", "cells.main.json"))
+    differ = {key for key in set(qwen) | set(main) if qwen.get(key) != main.get(key)}
+    assert differ == {"bundle", "tool_port", "about", "cells"}
+    test = json.loads((HERE / "cells.qwen-test.json").read_text(encoding="utf-8"))
+    assert qwen["protected"] is True and "protected" not in test and test["bundle"] == qwen["bundle"] == "qwen"
+
+
 def test_deleting_the_data_deletes_the_volumes_of_this_cells_file_only(monkeypatch, tmp_path):
     ours = bundle(monkeypatch, "cells.glm-test.json")
     (tmp_path / "run-glm" / "records").mkdir(parents=True)

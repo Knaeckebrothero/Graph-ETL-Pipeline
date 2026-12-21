@@ -47,6 +47,22 @@ def test_the_glm_plan_goes_replication_by_replication():
     assert check["units"] == "dev5" and not set(check["cells"]) & set(counted)
 
 
+def test_the_qwen_plan_goes_as_the_plan_of_thesis_bs_other_model():
+    plan = lanes.load_plan(PILOT / "lanes.qwen.json", foreign_jobs=False)
+    counted = [cell["id"] for cell in json.loads((PILOT / "cells.qwen.json").read_text(encoding="utf-8"))["cells"]]
+    assert cells_of(plan) == counted and len(counted) == 12
+    (first,), (second,) = plan["lanes"]["qwen"]
+    assert (first["label"], len(first["cells"]), second["label"], len(second["cells"])) == ("tb-a2-r12", 8, "tb-a2-r3", 4)
+    assert all(cell.endswith("-r3") for cell in second["cells"]) and not any(cell.endswith("-r3") for cell in first["cells"])
+    gpt = lanes.load_plan(PILOT / "lanes.main-2.json", foreign_jobs=False)["lanes"]["api"]
+    for ours, theirs in zip((first, second), (step[0] for step in gpt)):
+        assert ours["units"] == theirs["units"] == "main" and ours["job"] == theirs["job"].replace("-a1.json", "-a2.json")
+        assert ours["cells"] == [cell.replace("-tb-a1-", "-tb-a2-") for cell in theirs["cells"]]
+    (check,), = lanes.load_plan(PILOT / "lanes.qwen-test.json", foreign_jobs=False)["lanes"]["qwen"]
+    assert check["units"] == "dev5" and check["job"] == first["job"] and len(check["cells"]) == 4
+    assert not set(check["cells"]) & set(counted)
+
+
 def plan_file(tmp_path: Path, lanes_: dict) -> Path:
     path = tmp_path / "plan.json"
     path.write_text(json.dumps({"cells_file": "cells.json", "lanes": lanes_}), encoding="utf-8")

@@ -13,7 +13,7 @@ deploy/pilot/stop.sh                  # stop, graphs kept (--delete-data: graphs
 python3 deploy/pilot/pilot.py addresses --host <name>     # the address list again, with the name other machines use
 ```
 
-A cells file may name a bundle of its own (`"bundle": "glm"` in `cells.glm.json`): its containers, network and generated files then carry that name, and it runs beside the bundle without a name ([`MAIN-RUN.md`](MAIN-RUN.md), "The bundle of the second anchor"). `python3 -m pytest deploy/pilot` checks that the two share nothing.
+A cells file may name a bundle of its own (`"bundle": "glm"` in `cells.glm.json`, `"bundle": "qwen"` in `cells.qwen.json`): its containers, network and generated files then carry that name, and it runs beside the bundle without a name ([`MAIN-RUN.md`](MAIN-RUN.md), "The bundle of the second anchor" and "The bundle of Thesis B's Qwen cells"). `python3 -m pytest deploy/pilot` checks that the two share nothing.
 
 `--arm` is remembered (`run/arm`): `reset.sh`, `stop.sh` and a later `start.sh` without it act on the same cells. Without any choice both arms start.
 
