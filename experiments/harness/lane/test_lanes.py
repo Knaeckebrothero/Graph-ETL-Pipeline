@@ -63,6 +63,14 @@ def test_the_qwen_plan_goes_as_the_plan_of_thesis_bs_other_model():
     assert not set(check["cells"]) & set(counted)
 
 
+def test_the_second_qwen_plan_runs_the_same_two_passes_side_by_side():
+    (first,), (second,) = lanes.load_plan(PILOT / "lanes.qwen.json", foreign_jobs=False)["lanes"]["qwen"]
+    plan = lanes.load_plan(PILOT / "lanes.qwen-2.json", foreign_jobs=False)
+    assert plan["cells_file"] == "cells.qwen.json" and list(plan["lanes"]) == ["qwen"]
+    (step,) = plan["lanes"]["qwen"]
+    assert step == [first, second]            # same labels, cells, units and job file: the first pass is taken up again
+
+
 def plan_file(tmp_path: Path, lanes_: dict) -> Path:
     path = tmp_path / "plan.json"
     path.write_text(json.dumps({"cells_file": "cells.json", "lanes": lanes_}), encoding="utf-8")

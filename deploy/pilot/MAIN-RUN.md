@@ -78,7 +78,7 @@ Qwen3.8-27B is Thesis B's configuration A2. It is served on the station after th
 | Containers, network | `qwen-pilot-...`, `qwen-pilot-net`; 25 containers for the 12 cells |
 | The tool's port, the wrappers' ports | 28280, 28701 to 28724 (test cells 28731 to 28734) |
 | Generated files, keys, records, passes | `run-qwen/` |
-| Plan | [`lanes.qwen.json`](lanes.qwen.json): replications 1 and 2 together (8 cells), then replication 3 (4), as for the GPT-6.2 Sol cells; test pass: [`lanes.qwen-test.json`](lanes.qwen-test.json) |
+| Plan | [`lanes.qwen.json`](lanes.qwen.json): replications 1 and 2 together (8 cells), then replication 3 (4), as for the GPT-6.2 Sol cells. [`lanes.qwen-2.json`](lanes.qwen-2.json): the same two passes in one step, all 12 cells at a time (the station serves the model with 16 places). Test pass: [`lanes.qwen-test.json`](lanes.qwen-test.json) |
 | Job file | Thesis B's `construction-a2.json`, read from its checkout: `construction.json` with the model and the reasoning level changed (`xhigh`, the highest level this model has) |
 
 - **Why not in `cells.main.json`:** as for the second anchor. On 21 December 2026 three MiniMax cells have a unit under way since that lane was stopped.
