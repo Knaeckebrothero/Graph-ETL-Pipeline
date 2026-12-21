@@ -83,6 +83,7 @@ Qwen3.8-27B is Thesis B's configuration A2. It is served on the station after th
 
 - **Why not in `cells.main.json`:** as for the second anchor. On 21 December 2026 three MiniMax cells have a unit under way since that lane was stopped.
 - **The model's row in SRW** carries the name the job file sends, `Qwen3.8-27B`, and the window the model is served with. SRW compacts a conversation at 80 % of it, here 209,715 tokens.
+- **What a request carries beside the job file's values** (read on the wire in the test pass of 21 December 2026): a reply cap of 48,333 tokens, which SRW sets from the window (the window less the point of compaction less 4,096 tokens), and `top_k` 20, which SRW sends from its settings for this model family. The job file sets temperature 0.2 and top-p 1.0; the reasoning level goes out as `reasoning_effort: xhigh`.
 - **Everything else as for the bundle `glm`:** a checkout of its own on the server, `srw.env` and `setup/project.json` of the first bundle in `run-qwen/`, the connectors of its cells, and a start without keyrings (above).
 
 ```bash
